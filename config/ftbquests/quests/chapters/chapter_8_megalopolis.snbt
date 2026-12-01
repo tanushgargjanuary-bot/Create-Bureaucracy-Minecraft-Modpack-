@@ -1,0 +1,149 @@
+{
+  default_hide_dependency_lines: false
+  filename: "chapter_8_megalopolis"
+  group: "0000000000000001"
+  icon: { id: "create:item_vault" }
+  id: "8000000000000000"
+  images: [ ]
+  order_index: 7
+  quest_links: [ ]
+  quests: [
+  {
+    dependencies: ["7000000000000005"]
+    id: "8000000000000001"
+    shape: "hexagon"
+    size: 1.25d
+    x: 0.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A800000000000001"
+        type: "item"
+        item: { count: 1, id: "kubejs:city_coin" }
+        count: 50000L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B800000000000001"
+        type: "item"
+        item: { count: 1, id: "kubejs:megalopolis_mandate" }
+      }
+    ]
+  }
+  {
+    dependencies: ["8000000000000001"]
+    id: "8000000000000002"
+    x: 2.5d
+    y: -1.5d
+    tasks: [
+      {
+        id: "A800000000000002"
+        type: "item"
+        item: { count: 1, id: "create:redstone_link" }
+        count: 8L
+        consume_items: false
+      }
+      {
+        id: "A800000000000003"
+        type: "item"
+        item: { count: 1, id: "create:stockpile_switch" }
+        count: 8L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B800000000000002"
+        type: "item"
+        item: { count: 2, id: "kubejs:sovereign_edict" }
+      }
+    ]
+  }
+  {
+    dependencies: ["8000000000000001"]
+    id: "8000000000000003"
+    x: 2.5d
+    y: 1.5d
+    tasks: [
+      {
+        id: "A800000000000004"
+        type: "item"
+        item: { count: 1, id: "kubejs:solid_fuel_pallet" }
+        count: 64L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B800000000000003"
+        type: "item"
+        item: { count: 16, id: "create:blaze_burner" }
+      }
+    ]
+  }
+  {
+    dependencies: ["8000000000000002", "8000000000000003"]
+    id: "8000000000000004"
+    x: 5.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A800000000000005"
+        type: "item"
+        item: { count: 1, id: "create:item_vault" }
+        count: 27L
+        consume_items: false
+      }
+      {
+        id: "A800000000000006"
+        type: "item"
+        item: { count: 1, id: "create:brass_funnel" }
+        count: 16L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B800000000000004"
+        type: "command"
+        command: "/ftbchunks admin extra_force_load_chunks @p add 32"
+        elevate_perms: true
+        title: "+32 Force-Loaded Chunks"
+      }
+    ]
+  }
+  {
+    dependencies: ["8000000000000004"]
+    id: "8000000000000005"
+    shape: "octagon"
+    size: 1.5d
+    x: 7.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A800000000000007"
+        type: "item"
+        item: { count: 1, id: "kubejs:solid_fuel_pallet" }
+        count: 128L
+        consume_items: true
+      }
+      {
+        id: "A800000000000008"
+        type: "item"
+        item: { count: 1, id: "kubejs:sealed_ration_crate" }
+        count: 128L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B800000000000005"
+        type: "item"
+        item: { count: 512, id: "kubejs:city_coin" }
+      }
+    ]
+  }
+  ]
+}
