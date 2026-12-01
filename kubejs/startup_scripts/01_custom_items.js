@@ -31,6 +31,14 @@ StartupEvents.registry('item', event => {
 
   event.create('boiler_license')
     .displayName('Industrial Boiler License')
+
+  event.create('railway_charter')
+    .displayName('Railway Right-of-Way Charter')
+
+  event.create('logistics_edict')
+    .displayName('Edict: Express Rail Priority')
+    .maxStackSize(16)
+    .glow(true)
 })
 
-// TODO: AI_RESUME - Next step: Validate Chapter 4 boiler license registration and recipe reload in Forge 1.20.1.
+// TODO: AI_RESUME - Next step: Validate Chapter 5 charter and logistics edict registration in Forge 1.20.1.
