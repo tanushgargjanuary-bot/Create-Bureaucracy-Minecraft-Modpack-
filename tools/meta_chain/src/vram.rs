@@ -1,4 +1,4 @@
-use image::imageops::FilterType;
+use image::{imageops::FilterType, GenericImageView};
 use image::GenericImageView;
 use std::error::Error;
 use std::path::{Path, PathBuf};
