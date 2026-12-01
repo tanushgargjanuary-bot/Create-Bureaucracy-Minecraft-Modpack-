@@ -6,7 +6,7 @@ ServerEvents.loaded(event => {
   if (!data.getBoolean('bureaucracy_world_init')) {
     event.server.runCommandSilent('gamerule spawnRadius 4')
     // Chunky is an optional external dependency. If it is not installed, these
-    // commands fail harmlessly; the world-init marker is still recorded.
+    // commands fail harmlessly; the world-init marker is only recorded after start succeeds.
     event.server.runCommandSilent('chunky shape circle')
     event.server.runCommandSilent('chunky center 0 0')
     event.server.runCommandSilent('chunky radius 2500')
@@ -31,7 +31,7 @@ PlayerEvents.loggedIn(event => {
     if (safeName.length > 0) {
       const granted = event.server.runCommandSilent('ftbchunks admin extra_force_load_chunks ' + safeName + ' add 4')
       if (granted > 0) {
-        player.tell(Text.gold('Starting 2x2 factory zone: +4 force-load slots granted. Claim the four chunks in the FTB Chunks map.'))
+        event.server.runCommandSilent('tellraw ' + safeName + ' {"text":"Starting 2x2 factory zone: +4 force-load slots granted. Claim the four chunks in the FTB Chunks map.","color":"gold"}')
         data.putBoolean('bureaucracy_chunks_claimed', true)
       } else {
         console.warn('[Create: Bureaucracy] FTB Chunks did not grant the starting force-load slots; will retry on next login.')
