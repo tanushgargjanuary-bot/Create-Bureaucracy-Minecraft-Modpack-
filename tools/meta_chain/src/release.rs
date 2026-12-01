@@ -32,18 +32,23 @@ fn copy_tree(source: &Path, destination: &Path) -> ToolResult<()> {
 pub fn run(repo_root: &Path) -> ToolResult<PathBuf> {
     let dist_root = repo_root.join("dist");
     let release_root = dist_root.join("Create-Bureaucracy-release");
+    let staging_root = dist_root.join(".Create-Bureaucracy-release.tmp");
 
-    if release_root.exists() {
-        fs::remove_dir_all(&release_root)?;
-    }
-    fs::create_dir_all(&release_root)?;
-
+    // Validate inputs before touching an existing package, then stage atomically.
     for directory in RELEASE_DIRS {
         let source = repo_root.join(directory);
         if !source.is_dir() {
             return Err(format!("required release directory is missing: {}", source.display()).into());
         }
-        copy_tree(&source, &release_root.join(directory))?;
+    }
+    if staging_root.exists() {
+        fs::remove_dir_all(&staging_root)?;
+    }
+    fs::create_dir_all(&staging_root)?;
+
+    for directory in RELEASE_DIRS {
+        let source = repo_root.join(directory);
+        copy_tree(&source, &staging_root.join(directory))?;
     }
 
     let manifest = json!({
@@ -68,9 +73,13 @@ pub fn run(repo_root: &Path) -> ToolResult<PathBuf> {
         ],
         "packaging_note": "Release staging contains config, KubeJS scripts/assets, resource packs, and schematics. Mod binaries and launcher metadata are distributed separately."
     });
-    let manifest_path = release_root.join("modpack_release_manifest.json");
+    let manifest_path = staging_root.join("modpack_release_manifest.json");
     fs::write(manifest_path, serde_json::to_vec_pretty(&manifest)?)?;
 
+    if release_root.exists() {
+        fs::remove_dir_all(&release_root)?;
+    }
+    fs::rename(&staging_root, &release_root)?;
     println!("[Release] Staged clean release directory: {}", release_root.display());
     Ok(release_root)
 }
