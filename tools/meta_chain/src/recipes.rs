@@ -88,7 +88,12 @@ fn skip_whitespace(bytes: &[u8], mut index: usize) -> usize {
 
 fn has_inline_nbt_after_item(source: &str, item_end: usize) -> bool {
     let bytes = source.as_bytes();
-    let mut index = skip_whitespace(bytes, item_end);
+    let mut index = item_end;
+    // The search match excludes the quote delimiting the item ID literal.
+    if index < bytes.len() && matches!(bytes[index], b'\\'' | b'"') {
+        index += 1;
+    }
+    index = skip_whitespace(bytes, index);
     if index >= bytes.len() || bytes[index] != b',' {
         return false;
     }
