@@ -329,3 +329,42 @@ These standards govern Metropolis, Megalopolis, and Capital. They are mandatory 
 - Use clean, stateless item IDs for bulk transport. Do not attach per-item serials, payload metadata, mutable counters, or custom CompoundTag data.
 - The Meta-Chain pre-flight audit scans .js files in kubejs/server_scripts/ and kubejs/startup_scripts/ for .withNBT( and inline NBT payloads attached to kubejs:sealed_ore_crate, kubejs:sealed_ration_crate, kubejs:city_coin, or kubejs:blank_scrip; violations emit [TPS WARNING] diagnostics.
 - Stateless stacks avoid per-stack tag comparisons and unnecessary tag serialization/network payload. The audit is a static heuristic, not a full JavaScript parser; review unusual dynamic ItemStack construction manually.
+
+
+## 11. Hardware-Agnostic Forge 1.20.1 Performance Stack
+
+### 11.1 Core Cross-Vendor Rendering (Mandatory)
+- Require **Embeddium**, **Embeddium++**, **ImmediatelyFast**, **Entity Culling**, and **Flywheel** for the intended client rendering profile.
+- Configure Flywheel to use its instancing backend where supported (the documented UI/config selector is commonly exposed as `/flywheel backend instancing`). Verify the exact command and backend availability against the installed Flywheel/Create build before deployment.
+- Keep the core rendering path compatible with Intel, AMD, and NVIDIA hardware; do not make a vendor-specific renderer a dependency of pack startup.
+
+### 11.2 Optional NVIDIA Accelerator
+- **Nvidium** (Forge 1.20.1 port) is optional and client-only. It must never be referenced by KubeJS scripts, server configs, recipes, quests, or required mod dependencies.
+- Intel/AMD systems must be able to remove `nvidium*.jar` without missing-mod crashes or gameplay/config changes.
+- Treat the Forge 1.20.1 port as an optional compatibility-tested add-on, not a baseline requirement. Confirm the exact port, GPU/driver requirements, and Embeddium compatibility before enabling it.
+
+### 11.3 Additional Mandatory Performance Mods
+The intended expanded performance stack additionally includes:
+- Saturn
+- Redirector
+- MemoryLeakFix
+- AllTheLeaks
+- FastSuite
+- Enhanced Block Entities (EBE)
+- FPS Reducer
+- Fastload
+- Icterine
+- Connectivity
+- Packet Fixer
+- Smooth Boot (Reloaded)
+
+All mods remain subject to exact Forge 1.20.1 build and dependency compatibility checks. Do not package incompatible or duplicate memory-management patches merely to satisfy a list; validate load order, mixin conflicts, and client/server side requirements.
+
+### 11.4 Performance Verification Rubric
+Use these as target acceptance thresholds under a documented, repeatable representative workload—not as guaranteed outcomes:
+- Dedicated server simulation: **MSPT < 35 ms**.
+- Client rendering: **1% low FPS > 60**.
+- Garbage collection: **maximum observed GC pause < 35 ms**.
+- Dedicated VRAM allocation: **< 3.2 GB** on a 4 GB GPU.
+
+Record hardware, driver, Java build, mod versions, world/factory workload, measurement duration, and profiler source. Reject a configuration that meets an average while violating stability, thermals, or tail-latency targets.
