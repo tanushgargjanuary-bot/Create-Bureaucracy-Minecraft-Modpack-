@@ -252,3 +252,11 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [ ] Test successful deployment, injected copy failure auto-rollback, manual -Rollback without network, three-snapshot pruning, and absent-before-sync directories.
 - [ ] Test NVIDIA / non-NVIDIA / CIM-query-failure paths and rollback of active and pre-disabled Nvidium filenames.
 - [ ] Test malformed/mismatched SNBT brackets, comment/string false positives, unauthorized LevelEvents.tick detection, and entity_sweeper.js exclusion.
+
+
+## One-Click Sync Executable
+- [x] Add a C# console launcher that embeds the PowerShell sync engine; extract it to a stable Local AppData path so SHA and instance state persist between runs.
+- [x] Add a Windows GitHub Actions build workflow and publish the executable as the `sync-latest` prerelease asset.
+- [x] Replace manual PowerShell setup instructions with double-click EXE usage and advanced command-line switches.
+- [ ] Verify the GitHub Actions build and release asset; download and test on Windows 10/11.
+- [ ] Test double-click console visibility, automatic instance discovery, folder picker, token prompt, sync fast path, Force, rollback, and nonzero error exit behavior.
