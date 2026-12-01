@@ -67,21 +67,51 @@ function Get-LauncherCandidates {
         try {
             $full = [System.IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables($candidate.Trim('"')))
             $key = $full.ToLowerInvariant()
-            if ((Test-MinecraftInstance $full) -and -not $seen.ContainsKey($key)) { $seen[$key] = $true; $list.Add($full) }
+            if ((Test-MinecraftInstance $full) -and -not $seen.ContainsKey($key)) {
+                $seen[$key] = $true
+                $list.Add($full)
+            }
         } catch { }
     }
+
+    # Search fixed drive roots plus the current Windows user and roaming profile roots.
     $basePaths = New-Object System.Collections.Generic.List[string]
-    foreach ($drive in (Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Root -match '^[A-Za-z]:\\
+    foreach ($drive in (Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Root -match '^[A-Za-z]:\\$' })) {
+        $basePaths.Add($drive.Root)
+    }
+    if ($env:USERPROFILE) { $basePaths.Add($env:USERPROFILE) }
+    if ($env:APPDATA) { $basePaths.Add($env:APPDATA) }
+
+    foreach ($base in ($basePaths | Select-Object -Unique)) {
+        foreach ($relative in @(
+            "curseforge\minecraft\Instances",
+            "PrismLauncher\instances",
+            "ModrinthApp\profiles",
+            "MultiMC\instances",
+            "ATLauncher\instances"
+        )) {
+            $launcherRoot = Join-Path $base $relative
+            if (Test-Path -LiteralPath $launcherRoot -PathType Container) {
+                Get-ChildItem -LiteralPath $launcherRoot -Directory -ErrorAction SilentlyContinue |
+                    ForEach-Object { & $add $_.FullName }
+            }
+        }
+    }
+
     $minecraft = Join-Path $env:APPDATA ".minecraft"
     & $add $minecraft
     $profilesPath = Join-Path $minecraft "launcher_profiles.json"
     if (Test-Path -LiteralPath $profilesPath -PathType Leaf) {
         try {
             $profiles = Get-Content -LiteralPath $profilesPath -Raw | ConvertFrom-Json
-            foreach ($profile in $profiles.profiles.PSObject.Properties) {
-                if ($profile.Value.gameDir) { & $add ([string]$profile.Value.gameDir) }
+            if ($profiles.profiles) {
+                foreach ($profile in $profiles.profiles.PSObject.Properties) {
+                    if ($profile.Value.gameDir) { & $add ([string]$profile.Value.gameDir) }
+                }
             }
-        } catch { Write-Warning "Could not parse launcher_profiles.json." }
+        } catch {
+            Write-Warning "Could not parse launcher_profiles.json; continuing with standard launcher discovery."
+        }
     }
     return ,$list.ToArray()
 }
@@ -106,7 +136,8 @@ function Resolve-InstanceDir {
     if ($State -and $State.instance_dir -and (Test-MinecraftInstance ([string]$State.instance_dir))) {
         return [System.IO.Path]::GetFullPath([string]$State.instance_dir)
     }
-    foreach ($candidate in @((Get-Location).Path,$PSScriptRoot,(Split-Path -Parent $PSScriptRoot) | Select-Object -Unique)) {
+    $localCandidates = @((Get-Location).Path, $PSScriptRoot, (Split-Path -Parent $PSScriptRoot))
+    foreach ($candidate in ($localCandidates | Select-Object -Unique)) {
         if ($candidate -and (Test-MinecraftInstance $candidate)) { Save-InstancePath $candidate; return [System.IO.Path]::GetFullPath($candidate) }
     }
     $candidates = @(Get-LauncherCandidates)
