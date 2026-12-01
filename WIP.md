@@ -189,3 +189,23 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Run cargo run --release --manifest-path tools/meta_chain/Cargo.toml on a disposable pack copy; inspect generated LUT and all existing asset/model transformations before accepting output.
 - [ ] Add fixture coverage for template literals, multiline ItemStack construction, and project-specific NBT helper APIs discovered during runtime review.
 - [ ] Prototype and benchmark the Chapter 7 train wake/sleep control circuit; verify that a scheduled train wakes the outpost before arrival and that an unloaded full depot performs no local block-entity/entity simulation.
+
+
+## Low-Level Rust Meta-Chain & Hardware-Agnostic Stack
+- [x] Replace string-key Recipe LUT generation with frozen integer ITEM_ID_MAP and flat Int32Array hash tables; retain the bulk-item NBT hygiene audit.
+- [x] Add parallel SNBT minifier scanning config/ftbquests/quests recursively and writing compact path-preserving previews to build/meta_chain/snbt_minified.
+- [x] Preserve source FTB Quest SNBT files unchanged; minified output requires deliberate review/promotion before game use.
+- [x] Add 64-byte aligned SupplyNode to the native kernel without changing solve_supply_grid FFI signature.
+- [x] Add optional Windows GPU guard to disable Nvidium when no NVIDIA adapter is detected.
+- [x] Document mandatory cross-vendor rendering and expanded Forge 1.20.1 performance stack, optional Nvidium policy, and performance verification thresholds.
+- [x] Add README hardware/GPU compatibility instructions.
+- [ ] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml.
+- [ ] Run cargo test --manifest-path tools/native_kernel/Cargo.toml and build the cdylib for supported target architectures.
+- [ ] Run Meta-Chain on a disposable pack copy; review generated integer LUT, minified SNBT previews, texture changes, and model changes.
+- [ ] Verify the LUT's item-ID contract with a real KubeJS recipe consumer before wiring it into runtime lookups.
+- [ ] Validate every expanded performance mod against exact Forge 1.20.1 versions, side requirements, dependencies, and mixin conflicts.
+- [ ] Test gpu_guard.ps1 on NVIDIA, Intel/AMD-only, query-failure, and pre-existing-disabled-file scenarios.
+- [ ] Benchmark MSPT, 1% low FPS, GC maximum pause, and dedicated VRAM against the documented workload rubric.
+
+## Chapter 7 — The Metropolis
+- [ ] Begin multi-train gridlock management, scheduled chunk-loading, and train-triggered remote outpost wake/sleep design after the low-level toolchain validation gate.
