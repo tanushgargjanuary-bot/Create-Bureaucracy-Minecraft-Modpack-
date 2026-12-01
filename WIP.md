@@ -110,3 +110,21 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Validate culled block models in Minecraft; interior-face removal is a geometry heuristic and may alter intentional internal surfaces.
 - [ ] Add representative fixture tests for aspect-ratio preservation, nearest-neighbor resizing, all six face directions, border preservation, and malformed model JSON.
 
+
+
+## Meta-Chain Pre-Flight Toolchain
+- [x] Add the Rust Meta-Chain crate with the specified image, serde, serde_json, walkdir, and rayon dependencies.
+- [x] Add nearest-neighbor 64px texture downscaling for `kubejs/assets/` and `resourcepacks/`.
+- [x] Add generation of the specified static recipe lookup helper at `kubejs/server_scripts/generated_recipe_lut.js`.
+- [x] Add JSON model face culling for eligible internal faces in `kubejs/assets/bureaucracy/models/block/`.
+- [x] Run all three Meta-Chain stages concurrently through Rayon and report execution time.
+- [x] Resolve Meta-Chain asset paths from Cargo's manifest directory when invoked from `tools/meta_chain/`.
+- [x] Document the required `cargo run --release` pre-flight command.
+- [ ] Run Cargo build/tests and execute Meta-Chain on a copy of the pack; review texture and model diffs before accepting generated changes.
+- [ ] Wire the generated recipe LUT into actual recipe lookup call sites only after a separate compatibility and correctness review; current generation does not alter KubeJS recipe execution.
+
+## Worker, JNI, and Optional Tuning Corrections
+- [x] Explicitly ban MineColonies and require Villager Workers; document native food-strike AI as mod-owned behavior.
+- [x] Add a disabled JNI placeholder and defer Java/JNI integration until Chapter 6 profiling proves a bottleneck.
+- [x] Move CPU-affinity launchers and host-specific timer, boot, power-plan, and GPU overrides into the optional extreme-tuning directory.
+- [ ] Verify the exact installed Villager Workers mod/version and confirm its native food-strike behavior in-game.
