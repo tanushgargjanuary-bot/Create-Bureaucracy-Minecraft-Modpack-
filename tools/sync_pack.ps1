@@ -269,8 +269,12 @@ function New-Snapshot {
     param([string]$InstancePath)
     $root = Join-Path $InstancePath $SnapshotRootName
     if (-not (Test-Path -LiteralPath $root)) { New-Item -ItemType Directory -Path $root -Force | Out-Null }
-    $stamp = Get-Date -Format "yyyyMMdd_HHmmss_fff"
+    $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
     $snapshot = Join-Path $root $stamp
+    if (Test-Path -LiteralPath $snapshot) {
+        $stamp = Get-Date -Format "yyyyMMdd_HHmmss_fff"
+        $snapshot = Join-Path $root $stamp
+    }
     New-Item -ItemType Directory -Path $snapshot -Force | Out-Null
     $existing = @()
     foreach ($name in $DeployRoots) {
