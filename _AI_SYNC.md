@@ -25,3 +25,5 @@ Chapter 4 Factory District implementation committed: registered kubejs:boiler_li
 
 
 Chapter 5 Railway Boom implementation committed: registered Railway Right-of-Way Charter and Express Rail Priority Edict; gated Train Controls behind the reusable Charter; replaced default Track recipes with a one-loop two-deployer/press Sequenced Assembly yielding 8 Tracks; added the event-driven Speed II + Saturation Edict handler; and added five sequential/branching FTB Quests with deterministic 16-character uppercase hexadecimal IDs, localization, and the +16 FTB Chunks command reward. Runtime recipe reload, item availability, FTB Quests Edit Mode, and command reward checks remain pending. Saturation is an instant effect in Minecraft, so its configured 72,000-tick duration is not a sustained 60-minute effect; Speed II is the timed effect.
+
+Quest scope caveats: Chapter 5 item tasks check inventory possession, not recipe provenance, locomotive assembly, or a functioning scheduled freight route. The maxBogeyCount <= 12 text is a subtitle reminder only.
