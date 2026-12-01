@@ -1,0 +1,169 @@
+{
+  default_hide_dependency_lines: false
+  filename: "chapter_6_bureaucracy"
+  group: "0000000000000001"
+  icon: { id: "kubejs:sealed_ore_crate" }
+  id: "6000000000000000"
+  images: [ ]
+  order_index: 5
+  quest_links: [ ]
+  quests: [
+  {
+    dependencies: ["5000000000000005"]
+    id: "6000000000000001"
+    x: 0.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A600000000000001"
+        type: "item"
+        item: { count: 1, id: "kubejs:sealed_ore_crate" }
+        count: 16L
+        consume_items: false
+      }
+      {
+        id: "A600000000000002"
+        type: "item"
+        item: { count: 1, id: "kubejs:sealed_ration_crate" }
+        count: 16L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B600000000000001"
+        type: "item"
+        item: { count: 2, id: "create:mechanical_press" }
+      }
+      {
+        id: "B600000000000002"
+        type: "item"
+        item: { count: 2, id: "create:mechanical_saw" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6000000000000001"]
+    id: "6000000000000002"
+    x: 2.5d
+    y: -1.5d
+    tasks: [
+      {
+        id: "A600000000000003"
+        type: "item"
+        item: { count: 1, id: "minecraft:book" }
+        count: 64L
+        consume_items: false
+      }
+      {
+        id: "A600000000000004"
+        type: "item"
+        item: { count: 1, id: "minecraft:cake" }
+        count: 16L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B600000000000003"
+        type: "item"
+        item: { count: 2, id: "kubejs:audit_edict" }
+      }
+      {
+        id: "B600000000000004"
+        type: "item"
+        item: { count: 8, id: "create:brass_funnel" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6000000000000001"]
+    id: "6000000000000003"
+    x: 2.5d
+    y: 1.5d
+    tasks: [
+      {
+        id: "A600000000000005"
+        type: "item"
+        item: { count: 1, id: "kubejs:city_coin" }
+        count: 10000L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B600000000000005"
+        type: "item"
+        item: { count: 1, id: "kubejs:storage_charter" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6000000000000002", "6000000000000003"]
+    id: "6000000000000004"
+    x: 5.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A600000000000006"
+        type: "item"
+        item: { count: 1, id: "create:item_vault" }
+        count: 9L
+        consume_items: false
+      }
+      {
+        id: "A600000000000007"
+        type: "item"
+        item: { count: 1, id: "create:stockpile_switch" }
+        count: 2L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B600000000000006"
+        type: "command"
+        command: "/ftbchunks admin extra_force_load_chunks @p add 16"
+        elevate_perms: true
+        title: "+16 Force-Loaded Chunks for Central Depot"
+      }
+    ]
+  }
+  {
+    dependencies: ["6000000000000004"]
+    id: "6000000000000005"
+    x: 7.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A600000000000008"
+        type: "item"
+        item: { count: 1, id: "kubejs:sealed_ore_crate" }
+        count: 64L
+        consume_items: true
+      }
+      {
+        id: "A600000000000009"
+        type: "item"
+        item: { count: 1, id: "kubejs:sealed_ration_crate" }
+        count: 64L
+        consume_items: true
+      }
+      {
+        id: "A60000000000000A"
+        type: "item"
+        item: { count: 1, id: "minecraft:book" }
+        count: 128L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B600000000000007"
+        type: "item"
+        item: { count: 128, id: "kubejs:city_coin" }
+      }
+    ]
+  }
+  ]
+}
