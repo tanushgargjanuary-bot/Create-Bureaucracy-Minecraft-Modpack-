@@ -231,7 +231,7 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [x] Add FancyMenu v3 dark-slate title layout with centered title, live CPU/GPU telemetry, and hidden branding/splash widgets.
 - [x] Add permission-level-2 /bureaucracy_bench kit 1–9 and Spark profile subcommands.
 - [x] Preserve the existing Governance Shop E-prefixed IDs; they do not collide with Chapters 4 or 9.
-- [ ] Resolve the 25,000 / 50,000 / 100,000 City Coin quest costs: they exceed the 2,304-coin ordinary player-inventory capacity and cannot be submitted as normal item tasks.
+- [ ] Resolve the 25,000 / 50,000 / 100,000 City Coin quest costs: they exceed a single 2,304-coin ordinary inventory batch. FTB Quests can accept repeated submissions, but the current kit supplies only 64 coins and does not make those payments quick to test.
 - [ ] Run cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release, then validate the staged package and run the in-game benchmark harness.
 - [ ] Validate Create multi-output Cutting, Track Signal catalyst retention, Sequenced Assembly loop consumption, item IDs, FancyMenu v3 layout parsing, and KubeJS command/tooltip registration on the exact Forge 1.20.1 build.
 - [ ] Retain previously documented Chapter 6 cake-production and digital-storage integration work; do not mark the entire nine-chapter progression as runtime-complete until those gaps are closed.
