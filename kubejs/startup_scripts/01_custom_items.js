@@ -35,6 +35,21 @@ StartupEvents.registry('item', event => {
   event.create('audit_edict')
     .maxStackSize(16)
     .glow(true)
+
+  // Chapter 7–9 endgame progression items. These remain stateless and NBT-free.
+  event.create('metropolis_charter')
+
+  event.create('industrial_alloy_pallet')
+
+  event.create('solid_fuel_pallet')
+
+  event.create('megalopolis_mandate')
+
+  event.create('capital_monument_core')
+
+  event.create('sovereign_edict')
+    .maxStackSize(16)
+    .glow(true)
 })
 
-// TODO: AI_RESUME - Next step: Validate Chapter 6 storage charter and audit edict registration in Forge 1.20.1.
+// TODO: AI_RESUME - Next step: Validate Chapter 7–9 item registration, pallet recipes, and sovereign edict in Forge 1.20.1.
