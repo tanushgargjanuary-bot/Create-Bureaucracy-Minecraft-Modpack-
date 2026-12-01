@@ -1,0 +1,273 @@
+use std::collections::HashMap;
+use std::env;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+#[derive(Default)]
+struct Stats {
+    snbt_files: usize,
+    js_files: usize,
+    ids: usize,
+    errors: usize,
+}
+
+fn report_error(stats: &mut Stats, path: &Path, message: impl AsRef<str>) {
+    eprintln!("ERROR [{}]: {}", path.display(), message.as_ref());
+    stats.errors += 1;
+}
+
+fn collect_files(root: &Path, extension: &str, output: &mut Vec<PathBuf>, stats: &mut Stats) {
+    let entries = match fs::read_dir(root) {
+        Ok(entries) => entries,
+        Err(err) => {
+            report_error(stats, root, format!("cannot read directory: {err}"));
+            return;
+        }
+    };
+    for entry in entries {
+        let entry = match entry {
+            Ok(entry) => entry,
+            Err(err) => {
+                report_error(stats, root, format!("cannot read directory entry: {err}"));
+                continue;
+            }
+        };
+        let path = entry.path();
+        let kind = match entry.file_type() {
+            Ok(kind) => kind,
+            Err(err) => {
+                report_error(stats, &path, format!("cannot inspect entry: {err}"));
+                continue;
+            }
+        };
+        if kind.is_dir() {
+            collect_files(&path, extension, output, stats);
+        } else if kind.is_file()
+            && path.extension().and_then(|value| value.to_str()) == Some(extension)
+        {
+            output.push(path);
+        }
+    }
+}
+
+fn skip_whitespace(bytes: &[u8], mut index: usize) -> usize {
+    while index < bytes.len() && bytes[index].is_ascii_whitespace() {
+        index += 1;
+    }
+    index
+}
+
+fn read_string(bytes: &[u8], start: usize) -> Option<(String, usize)> {
+    if bytes.get(start) != Some(&b'"') {
+        return None;
+    }
+    let mut index = start + 1;
+    let mut value = String::new();
+    while index < bytes.len() {
+        match bytes[index] {
+            b'\\' if index + 1 < bytes.len() => {
+                value.push(bytes[index + 1] as char);
+                index += 2;
+            }
+            b'"' => return Some((value, index + 1)),
+            byte => {
+                value.push(byte as char);
+                index += 1;
+            }
+        }
+    }
+    None
+}
+
+fn key_at(bytes: &[u8], index: usize, key: &[u8]) -> bool {
+    if index + key.len() > bytes.len() || &bytes[index..index + key.len()] != key {
+        return false;
+    }
+    let before_ok = index == 0
+        || !(bytes[index - 1].is_ascii_alphanumeric() || bytes[index - 1] == b'_');
+    let after = index + key.len();
+    let after_ok = after == bytes.len()
+        || !(bytes[after].is_ascii_alphanumeric() || bytes[after] == b'_');
+    before_ok && after_ok
+}
+
+fn validate_snbt(
+    path: &Path,
+    content: &str,
+    ids: &mut HashMap<String, String>,
+    dependencies: &mut Vec<(String, String)>,
+    stats: &mut Stats,
+) {
+    stats.snbt_files += 1;
+    let bytes = content.as_bytes();
+
+    // Bracket validation ignores all characters inside quoted string literals.
+    let mut stack: Vec<(u8, usize)> = Vec::new();
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'"' {
+            if let Some((_, next)) = read_string(bytes, index) {
+                index = next;
+                continue;
+            }
+            report_error(stats, path, format!("unterminated string literal near byte {index}"));
+            break;
+        }
+        match bytes[index] {
+            b'{' | b'[' => stack.push((bytes[index], index)),
+            b'}' | b']' => {
+                let expected = if bytes[index] == b'}' { b'{' } else { b'[' };
+                match stack.pop() {
+                    Some((open, _)) if open == expected => {}
+                    Some((open, at)) => report_error(
+                        stats, path,
+                        format!("mismatched bracket at byte {index}; opener '{}' at byte {at}", open as char),
+                    ),
+                    None => report_error(
+                        stats, path,
+                        format!("unmatched closing bracket '{}' at byte {index}", bytes[index] as char),
+                    ),
+                }
+            }
+            _ => {}
+        }
+        index += 1;
+    }
+    for (open, at) in stack {
+        report_error(stats, path, format!("unclosed bracket '{}' at byte {at}", open as char));
+    }
+
+    // FTB Quests also uses id for nested registry items. Ignore namespaced
+    // values such as create:wrench; validate structural object IDs only.
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'"' {
+            if let Some((_, next)) = read_string(bytes, index) {
+                index = next;
+            } else {
+                break;
+            }
+            continue;
+        }
+
+        if key_at(bytes, index, b"id") {
+            let colon = skip_whitespace(bytes, index + 2);
+            if bytes.get(colon) == Some(&b':') {
+                let value_start = skip_whitespace(bytes, colon + 1);
+                if let Some((value, next)) = read_string(bytes, value_start) {
+                    if !value.contains(':') {
+                        if value.len() != 16
+                            || !value.bytes().all(|byte| {
+                                byte.is_ascii_digit() || (b'A'..=b'F').contains(&byte)
+                            })
+                        {
+                            report_error(
+                                stats, path,
+                                format!("invalid object ID '{value}': expected exactly 16 uppercase hexadecimal characters"),
+                            );
+                        } else if let Some(first_path) = ids.get(&value) {
+                            report_error(
+                                stats, path,
+                                format!("duplicate ID '{value}' (first seen in {first_path})"),
+                            );
+                        } else {
+                            ids.insert(value, path.display().to_string());
+                            stats.ids += 1;
+                        }
+                    }
+                    index = next;
+                    continue;
+                }
+            }
+        }
+
+        if key_at(bytes, index, b"dependencies") {
+            let colon = skip_whitespace(bytes, index + b"dependencies".len());
+            if bytes.get(colon) == Some(&b':') {
+                let array_start = skip_whitespace(bytes, colon + 1);
+                if bytes.get(array_start) == Some(&b'[') {
+                    let mut cursor = array_start + 1;
+                    while cursor < bytes.len() && bytes[cursor] != b']' {
+                        if bytes[cursor] == b'"' {
+                            if let Some((dependency, next)) = read_string(bytes, cursor) {
+                                dependencies.push((dependency, path.display().to_string()));
+                                cursor = next;
+                                continue;
+                            }
+                            break;
+                        }
+                        cursor += 1;
+                    }
+                }
+            }
+        }
+        index += 1;
+    }
+}
+
+fn main() {
+    let root = env::current_dir().unwrap_or_else(|err| {
+        eprintln!("ERROR: cannot determine working directory: {err}");
+        std::process::exit(1);
+    });
+    let mut stats = Stats::default();
+    let mut snbt_files = Vec::new();
+    let mut js_files = Vec::new();
+    collect_files(&root.join("config/ftbquests/quests"), "snbt", &mut snbt_files, &mut stats);
+    collect_files(&root.join("kubejs"), "js", &mut js_files, &mut stats);
+
+    let mut ids: HashMap<String, String> = HashMap::new();
+    let mut dependencies: Vec<(String, String)> = Vec::new();
+    for path in snbt_files {
+        match fs::read_to_string(&path) {
+            Ok(content) => validate_snbt(&path, &content, &mut ids, &mut dependencies, &mut stats),
+            Err(err) => report_error(&mut stats, &path, format!("cannot read file: {err}")),
+        }
+    }
+
+    for (dependency, source) in dependencies {
+        if !ids.contains_key(&dependency) {
+            report_error(
+                &mut stats, Path::new(&source),
+                format!("dependency '{dependency}' does not match any collected object ID"),
+            );
+        }
+    }
+
+    let server_scripts = root.join("kubejs/server_scripts");
+    let mut has_server_todo = false;
+    for path in js_files {
+        stats.js_files += 1;
+        match fs::read_to_string(&path) {
+            Ok(content) => {
+                for pattern in ["LevelEvents.tick", "PlayerEvents.tick", "ServerEvents.tick"] {
+                    if content.contains(pattern) {
+                        report_error(stats_mut(&mut stats), &path, format!("banned per-tick polling pattern '{pattern}' found"));
+                    }
+                }
+                if path.starts_with(&server_scripts) && content.contains("// TODO: AI_RESUME") {
+                    has_server_todo = true;
+                }
+            }
+            Err(err) => report_error(&mut stats, &path, format!("cannot read file: {err}")),
+        }
+    }
+
+    if !has_server_todo {
+        report_error(
+            &mut stats, &server_scripts,
+            "no server_scripts file contains the // TODO: AI_RESUME marker",
+        );
+    }
+
+    println!(
+        "Bureaucracy Validator: {} SNBT files, {} JavaScript files, {} object IDs checked",
+        stats.snbt_files, stats.js_files, stats.ids
+    );
+    if stats.errors == 0 {
+        println!("PASS: repository validation clean");
+        std::process::exit(0);
+    }
+    eprintln!("FAIL: {} validation error(s)", stats.errors);
+    std::process::exit(1);
+}
