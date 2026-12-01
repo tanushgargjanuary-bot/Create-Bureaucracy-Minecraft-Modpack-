@@ -1,0 +1,9 @@
+{
+  version: 13
+  title: "Create: Bureaucracy"
+  icon: "create:brass_hand"
+  default_reward_team: false
+  default_consume_items: false
+  default_autoclaim_rewards: "disabled"
+  lock_message: "Complete the previous Chapter Gate to unlock this tier."
+}
