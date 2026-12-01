@@ -14,7 +14,7 @@ ServerEvents.loaded(event => {
     const started = event.server.runCommandSilent('chunky start')
     if (started > 0) {
       data.putBoolean('bureaucracy_world_init', true)
-      event.server.runCommandSilent('tellraw @a {"text":"[Create: Bureaucracy] World initialized: Flywheel instancing active & background terrain pre-generation started.","color":"gold"}')
+      event.server.runCommandSilent('tellraw @a {"text":"[Create: Bureaucracy] World initialized; background terrain pre-generation started.","color":"gold"}')
     } else {
       console.warn('[Create: Bureaucracy] Chunky pre-generation did not start. Install/enable Chunky; setup will retry on next server load.')
     }
@@ -29,9 +29,13 @@ PlayerEvents.loggedIn(event => {
     // Players still select their 2x2 footprint with the FTB Chunks map.
     const safeName = String(player.username).replace(/[^A-Za-z0-9_]/g, '')
     if (safeName.length > 0) {
-      event.server.runCommandSilent('ftbchunks admin extra_force_load_chunks ' + safeName + ' add 4')
-      player.tell(Text.gold('Starting 2x2 factory zone: +4 force-load slots granted. Claim the four chunks in the FTB Chunks map.'))
-      data.putBoolean('bureaucracy_chunks_claimed', true)
+      const granted = event.server.runCommandSilent('ftbchunks admin extra_force_load_chunks ' + safeName + ' add 4')
+      if (granted > 0) {
+        player.tell(Text.gold('Starting 2x2 factory zone: +4 force-load slots granted. Claim the four chunks in the FTB Chunks map.'))
+        data.putBoolean('bureaucracy_chunks_claimed', true)
+      } else {
+        console.warn('[Create: Bureaucracy] FTB Chunks did not grant the starting force-load slots; will retry on next login.')
+      }
     }
   }
 })
