@@ -59,7 +59,7 @@ fn cull_model(path: &Path) -> ToolResult<usize> {
 
             for direction in DIRECTIONS {
                 let should_remove = faces.get(direction).map(|face| {
-                    let missing_texture = !face.get("texture").map(Value::is_string).unwrap_or(false);
+                    let missing_texture = face.get("texture").is_none();
                     let missing_cullface = face.get("cullface").is_none();
                     (missing_texture || missing_cullface)
                         && interior_face(direction, &from, &to)
