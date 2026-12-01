@@ -1,0 +1,175 @@
+# Create: Bureaucracy — Project Rules
+
+> Design reference for all future KubeJS scripts, FTB Quests configuration, factory blueprints, and progression decisions.
+
+## 1. Platform and implementation boundaries
+
+- **Target:** Minecraft 1.20.1 on **Forge**.
+- KubeJS scripts and FTB Quests configurations are the supported implementation surface.
+- Do not write Fabric or NeoForge scripts, mix loader APIs, or assume syntax from another Minecraft version.
+- Do not write raw Java.
+- Before implementing an event, recipe edit, or integration, verify the syntax and API against the installed Forge 1.20.1 mod versions. Do not invent event names, recipe IDs, item IDs, or integration APIs.
+- Keep the repository's resume workflow: read `WIP.md`, then `_AI_SYNC.md`, search `/server_scripts/` for `// TODO: AI_RESUME`, and consult this file before designing factory pipelines.
+- Every active KubeJS file must end with a `// TODO: AI_RESUME - [Next Step]` marker describing the next concrete task.
+
+## 2. Core philosophy and mechanics
+
+### 2.1 The Economic Barrier (Zero-Touch)
+
+**Player freedom is not the same as economic progression.**
+
+- Players may break blocks and perform arbitrary manual actions. Do not block ordinary block breaking or punish a player for manually freeing a stuck NPC.
+- Manual labor must not be a viable substitute for industrial progression. Manual mining, gathering, and crafting should not bypass the intended economic gates.
+- Remove manual crafting recipes for progression-critical items using KubeJS.
+- Raw ores must be processed by Create machinery—crushing and washing—before they become usable progression resources.
+- In particular, vanilla furnace smelting must not turn raw iron or raw copper directly into usable ingots. The first coding sprint explicitly gates these furnace recipes.
+- Preserve the distinction between **permitted actions** and **useful production**: players can still do things manually, but progression materials and products are earned through the intended automated chain.
+- When implementing a gate, inspect the actual installed recipe set and close any unintended bypasses. Do not assume recipe IDs or recipe types without checking the pack's installed versions.
+
+### 2.2 Battery Mode Workers
+
+MineColonies and villager workers are production capacity powered by food availability, not entities that permanently die from hunger.
+
+- Workers do not starve to death.
+- When the food supply is exhausted, workers go on strike and their factories stop.
+- Restoring the food supply resumes work immediately.
+- A strike must not destroy or erase queued work, accumulated progress, or production state. Work resumes from where it stopped.
+- Treat reliable food logistics as an industrial input and a settlement-wide operating requirement.
+
+### 2.3 Endgame: Rotational Force and Heat
+
+- Do not introduce complex fluid mods or make a complex fluid network the endgame's central challenge.
+- The endgame power challenge is based on **Rotational Force and Heat**.
+- Players must supply thousands of solid-fuel items—such as coal blocks or kelp blocks—to large arrays of Blaze Burners.
+- Those arrays power a central, server-scale Monument.
+- Design the final challenge around bulk solid-fuel production, transport, buffering, and reliable delivery at scale.
+
+### 2.4 Friction and Release: Blueprinting
+
+- **Chapter 1 is intentionally high-friction:** players build manually, block by block.
+- Unlock the **Create Schematicannon in Chapter 2**, at the point where repeated manual construction would become tedious.
+- This is a deliberate progression release, not a reason to remove the early manual-building experience.
+- Later blueprint progression should reinforce chunk-aligned, reusable factory modules.
+
+## 3. Factory failsafes and engineering standards
+
+These requirements apply to every factory blueprint we design. They are acceptance criteria, not optional decoration.
+
+### 3.1 Smart Halt — No Spills
+
+Every factory blueprint must include:
+
+1. A **Create Stockpile Switch** monitoring the output chest.
+2. A redstone control connection from that switch to a **Clutch** on the factory's power input.
+3. A threshold configured to halt production at **95% output capacity**.
+4. A **Display Board** that visibly reports the exact warning text: `!! OUTPUT FULL !!`.
+
+When the output chest reaches the 95% threshold, the clutch disengages power so the factory stops instead of continuing to produce items into an overflowing output path. The display board must make the halted/full state legible to players.
+
+Do not mark a blueprint complete until the switch, clutch, threshold, and display behavior have all been tested together.
+
+### 3.2 Trash Can Safety — Allowlist Only
+
+- Overflow disposal must use **Create Brass Funnels** with explicit filters.
+- The allowlist is limited to the specific junk items intended for disposal, initially:
+  - Cobblestone.
+  - Excess seeds.
+- Do not configure a broad or unfiltered trash route.
+- Rare, valuable, or otherwise unlisted items must be rejected by the trash funnel and remain safely on the belt. The intended failure mode is a clogged belt that alerts the player—not silent destruction of valuable items.
+- Keep the allowlist narrow and deliberate whenever a new trash route is designed.
+
+### 3.3 Entity Lag
+
+- Use the **Clumps** mod to visually merge dropped experience orbs/items as intended by that mod's supported behavior.
+- Never add aggressive global item-despawn logic in KubeJS.
+- Do not solve entity-count problems by silently deleting player items or changing global item lifetime.
+
+### 3.4 Chunk Grid and Blueprint Boundaries
+
+- Design every blueprint on a grid of either **16×16 blocks (one chunk)** or **32×32 blocks (2×2 chunks)**.
+- Align blueprint footprints and factory modules with FTB Chunks boundaries to make force-loading predictable.
+- Belts crossing chunk boundaries must not shear, split, or lose items.
+- Treat boundary crossings as explicit engineering interfaces: keep belt paths aligned, make hand-off points clear, and test the transition with the relevant chunks loaded and unloaded.
+- Do not publish a blueprint until its footprint, boundary alignment, and cross-boundary item transport have been checked.
+
+## 4. The nine-chapter progression arc
+
+### Chapter 1 — The Outpost
+
+- Establish a survival outpost with **5 villagers**.
+- Power is limited to **hand-crank power**.
+- Players build structures manually, block by block; this is the intentionally high-friction opening chapter.
+- Establish the first food and worker-supply loop without bypassing the economic barrier.
+- Keep raw iron and raw copper behind the Create processing requirement; vanilla furnace smelting must not bypass it.
+
+### Chapter 2 — The Hamlet
+
+- Introduce basic agriculture and reliable food production.
+- Unlock **water wheels** as an early renewable source of rotational power.
+- Unlock the **Create Schematicannon** here, releasing the deliberate Chapter 1 manual-building friction.
+- Start transitioning from individual contraptions to reusable, chunk-aware factory modules.
+
+### Chapter 3 — The Town
+
+- Build the first mint.
+- Automate paper and ink production.
+- Use that automated supply chain to print **City Coins**.
+- City Coins are the payment mechanism for high-tier workers.
+- Unlock **Brass** in this chapter and use it to expand factory control and logistics.
+
+### Chapter 4 — Factory District
+
+- Introduce larger assembly lines and mechanical belts.
+- Make production chains depend on reliable material flow and factory-level failsafes.
+- Unlock and use **Steam Engines** as a major power step.
+- Apply the Stockpile Switch → Clutch → Display Board standard to every factory blueprint.
+
+### Chapter 5 — Railway Boom
+
+- Local starter ore sources permanently deplete.
+- Players must build **Create Trains** to transport ores from distant sources.
+- Rail logistics become a required production input, not merely a convenience.
+- Ensure station, loading, and unloading designs preserve item flow and do not bypass ore processing.
+
+### Chapter 6 — Bureaucracy
+
+- Automate luxury goods, specifically **cakes and books**, to support citizen upkeep.
+- Treat these goods as planned, repeatable supply chains rather than manual crafting chores.
+- Unlock **digital storage** in this chapter.
+- Keep worker food and citizen upkeep reliable as the settlement's production network grows.
+
+### Chapter 7 — Metropolis
+
+- Introduce complex, multi-train logistics.
+- Add chunk-loading scheduling as a core operational concern.
+- Coordinate rail networks, factory inputs/outputs, and FTB Chunks force-loading.
+- Test transfer and boundary behavior under realistic chunk-loading conditions.
+
+### Chapter 8 — Megalopolis
+
+- Unlock importing and deploying **chunk-sized blueprints** at scale.
+- Supply and sustain **100+ NPCs**.
+- Large-scale blueprint deployment must retain the 16×16 or 32×32 grid standard and all factory failsafes.
+- Treat food, logistics, power, output capacity, and chunk loading as coupled city-scale systems.
+
+### Chapter 9 — The Capital
+
+- Build the final Monument.
+- Funnel massive solid-fuel supply lines—thousands of coal blocks, kelp blocks, or other approved solid fuels—into large Blaze Burner arrays.
+- Use Rotational Force and Heat to power the central, server-scale Monument.
+- The final challenge is bulk solid-fuel throughput and dependable mechanical/thermal infrastructure, not a complex fluid-mod network.
+
+## 5. Non-negotiable review checklist
+
+Before approving a new progression gate, factory, or blueprint, verify:
+
+- [ ] It targets Minecraft 1.20.1 Forge only and uses verified installed-version syntax.
+- [ ] Manual actions remain possible, but do not bypass the intended automated progression economy.
+- [ ] Raw ores cannot bypass Create processing to become usable metal.
+- [ ] Every factory blueprint has a 95% Stockpile Switch → Clutch halt and a Display Board showing `!! OUTPUT FULL !!`.
+- [ ] Every trash route is a Brass Funnel with an explicit junk allowlist; rare/unlisted items are rejected safely.
+- [ ] No KubeJS global item-despawn workaround is introduced; Clumps handles the intended visual merging.
+- [ ] The blueprint footprint follows a 16×16 or 32×32 chunk grid and boundary-crossing belts are tested.
+- [ ] Worker food shortages cause a resumable strike, not worker death or lost progress.
+- [ ] Chapter unlocks respect the nine-chapter arc and the Chapter 2 Schematicannon release.
+
