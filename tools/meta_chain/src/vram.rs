@@ -1,4 +1,5 @@
 use image::imageops::FilterType;
+use image::GenericImageView;
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
