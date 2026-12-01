@@ -75,3 +75,15 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Validate `Client.options` OptionInstance access and all three RAM tiers in a Forge 1.20.1 client.
 - [ ] Run the extended Rust validator with Cargo; confirm asset warnings and config-limit failures using test fixtures.
 - [ ] Confirm GraalVM Shenandoah/AppCDS support and compatibility of Radium Reforged, Smooth Chunk Save, Chunk Sending, and Spark with the packaged Forge 1.20.1 mod list.
+
+
+## Infrastructure Setup
+- [x] Add guarded Windows RAM-disk-to-disk mirror script with a 300-second interval.
+- [x] Add guarded Linux tmpfs-to-disk rsync mirror script with a 300-second interval.
+- [x] Add Windows High-priority /affinity 0A server launcher template.
+- [x] Add Linux taskset CPU 2,3 server launcher template.
+- [x] Document Tier 0 RAM-disk, affinity, AppCDS, and PGO architecture with safety and compatibility boundaries.
+- [ ] Set and verify the actual RAM-disk mount/drive, backup path, and world folder on the target host.
+- [ ] Test backup restoration from a consistent stopped-server snapshot; confirm RAM-disk loss recovery.
+- [ ] Verify CPU topology and benchmark tick time with and without affinity pinning; configure IRQ affinity separately if justified.
+- [ ] Validate GraalVM/JVM flags and AppCDS archive generation on the exact runtime. Native Image PGO remains a separate feasibility investigation for Forge.
