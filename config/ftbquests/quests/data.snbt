@@ -5,5 +5,8 @@
   default_reward_team: false
   default_consume_items: false
   default_autoclaim_rewards: "disabled"
+  default_quest_shape: "rsquare"
+  grid_scale: 0.5d
+  progression_mode: "flexible"
   lock_message: "Complete the previous Chapter Gate to unlock this tier."
 }
