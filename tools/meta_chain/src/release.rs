@@ -53,7 +53,7 @@ pub fn run(repo_root: &Path) -> ToolResult<PathBuf> {
 
     let manifest = json!({
         "pack_name": "Create: Bureaucracy",
-        "version": "0.6.0-beta",
+        "version": "1.0.0-rc1",
         "minecraft": "1.20.1",
         "forge_loader_spec": "Forge 47.x for Minecraft 1.20.1",
         "included_directories": RELEASE_DIRS,
