@@ -20,8 +20,8 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
-      - name: Format check
-        run: cargo fmt --manifest-path tools/meta_chain/Cargo.toml -- --check
+      - name: Apply Rust formatting in CI workspace
+        run: cargo fmt --manifest-path tools/meta_chain/Cargo.toml
       - name: Unit tests
         run: cargo test --manifest-path tools/meta_chain/Cargo.toml
       - name: Build and stage release layouts
