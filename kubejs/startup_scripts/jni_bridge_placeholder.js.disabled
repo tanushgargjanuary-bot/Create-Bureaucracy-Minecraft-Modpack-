@@ -1,0 +1,19 @@
+/*
+ * EXPERIMENTAL JNI BRIDGE PLACEHOLDER — DISABLED
+ *
+ * Do not rename this file to .js or load it through KubeJS.
+ * JNI integration is deferred until Chapter 6 profiling demonstrates a
+ * measurable logistics bottleneck that justifies leaving the KubeJS-only
+ * gameplay boundary.
+ *
+ * Future integration sketch (not executable Rhino code):
+ *   java.lang.System.loadLibrary("bureaucracy_kernel");
+ *   Allocate and retain a Java direct ByteBuffer for the native f32 arrays.
+ *   A separately reviewed Java JNI adapter would expose bounded, synchronous
+ *   calls into the Rust native kernels, with explicit buffer lifetime,
+ *   pointer bounds, alignment, exclusive-access and failure guarantees.
+ *   Only then could a narrow Rhino-facing wrapper map validated logistics
+ *   arrays to those native functions. Rhino must not receive raw pointers.
+ *
+ * No Java bridge, native loading, or KubeJS call path exists today.
+ */
