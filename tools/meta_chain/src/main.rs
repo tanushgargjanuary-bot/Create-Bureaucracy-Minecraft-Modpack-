@@ -1,6 +1,7 @@
 mod mesh;
 mod recipes;
 mod release;
+mod schematics;
 mod snbt;
 mod vram;
 
@@ -16,14 +17,17 @@ fn main() {
         .expect("tools/meta_chain must be two directories below repository root")
         .to_path_buf();
 
-    // Four independent pre-flight stages execute concurrently on Rayon.
-    let (vram_result, (recipe_result, (mesh_result, snbt_result))) = rayon::join(
+    // Five independent offline pre-flight stages execute concurrently on Rayon.
+    let (vram_result, (recipe_result, (mesh_result, (snbt_result, schematic_result)))) = rayon::join(
         || vram::run(&repo_root),
         || rayon::join(
             || recipes::run(&repo_root),
             || rayon::join(
                 || mesh::run(&repo_root),
-                || snbt::run(&repo_root),
+                || rayon::join(
+                    || snbt::run(&repo_root),
+                    || schematics::generate_all(&repo_root).map(|_| ()),
+                ),
             ),
         ),
     );
@@ -34,6 +38,7 @@ fn main() {
         ("Integer Recipe LUT + NBT Audit", recipe_result),
         ("Mesh Culler", mesh_result),
         ("SNBT Minifier", snbt_result),
+        ("Procedural Structure NBT", schematic_result),
     ] {
         if let Err(error) = result {
             eprintln!("[Meta-Chain] {stage} failed: {error}");
@@ -49,7 +54,7 @@ fn main() {
 
     if release_requested {
         match release::run(&repo_root) {
-            Ok(path) => println!("[Meta-Chain] Release package ready at {}", path.display()),
+            Ok(path) => println!("[Meta-Chain] Release packages ready at {}", path.display()),
             Err(error) => {
                 eprintln!("[Meta-Chain] Release packaging failed: {error}");
                 std::process::exit(1);
