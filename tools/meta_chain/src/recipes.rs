@@ -13,6 +13,8 @@ const RECIPE_LUT = {
 function getO1Recipe(inputKey) {
     return RECIPE_LUT[inputKey] || null;
 }
+
+// TODO: AI_RESUME - Connect the generated lookup to a verified recipe integration.
 "#;
 
 pub fn run(repo_root: &Path) -> ToolResult<()> {
