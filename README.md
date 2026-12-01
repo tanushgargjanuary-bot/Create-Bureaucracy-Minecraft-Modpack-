@@ -39,3 +39,8 @@ BANNED MOD: MineColonies. STRICT REQUIREMENT: Villager Workers. The food-strike 
 7. **Metropolis:** Multi-train gridlock management.
 8. **Megalopolis:** Chunk-sized blueprints.
 9. **Capital:** Massive solid-fuel lines to the final monument for rotational overload.
+
+
+## Hardware & GPU Compatibility
+
+The pack's baseline rendering stack must remain hardware-agnostic. Nvidium is optional and client-only. If using Intel or AMD integrated graphics, or any system without a supported NVIDIA adapter, remove `mods/nvidium*.jar` before first launch. No gameplay script or required configuration depends on Nvidium.
