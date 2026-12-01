@@ -178,7 +178,7 @@ Before approving a new progression gate, factory, or blueprint, verify:
 
 ## Pre-Flight Compilation (Meta-Chain)
 
-The Meta-Chain Rust toolchain lives in `tools/meta_chain/` and runs three pre-flight stages in parallel: nearest-neighbor PNG downscaling, generation of the recipe lookup helper, and culling of eligible internal model faces. Players and developers must run `cargo run --release` from `tools/meta_chain/` before launching the game. The tool resolves repository paths from Cargo's manifest directory, so it does not depend on the caller's working directory.
+The Meta-Chain Rust toolchain lives in `tools/meta_chain/` and runs four pre-flight stages in parallel: nearest-neighbor PNG downscaling, generation of the integer-indexed recipe lookup helper plus bulk-item NBT audit, culling of eligible internal model faces, and a parallel FTB Quests SNBT minifier that writes preview copies without overwriting source quest files. Players and developers must run `cargo run --release` from `tools/meta_chain/` before launching the game. To create a release staging directory, run `cargo run --release -- --release`; the release stage is invoked only after all four pre-flight passes succeed. The tool resolves repository paths from Cargo's manifest directory, so it does not depend on the caller's working directory.
 
 The VRAM Squasher overwrites PNGs larger than 64 pixels in either dimension under `kubejs/assets/` and `resourcepacks/`; keep source control clean and review texture diffs after running it. It uses nearest-neighbor filtering to preserve pixel-art edges. The Recipe LUT is a generated static helper only; existing KubeJS recipes are not automatically indexed or redirected to it. The Mesh Culler modifies JSON models under `kubejs/assets/bureaucracy/models/block/` and removes eligible faces from elements whose face plane and in-plane bounds are internal to the 1–15 grid. Review generated diffs before packaging.
 
@@ -386,3 +386,6 @@ Record hardware, driver, Java build, mod versions, world/factory workload, measu
 - hexagon at 1.25d marks Bureaucracy Charters and Permits.
 - octagon at 1.5d marks Chapter Gates and takes precedence when a quest ID is also designated as a permit purchase.
 - Global questbook defaults use grid_scale 0.5d and progression_mode flexible.
+
+
+The release packager stages only `config/`, `kubejs/`, `resourcepacks/`, and `schematics/` into `dist/Create-Bureaucracy-release/`, then writes `modpack_release_manifest.json` with pack version, Minecraft/Forge loader information, and excluded development/world directories. It is a clean directory staging tool, not a ZIP creator; mod binaries and launcher metadata remain separate distribution inputs.
