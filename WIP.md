@@ -1,4 +1,4 @@
-# WIP — Chapters 1–5 KubeJS Mechanics
+# WIP — Chapters 1–6 KubeJS Mechanics
 
 This checklist distinguishes implemented configuration from runtime-tested behavior. The Chapters 1–3 KubeJS mechanics below are implemented; they still require validation in the exact installed Forge 1.20.1 modpack.
 
@@ -161,3 +161,21 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Validate all referenced Create item IDs, FTB Quests SNBT, dependencies, and the elevated FTB Chunks command reward in-game.
 - [ ] Test Edict consumption, Speed II duration, saturation pulse, and message. Note: Saturation is an instant effect; a 72,000-tick duration does not make it persist for 60 minutes.
 - [ ] Build and test regional freight stations, loading/unloading, chunk boundaries, and maxBogeyCount <= 12 under realistic chunk-loading conditions.
+
+
+## Chapter 6 — Bureaucracy & Mass Storage
+
+- [x] Register `kubejs:storage_charter` and glowing, 16-stack `kubejs:audit_edict`.
+- [x] Preserve the existing 64:1 sealed ore/ration crate compacting and cutting recipes.
+- [x] Remove default Create Item Vault output recipes and add the two-vault Charter-gated shaped recipe with the Charter retained.
+- [x] Add an optional Tom's Simple Storage terminal gate guarded by `Platform.isLoaded('toms_storage')`, including the retained Storage Charter.
+- [x] Add the one-loop leather Sequenced Assembly line with two paper deployments and pressing, producing 2 Books.
+- [x] Add the Supply Chain Audit Edict handler: consume one edict, grant Haste II and Night Vision for 60 minutes, apply Saturation, and send the gold enactment message.
+- [x] Add five Chapter 6 FTB Quests with the requested dependencies, positions, tasks, rewards, and +16 FTB Chunks command reward.
+- [x] Add Chapter 6 English titles and subtitles; all new chapter, quest, task, and reward IDs use 16-character uppercase hexadecimal.
+- [x] Confirm Governance Tax Shop already uses chapter ID `E000000000000000`; no further ID remap was required.
+- [ ] Validate Create Item Vault and optional Tom's Simple Storage recipe IDs/ingredients against the exact installed mod builds; confirm recipe reload and Charter catalyst retention.
+- [ ] Validate the Sequenced Assembly output and 64:1 freight recipe serialization in-game.
+- [ ] Validate Chapter 6 SNBT and all item IDs in FTB Quests Edit Mode; test the elevated FTB Chunks reward.
+- [ ] Test Audit Edict consumption and effect behavior. Saturation is instant in Minecraft; a 72,000-tick duration does not make it last 60 minutes.
+- [ ] Implement and test the full cake production chain and digital-storage integration; current Chapter 6 gates cover books, vaults, and optional terminal crafting but do not implement a cake recipe or configure digital storage.
