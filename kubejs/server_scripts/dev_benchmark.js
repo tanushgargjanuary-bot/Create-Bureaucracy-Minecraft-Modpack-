@@ -22,8 +22,8 @@ const BUREAUCRACY_BENCH_KITS = {
   4: [
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
     ['kubejs:boiler_license', 1], ['kubejs:overtime_edict', 4],
-    ['create:steam_engine', 4], ['create:precision_mechanism', 64],
-    ['create:brass_casing', 64], ['create:brass_ingot', 64]
+    ['create:steam_engine', 4], ['create:precision_mechanism', 64], ['create:precision_mechanism', 36],
+    ['create:brass_casing', 64], ['create:brass_casing', 64], ['create:brass_casing', 64], ['create:brass_casing', 64], ['create:brass_ingot', 64]
   ],
   5: [
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
@@ -31,7 +31,11 @@ const BUREAUCRACY_BENCH_KITS = {
     ['kubejs:logistics_edict', 4], ['create:track', 64],
     ['create:track_signal', 32], ['create:sturdy_sheet', 64],
     ['create:railway_casing', 64], ['create:schedule', 4],
-    ['create:train_door', 4], ['create:controls', 1]
+    ['create:train_door', 4], ['create:controls', 1],
+    ['minecraft:iron_ingot', 64], ['minecraft:iron_ingot', 64], ['minecraft:iron_ingot', 64], ['minecraft:iron_ingot', 64],
+    ['minecraft:iron_ingot', 64], ['minecraft:iron_ingot', 64], ['minecraft:iron_ingot', 64], ['minecraft:iron_ingot', 64],
+    ['create:zinc_ingot', 64], ['create:zinc_ingot', 64], ['create:zinc_ingot', 64], ['create:zinc_ingot', 64],
+    ['minecraft:quartz', 64], ['minecraft:quartz', 64]
   ],
   6: [
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
@@ -39,7 +43,7 @@ const BUREAUCRACY_BENCH_KITS = {
     ['kubejs:storage_charter', 1], ['kubejs:audit_edict', 4],
     ['kubejs:sealed_ore_crate', 64], ['kubejs:sealed_ration_crate', 64],
     ['minecraft:leather', 64], ['minecraft:paper', 64],
-    ['create:item_vault', 27], ['minecraft:book', 64], ['minecraft:cake', 16]
+    ['create:item_vault', 27], ['minecraft:book', 64], ['minecraft:book', 64], ['minecraft:cake', 16]
   ],
   7: [
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
@@ -56,7 +60,9 @@ const BUREAUCRACY_BENCH_KITS = {
     ['kubejs:boiler_license', 1], ['kubejs:railway_charter', 1],
     ['kubejs:storage_charter', 1], ['kubejs:metropolis_charter', 1],
     ['kubejs:megalopolis_mandate', 1], ['kubejs:sovereign_edict', 8],
-    ['kubejs:solid_fuel_pallet', 64], ['kubejs:sealed_ration_crate', 64],
+    ['kubejs:industrial_alloy_pallet', 64], ['kubejs:sealed_ore_crate', 64],
+    ['kubejs:solid_fuel_pallet', 64], ['kubejs:solid_fuel_pallet', 64],
+    ['kubejs:sealed_ration_crate', 64], ['kubejs:sealed_ration_crate', 64],
     ['create:redstone_link', 8], ['create:stockpile_switch', 8],
     ['create:item_vault', 27], ['create:brass_funnel', 16],
     ['minecraft:coal_block', 64], ['minecraft:dried_kelp_block', 64]
@@ -66,9 +72,10 @@ const BUREAUCRACY_BENCH_KITS = {
     ['kubejs:boiler_license', 1], ['kubejs:railway_charter', 1],
     ['kubejs:storage_charter', 1], ['kubejs:metropolis_charter', 1],
     ['kubejs:megalopolis_mandate', 1], ['kubejs:capital_monument_core', 64],
-    ['kubejs:industrial_alloy_pallet', 64], ['kubejs:solid_fuel_pallet', 64],
+    ['kubejs:industrial_alloy_pallet', 64], ['kubejs:industrial_alloy_pallet', 64], ['kubejs:industrial_alloy_pallet', 64], ['kubejs:industrial_alloy_pallet', 64],
+    ['kubejs:solid_fuel_pallet', 64], ['kubejs:solid_fuel_pallet', 64], ['kubejs:solid_fuel_pallet', 64], ['kubejs:solid_fuel_pallet', 64],
     ['kubejs:sovereign_edict', 16], ['create:railway_casing', 64],
-    ['create:precision_mechanism', 64], ['create:steam_engine', 32],
+    ['create:precision_mechanism', 64], ['create:precision_mechanism', 64], ['create:precision_mechanism', 64], ['create:precision_mechanism', 64], ['create:steam_engine', 32],
     ['create:blaze_burner', 64], ['minecraft:nether_star', 1],
     ['minecraft:coal_block', 64], ['minecraft:dried_kelp_block', 64]
   ]
