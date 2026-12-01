@@ -94,7 +94,20 @@ fn has_inline_nbt_after_item(source: &str, item_end: usize) -> bool {
     }
     index = skip_whitespace(bytes, index + 1);
     if index < bytes.len() && matches!(bytes[index], b'\'' | b'"') {
-        index = skip_whitespace(bytes, index + 1);
+        let quote = bytes[index];
+        index += 1;
+        while index < bytes.len() {
+            if bytes[index] == b'\\' {
+                index = (index + 2).min(bytes.len());
+                continue;
+            }
+            if bytes[index] == quote {
+                index += 1;
+                break;
+            }
+            index += 1;
+        }
+        index = skip_whitespace(bytes, index);
     }
     index < bytes.len() && bytes[index] == b'{'
 }
