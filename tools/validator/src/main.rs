@@ -242,7 +242,7 @@ fn main() {
             Ok(content) => {
                 for pattern in ["LevelEvents.tick", "PlayerEvents.tick", "ServerEvents.tick"] {
                     if content.contains(pattern) {
-                        report_error(stats_mut(&mut stats), &path, format!("banned per-tick polling pattern '{pattern}' found"));
+                        report_error(&mut stats, &path, format!("banned per-tick polling pattern '{pattern}' found"));
                     }
                 }
                 if path.starts_with(&server_scripts) && content.contains("// TODO: AI_RESUME") {
