@@ -113,7 +113,7 @@ function Get-LauncherCandidates {
             Write-Warning "Could not parse launcher_profiles.json; continuing with standard launcher discovery."
         }
     }
-    return ,$list.ToArray()
+    return $list.ToArray()
 }
 function Get-InstanceRecency {
     param([string]$Path)
