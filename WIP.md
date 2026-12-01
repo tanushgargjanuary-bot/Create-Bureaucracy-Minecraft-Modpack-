@@ -209,3 +209,12 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 
 ## Chapter 7 — The Metropolis
 - [ ] Begin multi-train gridlock management, scheduled chunk-loading, and train-triggered remote outpost wake/sleep design after the low-level toolchain validation gate.
+
+
+## Questbook UI & Release Packaging
+- [x] Set FTB Quests defaults to rounded-square nodes, 0.5d grid scale, and flexible progression.
+- [x] Style Chapter 1–6 gates as 1.5d octagons and Charter/Permit purchases as 1.25d hexagons; Chapter 3 shared-ID conflict resolved in favor of Gate styling.
+- [x] Add Slate & Brass resource-pack metadata, localized item names, and client lore tooltips for all 12 custom civic items.
+- [x] Add meta_chain --release staging and release manifest generation after all pre-flight stages pass.
+- [ ] Run Cargo formatting, unit tests, and release staging with the target Rust toolchain; inspect the staged directory and manifest.
+- [ ] Validate FTB Quests shapes, KubeJS client tooltip API, resource-pack metadata, and UI mod compatibility in Forge 1.20.1.
