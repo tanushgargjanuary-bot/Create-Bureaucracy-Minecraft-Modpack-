@@ -218,3 +218,20 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [x] Add meta_chain --release staging and release manifest generation after all pre-flight stages pass.
 - [ ] Run Cargo formatting, unit tests, and release staging with the target Rust toolchain; inspect the staged directory and manifest.
 - [ ] Validate FTB Quests shapes, KubeJS client tooltip API, resource-pack metadata, and UI mod compatibility in Forge 1.20.1.
+
+
+## Chapters 7–9, FancyMenu v3 & Synthetic QA Harness
+- [x] Register six stateless endgame items and localized display names in the KubeJS namespace.
+- [x] Add gold/aqua tooltips for all six endgame items.
+- [x] Add 64:1 Industrial Alloy and Solid-Fuel pallet compacting/cutting recipes.
+- [x] Gate four Track Signals behind the reusable Metropolis Charter.
+- [x] Add the four-loop Capital Monument Core Sequenced Assembly using two pallet inputs and a Precision Mechanism (no mandate Deployer jam).
+- [x] Add the 60-minute Sovereign Overdrive event handler and document Saturation's instant-effect behavior.
+- [x] Add Chapters 7, 8, and 9 FTB Quests SNBT and English localization with unique 16-character uppercase hexadecimal IDs.
+- [x] Add FancyMenu v3 dark-slate title layout with centered title, live CPU/GPU telemetry, and hidden branding/splash widgets.
+- [x] Add permission-level-2 /bureaucracy_bench kit 1–9 and Spark profile subcommands.
+- [x] Preserve the existing Governance Shop E-prefixed IDs; they do not collide with Chapters 4 or 9.
+- [ ] Resolve the 25,000 / 50,000 / 100,000 City Coin quest costs: they exceed the 2,304-coin ordinary player-inventory capacity and cannot be submitted as normal item tasks.
+- [ ] Run cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release, then validate the staged package and run the in-game benchmark harness.
+- [ ] Validate Create multi-output Cutting, Track Signal catalyst retention, Sequenced Assembly loop consumption, item IDs, FancyMenu v3 layout parsing, and KubeJS command/tooltip registration on the exact Forge 1.20.1 build.
+- [ ] Retain previously documented Chapter 6 cake-production and digital-storage integration work; do not mark the entire nine-chapter progression as runtime-complete until those gaps are closed.
