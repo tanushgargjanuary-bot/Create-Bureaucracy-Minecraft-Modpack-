@@ -1,0 +1,53 @@
+name: Build Bureaucracy Sync EXE
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/sync_pack.ps1"
+      - "tools/sync_launcher/**"
+      - ".github/workflows/build-sync-exe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bureaucracy-sync-exe
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build self-contained launcher
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $compiler = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          if (-not (Test-Path $compiler)) {
+            throw "The .NET Framework C# compiler was not found on this Windows runner."
+          }
+          New-Item -ItemType Directory -Path "dist" -Force | Out-Null
+          & $compiler /nologo /optimize+ /target:exe /platform:anycpu /out:dist\BureaucracySync.exe /resource:tools\sync_pack.ps1,BureaucracySync.sync_pack.ps1 tools\sync_launcher\Program.cs
+          if ($LASTEXITCODE -ne 0) { throw "C# compilation failed with exit code $LASTEXITCODE." }
+          if (-not (Test-Path "dist\BureaucracySync.exe")) { throw "The EXE was not produced." }
+
+      - name: Publish latest Windows executable
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sync-latest
+          name: Bureaucracy Sync (Latest)
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: dist/BureaucracySync.exe
+          body: |
+            Windows one-click sync utility for Create: Bureaucracy.
+            The PowerShell sync engine is embedded in the executable.
+            Download BureaucracySync.exe and double-click it. No repository checkout,
+            PowerShell command, execution-policy change, Git, or external CLI is required.
+            Windows PowerShell 5.1 is built into supported Windows installations.
