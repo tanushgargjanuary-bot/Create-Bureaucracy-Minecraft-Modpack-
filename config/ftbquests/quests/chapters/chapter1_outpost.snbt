@@ -1,0 +1,114 @@
+{
+default_hide_dependency_lines: false
+default_quest_shape: ""
+filename: "chapter1_outpost"
+group: ""
+icon: { id: "create:wrench" }
+id: "B001000000000001"
+images: [ ]
+order_index: 0
+quest_links: [ ]
+quests: [
+  {
+    id: "B001000000000101"
+    icon: { id: "minecolonies:supplycampdeployer" }
+    tasks: [
+      {
+        id: "B001000000000201"
+        type: "item"
+        item: { count: 1, id: "create:wrench" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "B001000000000202"
+        type: "item"
+        item: { count: 1, id: "minecolonies:supplycampdeployer" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "B001000000000203"
+        type: "item"
+        item: { count: 1, id: "create:hand_crank" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "B001000000000204"
+        type: "item"
+        item: { count: 1, id: "minecraft:oak_planks" }
+        count: 32L
+        consume_items: false
+      }
+      {
+        id: "B001000000000205"
+        type: "item"
+        item: { count: 1, id: "minecraft:bread" }
+        count: 16L
+        consume_items: false
+      }
+    ]
+    x: 0.0d
+    y: 0.0d
+  }
+  {
+    dependencies: ["B001000000000101"]
+    hide_until_deps_complete: true
+    id: "B001000000000102"
+    icon: { id: "minecolonies:blockhuttownhall" }
+    tasks: [{
+      id: "B001000000000206"
+      type: "checkmark"
+    }]
+    rewards: [{
+      id: "B001000000000301"
+      type: "item"
+      item: { count: 8, id: "minecraft:bread" }
+    }]
+    x: 3.0d
+    y: 0.0d
+  }
+  {
+    dependencies: ["B001000000000102"]
+    hide_until_deps_complete: true
+    id: "B001000000000103"
+    icon: { id: "minecolonies:blockhutbuilder" }
+    tasks: [{
+      id: "B001000000000207"
+      type: "checkmark"
+    }]
+    rewards: [
+      {
+        id: "B001000000000302"
+        type: "item"
+        item: { count: 8, id: "minecraft:bread" }
+      }
+      {
+        id: "B001000000000303"
+        type: "xp"
+        xp: 50
+      }
+    ]
+    x: 6.0d
+    y: 0.0d
+  }
+  {
+    dependencies: ["B001000000000103"]
+    hide_until_deps_complete: true
+    id: "B001000000000104"
+    icon: { id: "minecraft:bell" }
+    tasks: [{
+      id: "B001000000000208"
+      type: "checkmark"
+    }]
+    rewards: [{
+      id: "B001000000000304"
+      type: "xp"
+      xp: 100
+    }]
+    x: 9.0d
+    y: 0.0d
+  }
+]
+}
