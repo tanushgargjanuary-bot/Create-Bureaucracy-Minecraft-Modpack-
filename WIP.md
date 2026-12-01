@@ -19,7 +19,7 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Run a clean server recipe reload and inspect the KubeJS log for script or recipe errors.
 - [ ] Test first login, repeat login, inventory-full delivery, and persistent flag behavior in a fresh world.
 - [ ] Test all Overworld, Nether, and bamboo cutting recipes and confirm their output counts.
-- [ ] Audit other mod/datapack recipes and MineColonies worker pathways for unintended progression bypasses.
+- [ ] Audit other mod/datapack recipes and Villager Workers job pathways for unintended progression bypasses.
 
 ### Automation pipeline and failsafes
 - [ ] Implement and test the Chapter 1 raw-ore Create crushing/washing chain.
