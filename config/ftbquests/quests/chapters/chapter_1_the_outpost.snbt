@@ -127,6 +127,8 @@
   {
     dependencies: ["1000000000000004"]
     id: "1000000000000005"
+    shape: "octagon"
+    size: 1.5d
     x: 7.5d
     y: 0.0d
     tasks: [
