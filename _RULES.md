@@ -194,3 +194,36 @@ The implementation hierarchy prioritizes load-time registration and discrete eve
 - Reserved strictly for late-game chunk-level tracking (for example, Chapter 5 finite ore veins).
 - Consider this tier only if Spark profiling demonstrates that a JVM-side implementation is necessary and primitive JVM arrays provide a measured benefit.
 - This is an exception path, not permission to introduce routine Java code or bypass the supported KubeJS/FTB Quests implementation surface.
+
+## 7. Hardware & Engine Optimization Standards (16GB RAM / 4GB VRAM)
+
+These standards are mandatory for the target 16GB system with 4GB VRAM. Prefer predictable memory use, bounded contraptions, and low-overhead factory layouts.
+
+### 7.1 Required Performance Mod Stack
+The target pack performance stack includes:
+- Embeddium
+- ModernFix
+- FerriteCore
+- ImmediatelyFast
+- Entity Culling
+- Starlight
+- Alternate Current
+- AI Improvements
+- Create: Threaded Trains
+- Clumps
+- Get It Together, Drops!
+
+Treat these as required pack dependencies for the intended performance profile. Verify compatibility against the exact Minecraft 1.20.1 Forge builds before packaging an update.
+
+### 7.2 Blueprint Build Rules
+- Use **Create Item Vaults** for bulk item storage; do not build walls of vanilla chests as factory storage.
+- Keep each Schematicannon / Super Glue selection inside a single bounding box. Avoid fragmented multi-box selections.
+- Centralize Steam Engine drive shafts and distribute rotational power from a deliberate backbone rather than scattering independent drive lines.
+- Enclose internal belts with Copycat blocks or solid casing where practical to reduce visual clutter and expose only required interfaces.
+- Implement Smart Halt hysteresis: halt production at **95%** output capacity and resume only after storage falls to **75%** or below. This prevents rapid clutch toggling around a single threshold.
+- Retain the existing Stockpile Switch → Clutch → Display Board fail-safe; the full-output warning remains exactly `!! OUTPUT FULL !!`.
+
+### 7.3 JVM Allocation Rule
+- Keep the Java heap strictly within **8GB–9GB**, with **`-Xmx9G` as the hard maximum** on the 16GB system.
+- Target **35ms G1GC pause times** using `-XX:MaxGCPauseMillis=35`.
+- Do not raise the heap cap to mask memory leaks or unbounded entity/contraption growth. Profile first and preserve memory for the operating system, GPU driver, and native allocations.
