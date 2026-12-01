@@ -9,3 +9,6 @@ Advanced runtime rules are documented in _RULES.md, including mutually exclusive
 
 
 Tier 0 bare-metal infrastructure is documented and scripted: guarded five-minute RAM-disk world mirrors for Windows/Linux, plus Windows/Linux CPU-affinity server launcher templates. _RULES.md records RAM-disk volatility and backup consistency caveats, the distinction between process affinity and IRQ isolation, and the actual GraalVM Native Image PGO/AppCDS constraints. Host-specific setup, restore drills, topology benchmarks, and JVM compatibility checks remain pending.
+
+
+Sub-JVM/native-kernel and OS tuning scaffold committed: tools/native_kernel contains a zero-dependency Rust cdylib with null/zero-length guards and in-place supply-grid scaling tests. _RULES.md now lists Radium Reforged, Recipe Essentials, and LinearReader, and documents the future DirectByteBuffer/JNI boundary plus Windows 11 timer, dynamic-tick, core-parking, and GPU-driver overrides. No KubeJS gameplay scripts or FTB Quest SNBT files were changed. Cargo tests, JNI integration, mod-version compatibility, and host-specific OS benchmarks remain pending.
