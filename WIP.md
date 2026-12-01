@@ -63,3 +63,15 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [x] Lock in the required performance mod stack, blueprint construction rules, 95%/75% Smart Halt hysteresis, and 8GB–9GB JVM heap cap in `_RULES.md`.
 - [ ] Verify the config keys against the exact installed Create and ModernFix 1.20.1 Forge builds, then test train assembly, contraption limits, rendering, and memory behavior in-game.
 - [ ] Confirm every required performance mod is present at a compatible 1.20.1 Forge version in the packaged mod list.
+
+
+## Advanced runtime and freight optimization
+- [x] Register `kubejs:sealed_ore_crate` and `kubejs:sealed_ration_crate` startup items.
+- [x] Add Chapter 6+ 64:1 Create compacting/cutting freight recipes for raw iron and bread.
+- [x] Extend the Rust validator with recursive `kubejs/assets` PNG size warnings (>65,536 bytes) and a `maxBlocksMoved <= 256` Create config check.
+- [x] Add the client startup adaptive memory profile for 4GB, 6GB, and 8GB+ client heap tiers.
+- [x] Document advanced JVM/GC profiles, split-process mode, freight compression, additional performance tooling, and adaptive G1GC flags in `_RULES.md`.
+- [ ] Validate recipe serialization and 64-item input/output counts in the installed Create + KubeJS Create builds.
+- [ ] Validate `Client.options` OptionInstance access and all three RAM tiers in a Forge 1.20.1 client.
+- [ ] Run the extended Rust validator with Cargo; confirm asset warnings and config-limit failures using test fixtures.
+- [ ] Confirm GraalVM Shenandoah/AppCDS support and compatibility of Radium Reforged, Smooth Chunk Save, Chunk Sending, and Spark with the packaged Forge 1.20.1 mod list.
