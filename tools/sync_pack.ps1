@@ -257,6 +257,12 @@ function Restore-Snapshot {
             }
         }
     }
+    $state = Read-State
+    $stateMap = @{}
+    if ($state) { foreach ($property in $state.PSObject.Properties) { $stateMap[$property.Name] = $property.Value } }
+    if ($metadata.previous_last_sha) { $stateMap["last_sha"] = $metadata.previous_last_sha } else { $stateMap.Remove("last_sha") }
+    if ($metadata.previous_branch) { $stateMap["branch"] = $metadata.previous_branch } else { $stateMap.Remove("branch") }
+    Write-State $stateMap
     Write-Host "Rollback restored snapshot: $SnapshotPath"
 }
 function New-Snapshot {
@@ -279,7 +285,14 @@ function New-Snapshot {
     $gpuNames = @()
     $mods = Join-Path $InstancePath "mods"
     if (Test-Path -LiteralPath $mods -PathType Container) { $gpuNames = @(Get-ChildItem -LiteralPath $mods -File -Filter "nvidium*.jar*" | ForEach-Object { $_.Name }) }
-    @{created_utc=[DateTime]::UtcNow.ToString("o");existing_roots=$existing;gpu_original_names=$gpuNames} |
+    $previousState = Read-State
+    $previousSha = $null
+    $previousBranch = $null
+    if ($previousState) {
+        $previousSha = $previousState.last_sha
+        $previousBranch = $previousState.branch
+    }
+    @{created_utc=[DateTime]::UtcNow.ToString("o");existing_roots=$existing;gpu_original_names=$gpuNames;previous_last_sha=$previousSha;previous_branch=$previousBranch} |
         ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $snapshot "snapshot_state.json") -Encoding UTF8
     $all = @(Get-SnapshotDirectories $InstancePath)
     if ($all.Count -gt 3) { $all | Select-Object -Skip 3 | Remove-Item -Recurse -Force }
