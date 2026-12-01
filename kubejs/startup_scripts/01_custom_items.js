@@ -28,6 +28,9 @@ StartupEvents.registry('item', event => {
 
   event.create('sealed_ration_crate')
     .displayName('Sealed Ration Crate (64x)')
+
+  event.create('boiler_license')
+    .displayName('Industrial Boiler License')
 })
 
-// TODO: AI_RESUME - Next step: Validate custom item registrations and crate textures in Forge 1.20.1.
+// TODO: AI_RESUME - Next step: Validate Chapter 4 boiler license registration and recipe reload in Forge 1.20.1.
