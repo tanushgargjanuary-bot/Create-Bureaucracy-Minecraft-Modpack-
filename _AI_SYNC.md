@@ -1,1 +1,1 @@
-Chapters 1-3 KubeJS mechanics, custom bureaucracy items, starter kit, and civic edicts implemented. Awaiting FTB Quests SNBT generation for Chapters 1, 2, and 3.
+Chapters 1–3 KubeJS mechanics and FTB Quests SNBT files complete. Ready for in-game runtime testing before designing Chapter 4 (Factory District & Steam Engines).
