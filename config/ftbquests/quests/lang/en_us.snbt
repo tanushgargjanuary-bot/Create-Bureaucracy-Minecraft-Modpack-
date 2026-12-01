@@ -1,41 +1,44 @@
 {
-chapter.B001000000000001.title: "Chapter 1 — The Outpost"
+  chapter_group.0000000000000001.title: "Main Progression"
+  chapter_group.0000000000000002.title: "Governance & Edicts"
 
-quest.B001000000000101.title: "Capital Issued"
-quest.B001000000000101.quest_subtitle: "Verify the one-time starter kit before using the Supply Camp."
-quest.B001000000000101.quest_desc: [
-  "The Foreman has issued your seed capital."
-  "Keep the Supply Camp Deployer in your inventory until this task completes."
-  "Verify the Create Wrench, Hand Crank, 32 Oak Planks and 16 Bread are also present."
-  "These tasks do not consume the items."
-]
+  chapter.1000000000000000.title: "Chapter 1 — The Outpost"
+  quest.1000000000000001.title: "The Foreman's Mandate"
+  quest.1000000000000001.quest_subtitle: "Manual crafting is economically dead. Inspect your starting tools."
+  quest.1000000000000002.title: "Kinetic Timber"
+  quest.1000000000000002.quest_subtitle: "Power the Mechanical Saw with a Hand Crank to cut logs into 6 planks."
+  quest.1000000000000003.title: "Crude Ore Washing"
+  quest.1000000000000003.quest_subtitle: "Furnaces cannot smelt raw ores. Crush raw iron in a Millstone and wash it with an Encased Fan."
+  quest.1000000000000004.title: "Battery-Mode Labor"
+  quest.1000000000000004.quest_subtitle: "Hire Villager Workers. Remember: if bread runs out, they go on strike—they never die."
+  quest.1000000000000005.title: "Chapter 1 Gate: Outpost Charter"
+  quest.1000000000000005.quest_subtitle: "Submit your initial industrial surplus to receive your Stamped Outpost Charter."
 
-quest.B001000000000102.title: "Claim the Site"
-quest.B001000000000102.quest_subtitle: "Establish the colony's starting point."
-quest.B001000000000102.quest_desc: [
-  "Deploy the Supply Camp on suitable, flat ground."
-  "Enter the camp and retrieve its Town Hall and Build Tool."
-  "Place the Town Hall and complete its initial colony setup."
-  "This is a manual verification task because no installed-version MineColonies quest trigger has been confirmed."
-]
+  chapter.2000000000000000.title: "Chapter 2 — The Hamlet"
+  quest.2000000000000001.title: "Continuous Rotation"
+  quest.2000000000000001.quest_subtitle: "Retire the hand crank. Upgrade to automated Water Wheels."
+  quest.2000000000000002.title: "The Architect's Release"
+  quest.2000000000000002.quest_subtitle: "Use your Stamped Charter to craft the Schematicannon and automate building."
+  quest.2000000000000003.title: "Industrial Bakery"
+  quest.2000000000000003.quest_subtitle: "Mill wheat into flour, wash into dough, and bulk-smoke into 2x bread."
+  quest.2000000000000004.title: "The Smart Halt Standard"
+  quest.2000000000000004.quest_subtitle: "Every 16x16 blueprint must cut its Clutch at 95% storage and display '!! OUTPUT FULL !!'."
+  quest.2000000000000005.title: "Chapter 2 Gate: Hamlet Surplus"
+  quest.2000000000000005.quest_subtitle: "Prove sustained food and casing production to authorize town minting."
 
-quest.B001000000000103.title: "First Worker on Payroll"
-quest.B001000000000103.quest_subtitle: "Give the colony its first productive worker."
-quest.B001000000000103.quest_desc: [
-  "Build and complete the Builder's Hut."
-  "Assign a Builder to the hut and verify that the worker appears in the colony."
-  "Only mark this task complete after the worker is assigned and ready to accept work."
-  "The checkmark is intentionally manual until a supported MineColonies advancement or event is verified."
-]
+  chapter.3000000000000000.title: "Chapter 3 — The Town"
+  quest.3000000000000001.title: "Bureaucratic Paperwork"
+  quest.3000000000000001.quest_subtitle: "Automate sugar cane and ink to produce Blank Scrips."
+  quest.3000000000000002.title: "The Royal Mint"
+  quest.3000000000000002.quest_subtitle: "Build a Sequenced Assembly line deploying gold nuggets onto Blank Scrips and pressing them into City Coins."
+  quest.3000000000000003.title: "Chapter 3 Gate: Brass Industrial Permit"
+  quest.3000000000000003.quest_subtitle: "Pay 1,000 City Coins to acquire the Brass Permit (acts as a non-consumed basin catalyst)."
+  quest.3000000000000004.title: "The Brass Age"
+  quest.3000000000000004.quest_subtitle: "Heat-mix Copper, Zinc, and your Brass Permit to enter true industrial automation."
 
-quest.B001000000000104.title: "Five Seats at the Table"
-quest.B001000000000104.quest_subtitle: "Reach the Outpost population target."
-quest.B001000000000104.quest_desc: [
-  "Grow the settlement to five villagers/citizens."
-  "Confirm the population in the Town Hall before completing this task."
-]
-
-task.B001000000000206.title: "Supply Camp deployed and Town Hall established"
-task.B001000000000207.title: "Builder's Hut complete and first Builder assigned"
-task.B001000000000208.title: "Outpost population reaches five"
+  chapter.4000000000000000.title: "Governance Tax Shop"
+  quest.4000000000000001.title: "Enact Overtime Edict"
+  quest.4000000000000002.title: "Agricultural Surplus Tax"
+  quest.4000000000000003.title: "Territory Expansion (+4 Chunks)"
+  quest.4000000000000004.title: "Emergency Worker Rations"
 }
