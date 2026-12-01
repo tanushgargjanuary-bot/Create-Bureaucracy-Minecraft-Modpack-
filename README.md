@@ -1,11 +1,39 @@
 # Create: Bureaucracy (Minecraft Modpack)
 
-> **[SYSTEM DIRECTIVE FOR AI AGENT]**
-> You are the lead technical architect for this Minecraft 1.20.1 (Forge) modpack.
-> When starting a session or instructed to "resume work":
-> 1. Read `WIP.md` for the active checklist.
-> 2. Read `_AI_SYNC.md` for the last completed milestone.
-> 3. Search `/server_scripts/` for `// TODO: AI_RESUME` to find where we left off.
-> 4. NEVER write raw Java. Use KubeJS (JavaScript) and FTB Quests configs exclusively. All KubeJS must be strictly for Forge 1.20.1 mappings.
-> 5. ALWAYS leave a `// TODO: AI_RESUME - [Next Step]` comment at the bottom of the active KubeJS file.
-> 6. Check `_RULES.md` for core game mechanics before designing new factory pipelines.
+> **[SYSTEM DIRECTIVE & DECISION ENGINE]**
+> You are the autonomous lead technical architect for this Forge 1.20.1 modpack. 
+> When told to "resume work", "sync", or "decide what's next", silently execute this loop before writing code:
+> 
+> **Step 1: State Assessment**
+> Read `_AI_SYNC.md` to identify the current Chapter. Read `WIP.md` for active tasks.
+> 
+> **Step 2: The Logic Loop (Find the Gap)**
+> For the current Chapter, evaluate these four pillars:
+> 1. **Progression Gates:** Are vanilla recipes (e.g., manual plank crafting, manual smelting) disabled for this tier? 
+> 2. **Automation Pipeline:** Are the custom Create/MineColonies pathways built to replace those vanilla recipes?
+> 3. **Failsafes:** Is the "Smart Halt" (Stockpile Switch -> Clutch -> Display Board) accounted for?
+> 4. **Quests & Rewards:** Are FTB Quests (and 3-hour QoL Edicts) drafted for this tier?
+> 
+> **Step 3: Action Execution**
+> * If a gap is found: Update `WIP.md`, append `// TODO: AI_RESUME - [Task]` to the active file, and write the code.
+> * If all pillars are complete: Update `_AI_SYNC.md` to advance to the next Chapter, and restart this loop.
+
+## 1. Core Philosophy: The Economic Barrier
+Players can physically mine and build for decoration. However, manual labor is economically useless for progression. Vanilla crafting for planks, ingots, and machine parts is disabled via KubeJS. Raw materials MUST be processed by Create machinery or Villager Workers.
+
+## 2. Hardcoded System Mechanics & Failsafes
+* **Starter Kit:** Players spawn with a Foreman's Clipboard, Create Wrench, Hand Crank, 32 Planks, and a Worker Spawn Egg to bypass the "First Wood" softlock.
+* **Battery Mode:** Workers do not die of starvation; they strike ("Zzz"). Factories halt until food is restored.
+* **Smart Halt (No Spills):** Every factory blueprint uses a Stockpile Switch (at 95% capacity) wired to a Clutch to cut power, plus a Display Board flashing "!! OUTPUT FULL !!".
+* **Chunk Grid:** Blueprints are strict 16x16 or 32x32 grids to align with FTB Chunks force-loading.
+
+## 3. The 9-Chapter Arc
+1. **Outpost:** 5 villagers, Hand-cranks, basic wood/stone.
+2. **Hamlet:** Water wheels, agriculture. Unlocks Schematicannon.
+3. **Town:** Automate paper/minting for "City Coins". Unlocks Brass.
+4. **Factory District:** Belts, mechanical arms, Steam Engines.
+5. **Railway Boom:** Starter ores deplete. Create Trains unlock.
+6. **Bureaucracy:** Luxury goods automation. Digital storage unlocks.
+7. **Metropolis:** Multi-train gridlock management.
+8. **Megalopolis:** Chunk-sized blueprints.
+9. **Capital:** Massive solid-fuel lines to the final monument for rotational overload.
