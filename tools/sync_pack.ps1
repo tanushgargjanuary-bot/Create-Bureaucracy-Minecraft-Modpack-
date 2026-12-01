@@ -237,7 +237,8 @@ function Restore-Snapshot {
         if ($metadata.existing_roots -contains $name) {
             $saved = Join-Path $SnapshotPath $name
             if (-not (Test-Path -LiteralPath $saved -PathType Container)) { throw "Snapshot incomplete; missing $name." }
-            Copy-Item -LiteralPath $saved -Destination $destination -Recurse -Force | Out-Null
+            New-Item -ItemType Directory -Path $destination -Force | Out-Null
+            Get-ChildItem -LiteralPath $saved -Force | Copy-Item -Destination $destination -Recurse -Force | Out-Null
         }
     }
     $mods = Join-Path $InstancePath "mods"
@@ -270,7 +271,9 @@ function New-Snapshot {
         $source = Join-Path $InstancePath $name
         if (Test-Path -LiteralPath $source -PathType Container) {
             $existing += $name
-            Copy-Item -LiteralPath $source -Destination (Join-Path $snapshot $name) -Recurse -Force | Out-Null
+            $snapshotDirectory = Join-Path $snapshot $name
+            New-Item -ItemType Directory -Path $snapshotDirectory -Force | Out-Null
+            Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $snapshotDirectory -Recurse -Force | Out-Null
         }
     }
     $gpuNames = @()
