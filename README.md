@@ -48,15 +48,28 @@ The pack's baseline rendering stack must remain hardware-agnostic. Nvidium is op
 
 ## Release Packaging
 
-From the repository root, run the full Meta-Chain pre-flight and then stage a clean release directory:
+From the repository root, run:
 
 ```sh
-cd tools/meta_chain
-cargo run --release -- --release
+cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release
 ```
 
-Release staging runs only after the VRAM Squasher, integer Recipe LUT/NBT audit, Mesh Culler, and SNBT preview minifier all succeed. The staged output is `dist/Create-Bureaucracy-release/`, containing `config/`, `kubejs/`, `resourcepacks/`, `schematics/`, and `modpack_release_manifest.json`. Development tooling, build output, and world/save directories are excluded. The packager stages files; it does not create a launcher-ready archive or include mod binaries.
+After all pre-flight stages succeed, the packager stages:
+- `dist/curseforge/` with `manifest.json` and `overrides/`.
+- `dist/modrinth/` with `modrinth.index.json` and `overrides/`.
+- `dist/Create-Bureaucracy-release/` for the generic source package.
 
+The exports describe Minecraft 1.20.1 / Forge 47.3.0 and include `config/`, `kubejs/`, `resourcepacks/`, and generated `schematics/`. Mod binaries and launcher metadata are not included; the CurseForge/Modrinth manifests have empty mod-file lists. Add and pin the actual compatible mod dependencies before distributing a player-ready modpack.
+
+## Automated Setup & Procedural Structure Files
+
+The pack now ships a Flywheel client config request, FPS Reducer / ImmediatelyFast / Embeddium option files, and a first-world KubeJS setup hook. The hook applies `spawnRadius 4` and attempts Chunky circle pre-generation centered at 0,0 with radius 2500. **Chunky must be installed separately and its command/config behavior must be validated.** A 2500-block radius can generate tens of thousands of chunks and consume substantial disk space, CPU time, and memory; do not treat it as a lightweight startup operation.
+
+The login hook grants four additional FTB Chunks force-load slots when the installed command succeeds. It does **not** claim chunks or force-load a specific 2x2 area; players still select their four chunks in the FTB Chunks map. Flywheel and performance config key compatibility is not yet confirmed against the exact packaged mod versions.
+
+Meta-Chain generates nine gzip-compressed Minecraft 1.20.1 structure-format NBT scaffold files under `schematics/`. These are procedural placement prototypes, not yet certified Create Schematicannon blueprints: Create block-entity NBT, switch thresholds, 95%/75% hysteresis wiring, display text, orientation, and actual in-game paste behavior still require validation. The generated structures include the named Smart Halt component blocks but do not claim working automation until that validation passes.
+
+**RAM allocation remains a launcher setting.** The modpack cannot reliably set the player's launcher heap allocation across CurseForge, Modrinth, Prism, and the vanilla launcher. Choose 4GB–10GB according to the host's actual RAM budget; do not allocate the full physical RAM to Minecraft. No automatic launcher RAM tuning is implemented.
 
 ## One-Click Windows Sync
 
