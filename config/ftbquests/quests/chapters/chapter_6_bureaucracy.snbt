@@ -79,6 +79,8 @@
   {
     dependencies: ["6000000000000001"]
     id: "6000000000000003"
+    shape: "hexagon"
+    size: 1.25d
     x: 2.5d
     y: 1.5d
     tasks: [
@@ -132,6 +134,8 @@
   {
     dependencies: ["6000000000000004"]
     id: "6000000000000005"
+    shape: "octagon"
+    size: 1.5d
     x: 7.5d
     y: 0.0d
     tasks: [
