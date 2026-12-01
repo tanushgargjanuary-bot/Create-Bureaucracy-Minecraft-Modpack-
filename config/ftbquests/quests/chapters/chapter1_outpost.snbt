@@ -56,7 +56,7 @@ quests: [
     dependencies: ["B001000000000101"]
     hide_until_deps_complete: true
     id: "B001000000000102"
-    icon: { id: "minecolonies:blockhuttownhall" }
+    icon: { id: "minecraft:bell" }
     tasks: [{
       id: "B001000000000206"
       type: "checkmark"
@@ -73,7 +73,7 @@ quests: [
     dependencies: ["B001000000000102"]
     hide_until_deps_complete: true
     id: "B001000000000103"
-    icon: { id: "minecolonies:blockhutbuilder" }
+    icon: { id: "minecraft:oak_planks" }
     tasks: [{
       id: "B001000000000207"
       type: "checkmark"
