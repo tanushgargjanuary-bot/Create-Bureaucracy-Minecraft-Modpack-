@@ -6,3 +6,6 @@ Engine-level performance configurations are locked in: config/create-server.toml
 
 
 Advanced runtime rules are documented in _RULES.md, including mutually exclusive G1GC and Shenandoah profiles, optional split-process deployment, and additional profiling/performance dependencies. 64:1 freight crate items and Create pack/unpack recipes are committed for raw iron and bread. The Rust validator now scans KubeJS PNG assets for >64 KiB VRAM warnings and enforces config/create-server.toml maxBlocksMoved <= 256. Client adaptive memory tiers are implemented; all runtime/API compatibility checks remain pending.
+
+
+Tier 0 bare-metal infrastructure is documented and scripted: guarded five-minute RAM-disk world mirrors for Windows/Linux, plus Windows/Linux CPU-affinity server launcher templates. _RULES.md records RAM-disk volatility and backup consistency caveats, the distinction between process affinity and IRQ isolation, and the actual GraalVM Native Image PGO/AppCDS constraints. Host-specific setup, restore drills, topology benchmarks, and JVM compatibility checks remain pending.
