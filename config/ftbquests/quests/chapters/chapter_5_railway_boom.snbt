@@ -1,0 +1,174 @@
+{
+  default_hide_dependency_lines: false
+  filename: "chapter_5_railway_boom"
+  group: "0000000000000001"
+  icon: { id: "create:track" }
+  id: "5000000000000000"
+  images: [ ]
+  order_index: 4
+  quest_links: [ ]
+  quests: [
+  {
+    dependencies: ["4000000000000004"]
+    id: "5000000000000001"
+    x: 0.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A500000000000001"
+        type: "item"
+        item: { count: 1, id: "kubejs:city_coin" }
+        count: 5000L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B500000000000001"
+        type: "item"
+        item: { count: 1, id: "kubejs:railway_charter" }
+      }
+    ]
+  }
+  {
+    dependencies: ["5000000000000001"]
+    id: "5000000000000002"
+    x: 2.5d
+    y: -1.5d
+    tasks: [
+      {
+        id: "A500000000000002"
+        type: "item"
+        item: { count: 1, id: "create:sturdy_sheet" }
+        count: 32L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B500000000000002"
+        type: "item"
+        item: { count: 8, id: "create:railway_casing" }
+      }
+      {
+        id: "B500000000000003"
+        type: "item"
+        item: { count: 1, id: "create:spout" }
+      }
+    ]
+  }
+  {
+    dependencies: ["5000000000000001"]
+    id: "5000000000000003"
+    x: 2.5d
+    y: 1.5d
+    tasks: [
+      {
+        id: "A500000000000003"
+        type: "item"
+        item: { count: 1, id: "create:track" }
+        count: 128L
+        consume_items: false
+      }
+      {
+        id: "A500000000000004"
+        type: "item"
+        item: { count: 1, id: "create:controls" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "A500000000000005"
+        type: "item"
+        item: { count: 1, id: "create:train_door" }
+        count: 2L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B500000000000004"
+        type: "item"
+        item: { count: 1, id: "create:schedule" }
+      }
+      {
+        id: "B500000000000005"
+        type: "item"
+        item: { count: 2, id: "create:portable_storage_interface" }
+      }
+    ]
+  }
+  {
+    dependencies: ["5000000000000002", "5000000000000003"]
+    id: "5000000000000004"
+    x: 5.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A500000000000006"
+        type: "item"
+        item: { count: 1, id: "create:schedule" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "A500000000000007"
+        type: "item"
+        item: { count: 1, id: "create:track_signal" }
+        count: 2L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B500000000000006"
+        type: "item"
+        item: { count: 2, id: "kubejs:logistics_edict" }
+      }
+      {
+        id: "B500000000000007"
+        type: "command"
+        command: "/ftbchunks admin extra_force_load_chunks @p add 16"
+        elevate_perms: true
+        title: "+16 Force-Loaded Chunks for Rail Corridors"
+      }
+    ]
+  }
+  {
+    dependencies: ["5000000000000004"]
+    id: "5000000000000005"
+    x: 7.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A500000000000008"
+        type: "item"
+        item: { count: 1, id: "minecraft:iron_ingot" }
+        count: 512L
+        consume_items: true
+      }
+      {
+        id: "A500000000000009"
+        type: "item"
+        item: { count: 1, id: "create:zinc_ingot" }
+        count: 256L
+        consume_items: true
+      }
+      {
+        id: "A50000000000000A"
+        type: "item"
+        item: { count: 1, id: "minecraft:quartz" }
+        count: 128L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B500000000000008"
+        type: "item"
+        item: { count: 64, id: "kubejs:city_coin" }
+      }
+    ]
+  }
+  ]
+}
