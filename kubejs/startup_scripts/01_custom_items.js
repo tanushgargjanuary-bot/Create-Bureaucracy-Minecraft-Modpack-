@@ -39,6 +39,14 @@ StartupEvents.registry('item', event => {
     .displayName('Edict: Express Rail Priority')
     .maxStackSize(16)
     .glow(true)
+
+  event.create('storage_charter')
+    .displayName('Municipal Logistics & Storage Charter')
+
+  event.create('audit_edict')
+    .displayName('Edict: Supply Chain Audit')
+    .maxStackSize(16)
+    .glow(true)
 })
 
-// TODO: AI_RESUME - Next step: Validate Chapter 5 charter and logistics edict registration in Forge 1.20.1.
+// TODO: AI_RESUME - Next step: Validate Chapter 6 storage charter and audit edict registration in Forge 1.20.1.
