@@ -29,12 +29,12 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 
 ### Quests and rewards
 - [x] Draft the Chapter 1 FTB Quests Outpost chapter in `config/ftbquests/quests/chapters/chapter1_outpost.snbt`.
-- [ ] Validate the chapter in FTB Quests Edit Mode; confirm all referenced item IDs exist in the installed pack.
-- [ ] Draft Chapter 1–3 FTB Quests SNBT files and link their progression dependencies.
+- [ ] Validate the Chapters 1–3 quest files in FTB Quests Edit Mode; confirm all referenced item IDs exist in the installed pack.
+- [x] Generate FTB Quests SNBT for Chapters 1–3 with deterministic unique IDs and cross-chapter dependencies.\n  - [x] Add global quest data and the Main Progression / Governance & Edicts chapter groups.\n  - [x] Add the five Outpost quests, five Hamlet quests, four Town quests, and four repeatable Governance Tax Shop quests.\n  - [x] Add English titles and subtitles for all requested chapters and quests.\n  - [x] Remove the superseded Outpost chapter draft to avoid duplicate quest content.\n  - [ ] Validate all files in FTB Quests 1.20.1 Edit Mode and test command rewards, repeatability, dependencies, and item availability.
 
 ## Chapter 2 — Hamlet
 - [x] Include the Chapter 2 recipe gate for the Schematicannon in `chapter1_2_gates.js`.
-- [ ] Draft Chapter 2 FTB Quests chapter and validate its unlock/reward flow.
+- [x] Draft Chapter 2 FTB Quests chapter and link it to the Chapter 1 Outpost Charter gate.\n- [ ] Validate its unlock/reward flow in-game.
 - [ ] Implement and test water-wheel and agriculture progression.
 
 ## Chapter 3 — Town
