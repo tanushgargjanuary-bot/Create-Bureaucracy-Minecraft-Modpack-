@@ -243,7 +243,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Add zero-external-CLI Windows PowerShell 5.1+ tools/sync_pack.ps1.
 - [x] Resolve instances using saved state, current folder context, standard launcher roots, launcher_profiles.json gameDir values, ranked candidates, and a native FolderBrowserDialog fallback.
 - [x] Add GitHub commit-SHA fast path, optional GITHUB_TOKEN / secure masked prompt persistence, -Force and -Rollback.
-- [x] Snapshot config/kubejs/resourcepacks/schematics, retain the newest three snapshots, and automatically restore on extraction, copy, or integrity failure.
+- [x] Snapshot config/kubejs/resourcepacks/schematics, retain the newest three snapshots, and automatically restore on extraction, copy, or integrity failure; snapshots retain the previous branch/SHA and rollback restores that state to avoid stale fast-path skips.
 - [x] Restrict archive overlay to config/kubejs/resourcepacks/schematics; preserve saves, options.txt, servers.dat, and mod binaries.
 - [x] Add reversible Nvidium GPU guard filename state, SNBT ordered-bracket audit, and LevelEvents.tick policy audit outside entity_sweeper.js.
 - [x] Add javaw.exe detection and clipboard /reload helper.
