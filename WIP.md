@@ -1,4 +1,4 @@
-# WIP — Chapters 1–4 KubeJS Mechanics
+# WIP — Chapters 1–5 KubeJS Mechanics
 
 This checklist distinguishes implemented configuration from runtime-tested behavior. The Chapters 1–3 KubeJS mechanics below are implemented; they still require validation in the exact installed Forge 1.20.1 modpack.
 
@@ -143,3 +143,18 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Validate Chapter 4 SNBT in FTB Quests Edit Mode; confirm every item ID and reward is available in the installed Create build.
 - [ ] Confirm whether the Steam Engine task can enforce a Level 9 assembled engine; current item task checks possession of a Steam Engine item, not its assembled structure/level.
 - [ ] Confirm the Precision Mechanism quest's Sequenced Assembly subtitle matches the actual installed Create recipe and its required steps.
+
+
+## Chapter 5 — Railway Boom
+
+- [x] Register `kubejs:railway_charter` and `kubejs:logistics_edict` with the specified names, stack size, and glow.
+- [x] Remove default Train Controls recipes and gate `create:controls` behind a reusable Railway Charter.
+- [x] Remove default Track output recipes and add the requested one-loop Create Sequenced Assembly producing 8 Tracks from Smooth Stone Slabs.
+- [x] Add the Express Rail Priority right-click handler: consume one edict, grant Speed II and Saturation, and send the gold enactment message.
+- [x] Add five Chapter 5 FTB Quests with the requested dependency graph, positions, item counts, rewards, and +16 FTB Chunks command reward.
+- [x] Add Chapter 5 English chapter/quest titles and requested subtitles.
+- [x] Use unique 16-character uppercase hexadecimal chapter, quest, task, and reward IDs.
+- [ ] Validate recipe serialization/reload in the exact Forge 1.20.1 KubeJS + Create build; confirm the retained Charter and track assembly complete as intended.
+- [ ] Validate all referenced Create item IDs, FTB Quests SNBT, dependencies, and the elevated FTB Chunks command reward in-game.
+- [ ] Test Edict consumption, Speed II duration, saturation pulse, and message. Note: Saturation is an instant effect; a 72,000-tick duration does not make it persist for 60 minutes.
+- [ ] Build and test regional freight stations, loading/unloading, chunk boundaries, and maxBogeyCount <= 12 under realistic chunk-loading conditions.
