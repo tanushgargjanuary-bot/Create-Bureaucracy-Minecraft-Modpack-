@@ -15,12 +15,14 @@ pub fn minify_snbt(source: &str) -> String {
     let mut index = 0usize;
     let mut quoted = false;
     let mut escaped = false;
+    let mut previous_output: Option<char> = None;
 
     while index < chars.len() {
         let current = chars[index];
 
         if quoted {
             output.push(current);
+            previous_output = Some(current);
             if escaped {
                 escaped = false;
             } else if current == '\\' {
@@ -35,6 +37,7 @@ pub fn minify_snbt(source: &str) -> String {
         if current == '"' {
             quoted = true;
             output.push(current);
+            previous_output = Some(current);
             index += 1;
             continue;
         }
@@ -47,7 +50,7 @@ pub fn minify_snbt(source: &str) -> String {
         }
 
         if current.is_whitespace() {
-            let previous = output.chars().last();
+            let previous = previous_output;
             let mut next_index = index + 1;
             while next_index < chars.len() && chars[next_index].is_whitespace() {
                 next_index += 1;
@@ -57,12 +60,14 @@ pub fn minify_snbt(source: &str) -> String {
                 && next.map(is_bare_token_char).unwrap_or(false)
             {
                 output.push(' ');
+                previous_output = Some(' ');
             }
             index = next_index;
             continue;
         }
 
         output.push(current);
+        previous_output = Some(current);
         index += 1;
     }
 
