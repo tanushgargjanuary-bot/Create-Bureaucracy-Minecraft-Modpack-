@@ -368,3 +368,21 @@ Use these as target acceptance thresholds under a documented, repeatable represe
 - Dedicated VRAM allocation: **< 3.2 GB** on a 4 GB GPU.
 
 Record hardware, driver, Java build, mod versions, world/factory workload, measurement duration, and profiler source. Reject a configuration that meets an average while violating stability, thermals, or tail-latency targets.
+
+
+## 12. Visual Identity & UI Polish Stack
+
+### UI & Menus
+- FancyMenu, Drippy Loading Screen, and Konkrete provide the optional menu/loading-screen presentation layer.
+- Use dark slate #121417 with brass #D4AF37. Keep UI assets lightweight and avoid oversized textures or animated backgrounds that inflate VRAM use.
+- Treat these as client-side presentation dependencies. Verify exact Forge 1.20.1 builds and required library versions before packaging.
+
+### In-World & Recipe Clarity
+- Jade is the inspection layer for Create SU/RPM state and Villager Worker hunger/food status, where supported by installed integrations.
+- EMI provides visual recipe inspection, including Create Sequenced Assembly processing trees. Confirm the installed EMI/Create integration exposes the required categories.
+
+### Questbook Hierarchy
+- rsquare is the default shape for standard tasks.
+- hexagon at 1.25d marks Bureaucracy Charters and Permits.
+- octagon at 1.5d marks Chapter Gates and takes precedence when a quest ID is also designated as a permit purchase.
+- Global questbook defaults use grid_scale 0.5d and progression_mode flexible.
