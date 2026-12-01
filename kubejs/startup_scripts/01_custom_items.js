@@ -1,0 +1,27 @@
+// Create: Bureaucracy — custom civic and currency items
+// Target: Minecraft 1.20.1 / Forge / KubeJS 6
+//
+// KubeJS generates placeholder textures until pack assets are supplied.
+
+StartupEvents.registry('item', event => {
+  event.create('blank_scrip')
+    .displayName('Blank Scrip')
+
+  event.create('city_coin')
+    .displayName('City Coin')
+
+  event.create('stamped_charter')
+    .displayName('Stamped Outpost Charter')
+    .unstackable()
+
+  event.create('brass_permit')
+    .displayName('Brass Industrial Permit')
+    .unstackable()
+
+  event.create('overtime_edict')
+    .displayName('Edict: Mandatory Overtime')
+    .maxStackSize(16)
+    .glow(true)
+})
+
+// TODO: AI_RESUME - Next step: Generate FTB Quests SNBT files for Chapters 1, 2, and 3.
