@@ -312,19 +312,19 @@ Tier 0 is an optional, host-specific deployment layer. It must be benchmarked an
 
 These standards govern Metropolis, Megalopolis, and Capital. They are mandatory design constraints for new late-game production and logistics systems.
 
-### 10.1 Multi-Block Virtualization — Bulk Pallet Processing
+### Multi-Block Virtualization — Bulk Pallet Processing
 - Chapters 7–9 must compress multi-step processing chains into single-step **Bulk Pallet Processing** recipes.
 - A pallet represents a defined batch of intermediate inputs and yields the corresponding processed batch in one recipe operation. Preserve explicit input/output ratios and provide a deliberate unpack/recovery path wherever the pallet is a transport container.
 - Design around one repeatable pallet-processing cell rather than requiring players to copy-paste 10+ identical factories for throughput.
 - This is a recipe/progression abstraction, not permission to silently delete intermediate materials or bypass chapter gates. Document each pallet's contents, ratio, and unlock chapter.
 
-### 10.2 Demand-Driven Outpost Sleep
+### Demand-Driven Outpost Sleep
 - Remote rail outposts must combine the existing Smart Halt Stockpile Switch hysteresis (**95% stop / 75% resume**) with a Redstone Link that controls the outpost chunk loader and production clutches.
 - At the 95% full threshold, stop production and disable the outpost chunk loader when no train is scheduled or inbound. The intended steady state is an unloaded outpost with no active block-entity/entity simulation in that chunk; this does not mean zero server-wide overhead.
 - A train schedule/approach signal must wake the outpost and restore chunk loading before unloading begins. After the train drains storage to 75% or below, resume production and return to the normal demand-driven loading state.
 - Never allow a sleeping outpost to unload before a scheduled train can safely reach its transfer interface. Test wake-up lead time, chunk boundaries, train arrival, unloading, and the 95%/75% hysteresis together.
 
-### 10.3 Zero-NBT Bulk Items
+### Zero-NBT Bulk Items
 - All high-volume belt/train items—including kubejs:city_coin, kubejs:blank_scrip, sealed freight crates, and high-volume edicts—must remain strictly NBT-free.
 - Use clean, stateless item IDs for bulk transport. Do not attach per-item serials, payload metadata, mutable counters, or custom CompoundTag data.
 - The Meta-Chain pre-flight audit scans .js files in kubejs/server_scripts/ and kubejs/startup_scripts/ for .withNBT( and inline NBT payloads attached to kubejs:sealed_ore_crate, kubejs:sealed_ration_crate, kubejs:city_coin, or kubejs:blank_scrip; violations emit [TPS WARNING] diagnostics.
