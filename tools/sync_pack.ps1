@@ -260,8 +260,8 @@ function Restore-Snapshot {
     $state = Read-State
     $stateMap = @{}
     if ($state) { foreach ($property in $state.PSObject.Properties) { $stateMap[$property.Name] = $property.Value } }
-    if ($metadata.previous_last_sha) { $stateMap["last_sha"] = $metadata.previous_last_sha } else { $stateMap.Remove("last_sha") }
-    if ($metadata.previous_branch) { $stateMap["branch"] = $metadata.previous_branch } else { $stateMap.Remove("branch") }
+    if ($metadata.previous_last_sha) { $stateMap["last_sha"] = $metadata.previous_last_sha } else { [void]$stateMap.Remove("last_sha") }
+    if ($metadata.previous_branch) { $stateMap["branch"] = $metadata.previous_branch } else { [void]$stateMap.Remove("branch") }
     Write-State $stateMap
     Write-Host "Rollback restored snapshot: $SnapshotPath"
 }
