@@ -68,7 +68,6 @@ pub fn run(repo_root: &Path) -> ToolResult<PathBuf> {
             let manifest = json!({
                 "minecraft": {
                     "version": "1.20.1",
-                    " modLoaders": [],
                     "modLoaders": [{ "id": "forge-47.3.0", "primary": true }]
                 },
                 "manifestType": "minecraftModpack",
