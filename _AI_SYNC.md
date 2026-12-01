@@ -1,4 +1,4 @@
-Chapters 1–3 KubeJS mechanics and FTB Quests SNBT files complete. Ready for in-game runtime testing before designing Chapter 4 (Factory District & Steam Engines).
+Chapters 1–4 KubeJS progression logic and FTB Quests SNBT files are implemented. Chapter 4 adds the Industrial Boiler License, a reusable-catalyst Steam Engine recipe gate, and four sequential Factory District quests. Runtime validation of recipes, quest SNBT, item IDs, and actual Create assembly behavior remains pending.
 
 Performance-First Polyglot Architecture is active: the zero-dependency Rust offline repository validator lives in tools/validator, and _RULES.md defines the four execution tiers. Run cargo run --manifest-path tools/validator/Cargo.toml from the repository root before launching Minecraft.
 
@@ -19,3 +19,6 @@ Meta-Chain Rust pre-flight toolchain scaffolded under tools/meta_chain. It runs 
 Meta-Chain pre-flight toolchain scaffolded in tools/meta_chain: parallel VRAM texture downscaling, static recipe LUT generation, and JSON model face culling. The generated LUT is a helper and is not yet wired into existing KubeJS recipe lookups; texture/model transformations require review after each run. Meta-Chain must be run with cargo run --release from tools/meta_chain before launching the game.
 
 Villager Workers is now the strict worker mod requirement; MineColonies is explicitly banned. Battery Mode food-strike AI is native to Villager Workers and must not be reimplemented in KubeJS. JNI integration is deferred until Chapter 6 profiling demonstrates a bottleneck; the Rust cdylib remains experimental and the .js.disabled placeholder is non-executable. CPU-affinity launchers and OS timer/power/GPU overrides have been moved into tools/infrastructure/optional_extreme_tuning as opt-in experimental tuning.
+
+
+Chapter 4 Factory District implementation committed: registered kubejs:boiler_license; removed existing Steam Engine output recipes and added the specified shaped recipe with .keepIngredient({ item: 'kubejs:boiler_license' }); added four sequential FTB Quests with the requested 16-character hexadecimal IDs and localization. The pre-existing Governance Tax Shop chapter/quest IDs collided with the requested Chapter 4 IDs, so Governance was remapped into the E-prefixed hexadecimal range with translation keys updated. Runtime recipe reload and FTB Quests Edit Mode validation remain pending. The Steam Engine item task does not independently verify an assembled Level 9 engine.
