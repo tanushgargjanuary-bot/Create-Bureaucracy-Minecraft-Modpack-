@@ -1,0 +1,128 @@
+{
+  default_hide_dependency_lines: false
+  filename: "chapter_9_capital"
+  group: "0000000000000001"
+  icon: { id: "kubejs:capital_monument_core" }
+  id: "9000000000000000"
+  images: [ ]
+  order_index: 8
+  quest_links: [ ]
+  quests: [
+  {
+    dependencies: ["8000000000000005"]
+    id: "9000000000000001"
+    x: 0.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A900000000000001"
+        type: "item"
+        item: { count: 1, id: "create:steam_engine" }
+        count: 32L
+        consume_items: false
+      }
+      {
+        id: "A900000000000002"
+        type: "item"
+        item: { count: 1, id: "create:blaze_burner" }
+        count: 64L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B900000000000001"
+        type: "item"
+        item: { count: 4, id: "kubejs:sovereign_edict" }
+      }
+    ]
+  }
+  {
+    dependencies: ["9000000000000001"]
+    id: "9000000000000002"
+    x: 2.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A900000000000003"
+        type: "item"
+        item: { count: 1, id: "kubejs:capital_monument_core" }
+        count: 16L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B900000000000002"
+        type: "item"
+        item: { count: 16, id: "create:brass_block" }
+      }
+    ]
+  }
+  {
+    dependencies: ["9000000000000002"]
+    id: "9000000000000003"
+    x: 5.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A900000000000004"
+        type: "item"
+        item: { count: 1, id: "kubejs:city_coin" }
+        count: 100000L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B900000000000003"
+        type: "item"
+        item: { count: 1, id: "kubejs:megalopolis_mandate" }
+      }
+    ]
+  }
+  {
+    dependencies: ["9000000000000003"]
+    id: "9000000000000004"
+    shape: "octagon"
+    size: 1.5d
+    x: 7.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A900000000000005"
+        type: "item"
+        item: { count: 1, id: "kubejs:capital_monument_core" }
+        count: 64L
+        consume_items: true
+      }
+      {
+        id: "A900000000000006"
+        type: "item"
+        item: { count: 1, id: "kubejs:industrial_alloy_pallet" }
+        count: 256L
+        consume_items: true
+      }
+      {
+        id: "A900000000000007"
+        type: "item"
+        item: { count: 1, id: "kubejs:solid_fuel_pallet" }
+        count: 256L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B900000000000004"
+        type: "item"
+        item: { count: 1, id: "minecraft:nether_star" }
+      }
+      {
+        id: "B900000000000005"
+        type: "item"
+        item: { count: 64, id: "kubejs:sovereign_edict" }
+      }
+    ]
+  }
+  ]
+}
