@@ -93,8 +93,8 @@ ServerEvents.commandRegistry(event => {
 
                 const player = ctx.source.getPlayerOrException()
                 const kit = BUREAUCRACY_BENCH_KITS[chapter]
-                for (const [itemId, count] of kit) {
-                  player.give(Item.of(itemId, count))
+                for (const entry of kit) {
+                  player.give(Item.of(entry[0], entry[1]))
                 }
 
                 ctx.source.sendSuccess(Text.gold('Granted Chapter ' + chapter + ' synthetic QA kit.'), false)
