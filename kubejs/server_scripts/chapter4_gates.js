@@ -18,4 +18,4 @@ ServerEvents.recipes(event => {
   }).keepIngredient({ item: 'kubejs:boiler_license' })
 })
 
-// TODO: AI_RESUME - Next step: Design Chapter 5 Railway Boom
+// TODO: AI_RESUME - Next step: Validate Chapter 4 Steam Engine catalyst behavior in Forge 1.20.1.
