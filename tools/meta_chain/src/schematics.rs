@@ -106,7 +106,8 @@ fn write_structure(path: &Path, blueprint: &Blueprint) -> ToolResult<()> {
         let next = i32::try_from(palette.len())?;
         palette.entry(block.name.clone()).or_insert(next);
     }
-    let palette_entries: Vec<(String, i32)> = palette.iter().map(|(name, id)| (name.clone(), *id)).collect();
+    let mut palette_entries: Vec<(String, i32)> = palette.iter().map(|(name, id)| (name.clone(), *id)).collect();
+    palette_entries.sort_by_key(|(_, id)| *id);
 
     let file = File::create(path)?;
     let gzip = GzEncoder::new(file, Compression::default());
