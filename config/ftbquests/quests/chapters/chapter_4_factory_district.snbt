@@ -1,0 +1,136 @@
+{
+  default_hide_dependency_lines: false
+  filename: "chapter_4_factory_district"
+  group: "0000000000000001"
+  icon: { id: "create:steam_engine" }
+  id: "4000000000000000"
+  images: [ ]
+  order_index: 3
+  quest_links: [ ]
+  quests: [
+  {
+    dependencies: ["3000000000000004"]
+    id: "4000000000000001"
+    x: 0.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A400000000000001"
+        type: "item"
+        item: { count: 1, id: "kubejs:city_coin" }
+        count: 2500L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B400000000000001"
+        type: "item"
+        item: { count: 1, id: "kubejs:boiler_license" }
+      }
+    ]
+  }
+  {
+    dependencies: ["4000000000000001"]
+    id: "4000000000000002"
+    x: 2.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A400000000000002"
+        type: "item"
+        item: { count: 1, id: "create:steam_engine" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "A400000000000003"
+        type: "item"
+        item: { count: 1, id: "create:fluid_tank" }
+        count: 4L
+        consume_items: false
+      }
+      {
+        id: "A400000000000004"
+        type: "item"
+        item: { count: 1, id: "create:blaze_burner" }
+        count: 1L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B400000000000002"
+        type: "item"
+        item: { count: 16, id: "minecraft:charcoal" }
+      }
+      {
+        id: "B400000000000003"
+        type: "item"
+        item: { count: 4, id: "create:fluid_pipe" }
+      }
+    ]
+  }
+  {
+    dependencies: ["4000000000000002"]
+    id: "4000000000000003"
+    x: 5.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A400000000000005"
+        type: "item"
+        item: { count: 1, id: "create:precision_mechanism" }
+        count: 1L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B400000000000004"
+        type: "item"
+        item: { count: 4, id: "create:brass_casing" }
+      }
+      {
+        id: "B400000000000005"
+        type: "item"
+        item: { count: 2, id: "kubejs:overtime_edict" }
+      }
+    ]
+  }
+  {
+    dependencies: ["4000000000000003"]
+    id: "4000000000000004"
+    x: 7.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A400000000000006"
+        type: "item"
+        item: { count: 1, id: "create:precision_mechanism" }
+        count: 100L
+        consume_items: true
+      }
+      {
+        id: "A400000000000007"
+        type: "item"
+        item: { count: 1, id: "create:brass_casing" }
+        count: 256L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B400000000000006"
+        type: "item"
+        item: { count: 16, id: "create:railway_casing" }
+      }
+      {
+        id: "B400000000000007"
+        type: "item"
+        item: { count: 1, id: "create:track_station" }
+      }
+    ]
+  }
+  ]
+}
