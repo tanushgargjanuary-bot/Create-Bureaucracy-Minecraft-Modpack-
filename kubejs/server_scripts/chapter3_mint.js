@@ -40,4 +40,4 @@ ServerEvents.recipes(event => {
   ).heated()
 })
 
-// TODO: AI_RESUME - Next step: Generate FTB Quests SNBT files for Chapters 1, 2, and 3.
+// TODO: AI_RESUME - Next step: Prepare Chapter 4 (Factory District & Steam Engines) progression gates and quest design.
