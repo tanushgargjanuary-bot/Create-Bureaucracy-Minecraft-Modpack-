@@ -22,7 +22,7 @@ function Write-State {
     param([hashtable]$State)
     $temporary = "$StatePath.tmp"
     [System.IO.File]::WriteAllText($temporary, ($State | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($false))
-    Move-Item -LiteralPath $temporary -Destination $StatePath -Force
+    Move-Item -LiteralPath $temporary -Destination $StatePath -Force | Out-Null
 }
 function Read-State {
     if (Test-Path -LiteralPath $StatePath -PathType Leaf) {
@@ -235,7 +235,7 @@ function Restore-Snapshot {
         if ($metadata.existing_roots -contains $name) {
             $saved = Join-Path $SnapshotPath $name
             if (-not (Test-Path -LiteralPath $saved -PathType Container)) { throw "Snapshot incomplete; missing $name." }
-            Copy-Item -LiteralPath $saved -Destination $destination -Recurse -Force
+            Copy-Item -LiteralPath $saved -Destination $destination -Recurse -Force | Out-Null
         }
     }
     $mods = Join-Path $InstancePath "mods"
@@ -250,7 +250,7 @@ function Restore-Snapshot {
                 $counterpart = "$($file.Name).disabled"
             }
             if ($originalNames -contains $counterpart) {
-                Rename-Item -LiteralPath $file.FullName -NewName $counterpart
+                Rename-Item -LiteralPath $file.FullName -NewName $counterpart | Out-Null
             }
         }
     }
@@ -268,7 +268,7 @@ function New-Snapshot {
         $source = Join-Path $InstancePath $name
         if (Test-Path -LiteralPath $source -PathType Container) {
             $existing += $name
-            Copy-Item -LiteralPath $source -Destination (Join-Path $snapshot $name) -Recurse -Force
+            Copy-Item -LiteralPath $source -Destination (Join-Path $snapshot $name) -Recurse -Force | Out-Null
         }
     }
     $gpuNames = @()
@@ -360,12 +360,12 @@ function Invoke-GpuGuard {
     if ($nvidia) {
         foreach ($file in (Get-ChildItem -LiteralPath $mods -File -Filter "nvidium*.jar.disabled")) {
             $name=$file.Name.Substring(0,$file.Name.Length-9)
-            if (-not (Test-Path -LiteralPath (Join-Path $mods $name))) { Rename-Item -LiteralPath $file.FullName -NewName $name }
+            if (-not (Test-Path -LiteralPath (Join-Path $mods $name))) { Rename-Item -LiteralPath $file.FullName -NewName $name | Out-Null }
         }
     } else {
         foreach ($file in (Get-ChildItem -LiteralPath $mods -File -Filter "nvidium*.jar")) {
             $name="$($file.Name).disabled"
-            if (-not (Test-Path -LiteralPath (Join-Path $mods $name))) { Rename-Item -LiteralPath $file.FullName -NewName $name }
+            if (-not (Test-Path -LiteralPath (Join-Path $mods $name))) { Rename-Item -LiteralPath $file.FullName -NewName $name | Out-Null }
         }
     }
 }
@@ -389,7 +389,7 @@ function Invoke-Deployment {
             foreach ($name in $DeployRoots) {
                 $source=Join-Path $repoRoot.FullName $name; $destination=Join-Path $InstancePath $name
                 if (-not (Test-Path -LiteralPath $destination)) { New-Item -ItemType Directory -Path $destination -Force | Out-Null }
-                Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $destination -Recurse -Force
+                Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $destination -Recurse -Force | Out-Null
             }
             Invoke-PostSyncValidation $InstancePath
             Invoke-GpuGuard $InstancePath
