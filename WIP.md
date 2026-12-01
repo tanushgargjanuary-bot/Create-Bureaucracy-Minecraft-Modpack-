@@ -1,6 +1,6 @@
 # WIP — Chapter 1 Core Loop
 
-This checklist tracks implementation state. Mark code as implemented separately from runtime-tested behavior; do not advance the chapter until all four decision-engine pillars are verified.
+This checklist tracks implementation state. Mark configuration as drafted separately from runtime-tested behavior; do not advance the chapter until all four decision-engine pillars are verified.
 
 ## Chapter 1 — Outpost
 
@@ -13,7 +13,7 @@ This checklist tracks implementation state. Mark code as implemented separately 
   - [x] Remove vanilla crafting and other recipe-based log-to-plank paths.
   - [x] Add controlled Create cutting recipes for vanilla logs/wood, stripped logs/wood, Nether stems and hyphae.
   - [ ] Verify MineColonies worker output behavior in the installed MineColonies build; worker job outputs are not recipe entries and are not rewritten by this script.
-- [ ] Confirm exact installed Minecraft, Forge, KubeJS, Create, and MineColonies versions from modpack files. No manifest/version lockfile is currently present in the repository.
+- [ ] Confirm exact installed Minecraft, Forge, KubeJS, Create, MineColonies, and FTB Quests versions from modpack files. No manifest/version lockfile is currently present in the repository.
 - [ ] Run a clean server recipe reload and inspect the KubeJS log for script or recipe errors.
 - [ ] Test first login, repeat login, inventory-full delivery, and persistent flag behavior in a fresh world.
 - [ ] Test that vanilla crafting and all non-Create recipe conversions from logs to planks are absent.
@@ -33,12 +33,19 @@ This checklist tracks implementation state. Mark code as implemented separately 
 
 ### Quests and rewards
 
-- [ ] Draft FTB Quests for starter-kit acquisition, first worker deployment, and the Chapter 1 progression gates.
-- [ ] Draft the Chapter 1 3-hour QoL Edicts and define their rewards/unlock conditions.
+- [x] Draft the Chapter 1 FTB Quests Outpost chapter in `config/ftbquests/quests/chapters/chapter1_outpost.snbt`.
+  - [x] Add non-consuming starter-kit inventory tasks for the wrench, Supply Camp Deployer, Hand Crank, 32 Oak Planks, and 16 Bread.
+  - [x] Add a manual Supply Camp/Town Hall establishment milestone.
+  - [x] Add a manual first Builder deployment milestone with food and XP rewards.
+  - [x] Add the five-citizen Outpost population milestone.
+  - [x] Add English quest titles, descriptions, and checkmark labels in `config/ftbquests/quests/lang/en_us.snbt`.
+  - [ ] Validate the chapter in FTB Quests 1.20.1 Edit Mode; confirm all referenced item IDs exist in the installed pack.
+- [ ] Draft the Chapter 1 3-hour QoL Edicts and define their rewards/unlock conditions. Timer mechanics are not specified yet; do not fake them with an ordinary checkmark.
+- [ ] Reconcile the README starter-kit design (Foreman's Clipboard and Worker Spawn Egg) with the currently implemented Supply Camp Deployer and Bread kit before playtest.
 
 ## Sprint exit criteria
 
-- [ ] Confirm all active scripts against the exact installed mod versions.
+- [ ] Confirm all active scripts and FTB Quests files against the exact installed mod versions.
 - [ ] Complete fresh-world and multiplayer login tests.
 - [ ] Verify wood processing and raw-ore processing have no unintended recipe bypasses.
 - [ ] Complete all four Chapter 1 decision-engine pillars before advancing `_AI_SYNC.md`.
