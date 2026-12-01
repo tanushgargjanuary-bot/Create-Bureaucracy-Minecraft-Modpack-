@@ -14,4 +14,4 @@ ServerEvents.recipes(event => {
   event.recipes.create.cutting('64x minecraft:bread', 'kubejs:sealed_ration_crate')
 })
 
-// TODO: AI_RESUME - Next step: Design Chapter 4 Steam Engine & Factory District gates
+// TODO: AI_RESUME - Next step: Implement Chapter 6 luxury-goods and digital-storage progression gates.
