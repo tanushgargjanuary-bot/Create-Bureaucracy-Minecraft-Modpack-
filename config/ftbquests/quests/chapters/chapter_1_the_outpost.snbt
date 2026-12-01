@@ -1,0 +1,164 @@
+{
+  default_hide_dependency_lines: false
+  filename: "chapter_1_the_outpost"
+  group: "0000000000000001"
+  icon: { id: "create:hand_crank" }
+  id: "1000000000000000"
+  images: [ ]
+  order_index: 0
+  quest_links: [ ]
+  quests: [
+  {
+    id: "1000000000000001"
+    x: 0.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A100000000000001"
+        type: "item"
+        item: { count: 1, id: "create:wrench" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "A100000000000002"
+        type: "item"
+        item: { count: 1, id: "create:mechanical_saw" }
+        count: 1L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B100000000000001"
+        type: "item"
+        item: { count: 16, id: "create:andesite_alloy" }
+      }
+      {
+        id: "B100000000000002"
+        type: "item"
+        item: { count: 8, id: "create:cogwheel" }
+      }
+    ]
+  }
+  {
+    dependencies: ["1000000000000001"]
+    id: "1000000000000002"
+    x: 2.5d
+    y: -1.5d
+    tasks: [
+      {
+        id: "A100000000000003"
+        type: "item"
+        item: { count: 1, id: "minecraft:oak_planks" }
+        count: 64L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B100000000000003"
+        type: "item"
+        item: { count: 2, id: "create:andesite_casing" }
+      }
+      {
+        id: "B100000000000004"
+        type: "item"
+        item: { count: 4, id: "create:shaft" }
+      }
+    ]
+  }
+  {
+    dependencies: ["1000000000000001"]
+    id: "1000000000000003"
+    x: 2.5d
+    y: 1.5d
+    tasks: [
+      {
+        id: "A100000000000004"
+        type: "item"
+        item: { count: 1, id: "minecraft:iron_nugget" }
+        count: 16L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B100000000000005"
+        type: "item"
+        item: { count: 1, id: "create:encased_fan" }
+      }
+      {
+        id: "B100000000000006"
+        type: "item"
+        item: { count: 1, id: "create:millstone" }
+      }
+    ]
+  }
+  {
+    dependencies: ["1000000000000002", "1000000000000003"]
+    id: "1000000000000004"
+    x: 5.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A100000000000005"
+        type: "item"
+        item: { count: 1, id: "minecraft:bread" }
+        count: 16L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B100000000000007"
+        type: "item"
+        item: { count: 16, id: "minecraft:emerald" }
+      }
+      {
+        id: "B100000000000008"
+        type: "command"
+        command: "/ftbchunks admin extra_force_load_chunks @p add 4"
+        elevate_perms: true
+        title: "+4 Force-Loaded Chunks"
+      }
+    ]
+  }
+  {
+    dependencies: ["1000000000000004"]
+    id: "1000000000000005"
+    x: 7.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A100000000000006"
+        type: "item"
+        item: { count: 1, id: "create:andesite_alloy" }
+        count: 64L
+        consume_items: true
+      }
+      {
+        id: "A100000000000007"
+        type: "item"
+        item: { count: 1, id: "minecraft:oak_planks" }
+        count: 128L
+        consume_items: true
+      }
+      {
+        id: "A100000000000008"
+        type: "item"
+        item: { count: 1, id: "minecraft:iron_ingot" }
+        count: 32L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B100000000000009"
+        type: "item"
+        item: { count: 1, id: "kubejs:stamped_charter" }
+      }
+    ]
+  }
+  ]
+}
