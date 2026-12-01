@@ -28,7 +28,9 @@
 
 ### 2.2 Battery Mode Workers
 
-MineColonies and villager workers are production capacity powered by food availability, not entities that permanently die from hunger.
+BANNED MOD: MineColonies. STRICT REQUIREMENT: Villager Workers. The food-strike AI is native to the Villager Workers mod and must not be scripted via KubeJS.
+
+Villager Workers are production capacity powered by food availability, not entities that permanently die from hunger.
 
 - Workers do not starve to death.
 - When the food supply is exhausted, workers go on strike and their factories stop.
@@ -174,6 +176,12 @@ Before approving a new progression gate, factory, or blueprint, verify:
 - [ ] Chapter unlocks respect the nine-chapter arc and the Chapter 2 Schematicannon release.
 
 
+## Pre-Flight Compilation (Meta-Chain)
+
+The Meta-Chain Rust toolchain lives in `tools/meta_chain/` and runs three pre-flight stages in parallel: nearest-neighbor PNG downscaling, generation of the recipe lookup helper, and culling of eligible internal model faces. Players and developers must run `cargo run --release` from `tools/meta_chain/` before launching the game. The tool resolves repository paths from Cargo's manifest directory, so it does not depend on the caller's working directory.
+
+The VRAM Squasher overwrites PNGs larger than 64 pixels in either dimension under `kubejs/assets/` and `resourcepacks/`; keep source control clean and review texture diffs after running it. It uses nearest-neighbor filtering to preserve pixel-art edges. The Recipe LUT is a generated static helper only; existing KubeJS recipes are not automatically indexed or redirected to it. The Mesh Culler modifies JSON models under `kubejs/assets/bureaucracy/models/block/` and removes eligible faces from elements whose face plane and in-plane bounds are internal to the 1–15 grid. Review generated diffs before packaging.
+
 ## 6. Performance-First Execution Tiers
 
 The implementation hierarchy prioritizes load-time registration and discrete events. Runtime polling is prohibited.
@@ -273,11 +281,9 @@ Tier 0 is an optional, host-specific deployment layer. It must be benchmarked an
 - A five-minute mirror is **not a backup guarantee**: a crash can lose up to the unsynced interval, and a live file-by-file copy is not a transactionally consistent world snapshot. Stop the server or use a filesystem/VSS snapshot for a consistent backup before relying on the copy for recovery.
 - RAM disks are volatile. Ensure the persistent backup is healthy and tested before starting a world from RAM.
 
-### 9.2 Process Affinity and Interrupt Handling
-- Launch the dedicated server through `tools/infrastructure/launch_isolated.bat` or `tools/infrastructure/launch_isolated.sh`.
-- Windows `/affinity 0A` selects zero-based logical processors 1 and 3; Linux `taskset -c 2,3` selects CPU IDs 2 and 3. Confirm the actual topology with the host OS before use.
-- Process affinity restricts where the JVM threads may be scheduled. It does **not** isolate or relocate hardware interrupts by itself. IRQ affinity, CPU isolation, and OS housekeeping placement require separate OS-specific configuration and testing.
-- Windows `/High` is a scheduling priority hint, not real-time scheduling or exclusive ownership of those cores. Do not use real-time priority for the Minecraft server.
+### 9.2 Optional Host Tuning
+- CPU-affinity launchers and all host-specific OS tuning are opt-in and isolated under `tools/infrastructure/optional_extreme_tuning/`.
+- They are not required for standard gameplay. Read that folder's `READ_ME_WARNING.md` before use.
 
 ### 9.3 GraalVM, AppCDS, and Profile-Guided Optimization
 - Treat GraalVM Enterprise and PGO as an **experimental research path**, not a supported default for the Forge server.
@@ -289,38 +295,14 @@ Tier 0 is an optional, host-specific deployment layer. It must be benchmarked an
 - Never claim that a training session alone compiles JVM code ahead of time. Keep normal HotSpot/Graal JIT operation as the production fallback and measure actual server tick time, startup, GC pauses, and throughput before adopting any experimental profile.
 
 
-## 10. Sub-JVM & OS Kernel Tuning (Windows 11)
+## 10. Sub-JVM & Native Kernel (Experimental)
 
-This tier is an optional, experimental optimization layer for Chapter 6–9 macro-logistics. Apply one change at a time, preserve a rollback path, and benchmark with Spark/JFR. These settings are host- and driver-specific; they are not universal Forge requirements.
+### 10.1 Deferred JNI Integration
+- The planned native compute boundary uses Java `ByteBuffer.allocateDirect(...)` and a future JNI bridge to pass a bounded buffer to the Rust cdylib in `tools/native_kernel`.
+- The Rust scaffold exports `solve_supply_grid(ptr, len, demand_multiplier)`, mutating caller-owned f32 values in place. It remains an experimental compile target only.
+- JNI integration is deferred until Chapter 6 profiling demonstrates a measurable logistics bottleneck. Do not add Java bridge code, native library loading, or a KubeJS call path before that evidence and explicit approval.
+- `kubejs/startup_scripts/jni_bridge_placeholder.js.disabled` is documentation only and must remain disabled. Any future bridge requires explicit buffer lifetime, pointer bounds, alignment, synchronization, concurrency, native loading, and failure-handling review.
 
-### 10.1 Zero-Copy Off-Heap Bridge
-- The planned native compute boundary uses Java ByteBuffer.allocateDirect(...) to allocate off-heap storage and a future JNI bridge to pass its address and element count to the Rust cdylib in tools/native_kernel.
-- The Rust scaffold exports solve_supply_grid(ptr, len, demand_multiplier), mutating caller-owned f32 values in place. The kernel performs no Rust heap allocation for the operation.
-- This is intended for measured Chapter 6–9 macro-logistics calculations only. It is a scaffold, not an implemented Forge JNI integration: no Java/JNI bridge, native library loading, or KubeJS call path is included yet.
-- The caller must guarantee that the pointer references len initialized, writable, properly aligned f32 values for the duration of the call, with exclusive access. Null pointers and zero-length inputs are no-ops; Rust cannot validate an arbitrary non-null native pointer's provenance or mapped memory.
-- Direct buffers are off-heap, not magically zero-cost: account for native memory, synchronization, bounds, lifetime, and thread-safety. Never retain a pointer after the owning direct buffer can be reclaimed.
-
-### 10.2 Windows 11 Timer, Power, and GPU Overrides
-- Timer resolution: A host-side helper may request a 0.5ms timer resolution through NtSetTimerResolution if the platform supports it. This is a runtime request, not a permanent kernel setting. Confirm the accepted resolution and balance wake-up latency against power consumption; release the request when the helper exits.
-- Dynamic tick: The requested boot configuration is bcdedit /set disabledynamictick yes. This changes system-wide timer behavior, requires administrator privileges and a reboot, and can increase idle power use. Record the prior boot configuration and test rollback before applying it to a daily-use machine.
-- Core parking: The requested AC power-plan setting is CPMINCORES 100 (minimum cores unparked). Apply only to the intended power plan and verify the setting is supported by the current Windows build. It can increase idle power and temperature; restore the previous value when not benchmarking.
-- GPU driver profile: For javaw.exe, set driver Threaded Optimization = On and Shader Cache Size = Unlimited where the installed GPU vendor/driver exposes those controls. These are driver-specific controls, may not exist on every GPU, and should be A/B tested for frame-time and memory impact.
-- These overrides do not guarantee that interrupts are moved away from game/server threads or that the OS stops scheduling background work. They are tuning requests, not hard real-time isolation. Keep OS recovery access and document every changed value.
-
-### 10.3 Validation and Rollback
-- Capture baseline and tuned measurements: server MSPT/TPS, client frame-time percentiles, CPU frequency/temperature, power draw, memory use, and native allocation.
-- Change one OS/driver setting at a time. Reject changes that worsen stability, thermals, battery/power use, or measured performance.
-- Keep native-kernel code isolated from gameplay until a future JNI bridge has explicit pointer-lifetime tests, bounds checks, concurrency rules, and a reproducible build for the target OS/architecture.
-
-## Pre-Flight Compilation (Meta-Chain)
-
-- Before launching the game, players and developers must run `cargo run --release` from `tools/meta_chain/` (or run it with the equivalent manifest path from the repository root).
-- Meta-Chain runs three stages in parallel:
-  - **VRAM Squasher:** recursively scans `kubejs/assets/` and `resourcepacks/`; PNGs wider or taller than 64px are resized to fit within 64×64 using Nearest-Neighbor filtering.
-  - **Recipe LUT Generator:** writes the static lookup helper to `kubejs/server_scripts/generated_recipe_lut.js`.
-  - **Mesh Culler:** parses custom block models under `kubejs/assets/bureaucracy/models/block/` and removes qualifying interior faces that lack a texture key or `cullface` property.
-- **Destructive in-place edits:** the VRAM Squasher overwrites PNG files and the Mesh Culler overwrites model JSON files. Run the tool on a clean Git working tree or a backup/copy first, review the resulting diff, and commit only intended asset changes.
-- The generated recipe lookup currently contains the two explicitly specified fixed entries. It is not a dynamic scan of KubeJS/Create recipes and is not automatically connected to a recipe execution path. Validate entries and integration before treating it as a runtime optimization.
-- Mesh culling is geometry-based. It only considers faces whose normal plane is strictly between 0 and 16 and whose two in-plane coordinate ranges are entirely within [1, 15]. Validate resulting models in-game; intentionally visible internal surfaces can be affected.
-- Meta-Chain is an offline asset/configuration pre-flight utility, not a Minecraft runtime mod. Its successful execution does not replace Forge, KubeJS, FTB Quests, or in-world testing.
-- Keep the Rust toolchain and dependency lockfile reproducible. Review dependency updates before changing the pinned major/minor versions.
+### 10.2 Validation
+- Keep native-kernel code isolated from gameplay until a future JNI bridge has explicit pointer-lifetime tests, bounds checks, concurrency rules, and reproducible builds for the target OS/architecture.
+- Host-specific timer, power-plan, GPU-driver, and CPU-affinity overrides are optional and documented separately in `tools/infrastructure/optional_extreme_tuning/READ_ME_WARNING.md`.
