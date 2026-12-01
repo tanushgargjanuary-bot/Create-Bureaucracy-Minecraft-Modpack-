@@ -56,3 +56,39 @@ cargo run --release -- --release
 ```
 
 Release staging runs only after the VRAM Squasher, integer Recipe LUT/NBT audit, Mesh Culler, and SNBT preview minifier all succeed. The staged output is `dist/Create-Bureaucracy-release/`, containing `config/`, `kubejs/`, `resourcepacks/`, `schematics/`, and `modpack_release_manifest.json`. Development tooling, build output, and world/save directories are excluded. The packager stages files; it does not create a launcher-ready archive or include mod binaries.
+
+
+## Quick Local Sync (No Git Clone)
+
+Run the PowerShell 5.1+ sync engine from the repository checkout. It downloads the selected GitHub branch archive directly; no Git clone, Git executable, 7-Zip, curl, or other external CLI is required.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\sync_pack.ps1
+```
+
+**Automatic instance discovery** checks, in order:
+
+1. The saved instance path in `tools/.bureaucracy_sync_state.json`, if it still exists.
+2. The current directory, script directory, and its parent when they contain both `mods\` and `config\`.
+3. Standard CurseForge, PrismLauncher, Modrinth, MultiMC, ATLauncher and `.minecraft` roots on fixed drives, plus `gameDir` values in `launcher_profiles.json`.
+
+Discovered candidates are ranked by a Bureaucracy folder name, Create 1.20.1 + KubeJS mod presence, and the latest `logs/latest.log` / `options.txt` timestamp. If no unique best candidate exists, a native folder picker asks you to select the instance once and saves the choice.
+
+Useful options:
+
+```powershell
+# Re-apply the branch even when the saved commit SHA already matches.
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\sync_pack.ps1 -Force
+
+# Select a particular instance without typing it into the script.
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\sync_pack.ps1 -InstanceDir "D:\Games\MyInstance"
+
+# Restore the newest pre-sync snapshot without contacting GitHub.
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\sync_pack.ps1 -Rollback
+```
+
+The engine checks the branch commit SHA first and skips archive download when the saved SHA matches. Before deployment it snapshots the existing `config\`, `kubejs\`, `resourcepacks\`, and `schematics\` folders under the instance's `.bureaucracy_rollback\`; only the newest three snapshots are retained. Deployment overlays only those four directories. It does not copy or replace `mods\`, `saves\`, `options.txt`, or `servers.dat`. If extraction, copying, or integrity validation fails, the previous four-directory state is restored automatically. The GPU guard only renames Nvidium JARs in `mods\`; its original filenames are recorded in each snapshot so rollback can reverse that rename without replacing the mod directory.
+
+The post-sync audit checks ordered SNBT brace/bracket balance and rejects `LevelEvents.tick` outside `entity_sweeper.js`. If `javaw.exe` is running, the script copies `/reload` to the clipboard for an in-game KubeJS reload.
+
+For a private repository, set `GITHUB_TOKEN` in the process or Windows User environment. If GitHub returns HTTP 401/404, the script prompts once using a masked secure-string input and persists the token to the Windows User environment. Treat that environment variable as a credential; remove it through Windows environment-variable settings when access is no longer required.
