@@ -260,3 +260,18 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Replace manual PowerShell setup instructions with double-click EXE usage and advanced command-line switches.
 - [ ] Verify the GitHub Actions build and release asset; download and test on Windows 10/11.
 - [ ] Test double-click console visibility, automatic instance discovery, folder picker, token prompt, sync fast path, Force, rollback, and nonzero error exit behavior.
+
+
+## Zero-Touch Setup, Permit Recovery, Structure NBT & Dual Release Export
+- [x] Add requested Flywheel, FPS Reducer, ImmediatelyFast, and Embeddium client config files; exact schema compatibility remains to be checked against actual mod builds.
+- [x] Add event-driven world setup and Chunky pre-generation command attempt; dependency and large-radius resource impact remain unverified.
+- [x] Add first-login +4 FTB Chunks force-load-slot grant with command-failure retry. This does not automatically claim or force-load the 2x2 footprint.
+- [x] Add five repeatable paper-task permit recovery quests, chapter-gate dependencies, rewards, and English localization.
+- [x] Add gzip NBT structure-format generation for nine chapter layouts and include it in the parallel Meta-Chain pipeline.
+- [x] Add CurseForge and Modrinth override layouts and manifests; mod file lists remain empty because mod binaries/dependency pins are not packaged here.
+- [x] Add Meta-Chain CI for formatting, unit tests, and release staging.
+- [ ] Validate the Flywheel/FPS Reducer/ImmediatelyFast/Embeddium config schemas against exact installed versions; verify Chunky dependency and safe pre-generation radius before enabling on player worlds.
+- [ ] Verify FTB Chunks command semantics and implement actual automatic 2x2 claiming/force-loading only after a supported command/API is confirmed.
+- [ ] Validate generated NBT with an NBT parser and Create Schematicannon in Forge 1.20.1; add block-entity NBT, real 95%/75% switch behavior, redstone connections, display text, orientation, and boundary tests before calling these official schematics.
+- [ ] Populate CurseForge/Modrinth manifests with actual compatible mod dependencies and perform launcher import tests.
+- [ ] Keep launcher heap allocation as an explicit player setting (4GB–10GB); cross-launcher automatic RAM configuration is not implemented.
