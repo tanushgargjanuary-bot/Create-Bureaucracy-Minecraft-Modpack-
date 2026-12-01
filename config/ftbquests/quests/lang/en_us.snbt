@@ -51,7 +51,6 @@
   quest.4000000000000003.quest_subtitle: "Set up a Sequenced Assembly line. Deploy a cogwheel, deploy a large cogwheel, and press an iron nugget onto a gold sheet."
   quest.4000000000000004.title: "Chapter 4 Gate: Factory Export"
   quest.4000000000000004.quest_subtitle: "Mass-produce precision components to secure your Railway Construction Charter."
-}
 
   chapter.5000000000000000.title: "Chapter 5 — The Railway Boom"
   quest.5000000000000001.title: "Right-of-Way Charter"
@@ -64,3 +63,4 @@
   quest.5000000000000004.quest_subtitle: "Automate a scheduled cargo train between an outpost and your Factory District. Reminder: keep maxBogeyCount <= 12."
   quest.5000000000000005.title: "Chapter 5 Gate: Regional Trade Quota"
   quest.5000000000000005.quest_subtitle: "Deliver bulk regional freight to unlock Chapter 6: Bureaucracy & Mass Storage."
+}
