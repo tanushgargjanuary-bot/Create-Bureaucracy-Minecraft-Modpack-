@@ -44,3 +44,15 @@ BANNED MOD: MineColonies. STRICT REQUIREMENT: Villager Workers. The food-strike 
 ## Hardware & GPU Compatibility
 
 The pack's baseline rendering stack must remain hardware-agnostic. Nvidium is optional and client-only. If using Intel or AMD integrated graphics, or any system without a supported NVIDIA adapter, remove `mods/nvidium*.jar` before first launch. No gameplay script or required configuration depends on Nvidium.
+
+
+## Release Packaging
+
+From the repository root, run the full Meta-Chain pre-flight and then stage a clean release directory:
+
+```sh
+cd tools/meta_chain
+cargo run --release -- --release
+```
+
+Release staging runs only after the VRAM Squasher, integer Recipe LUT/NBT audit, Mesh Culler, and SNBT preview minifier all succeed. The staged output is `dist/Create-Bureaucracy-release/`, containing `config/`, `kubejs/`, `resourcepacks/`, `schematics/`, and `modpack_release_manifest.json`. Development tooling, build output, and world/save directories are excluded. The packager stages files; it does not create a launcher-ready archive or include mod binaries.
