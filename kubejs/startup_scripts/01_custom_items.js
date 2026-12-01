@@ -22,6 +22,12 @@ StartupEvents.registry('item', event => {
     .displayName('Edict: Mandatory Overtime')
     .maxStackSize(16)
     .glow(true)
+
+  event.create('sealed_ore_crate')
+    .displayName('Sealed Ore Crate (64x)')
+
+  event.create('sealed_ration_crate')
+    .displayName('Sealed Ration Crate (64x)')
 })
 
-// TODO: AI_RESUME - Next step: Generate FTB Quests SNBT files for Chapters 1, 2, and 3.
+// TODO: AI_RESUME - Next step: Validate custom item registrations and crate textures in Forge 1.20.1.
