@@ -1,0 +1,169 @@
+{
+  default_hide_dependency_lines: false
+  filename: "chapter_2_the_hamlet"
+  group: "0000000000000001"
+  icon: { id: "create:schematicannon" }
+  id: "2000000000000000"
+  images: [ ]
+  order_index: 1
+  quest_links: [ ]
+  quests: [
+  {
+    dependencies: ["1000000000000005"]
+    id: "2000000000000001"
+    x: 0.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A200000000000001"
+        type: "item"
+        item: { count: 1, id: "create:water_wheel" }
+        count: 2L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B200000000000001"
+        type: "item"
+        item: { count: 8, id: "create:large_cogwheel" }
+      }
+      {
+        id: "B200000000000002"
+        type: "item"
+        item: { count: 16, id: "create:belt_connector" }
+      }
+    ]
+  }
+  {
+    dependencies: ["2000000000000001"]
+    id: "2000000000000002"
+    x: 2.5d
+    y: -1.5d
+    tasks: [
+      {
+        id: "A200000000000002"
+        type: "item"
+        item: { count: 1, id: "create:schematicannon" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "A200000000000003"
+        type: "item"
+        item: { count: 1, id: "create:empty_schematic" }
+        count: 1L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B200000000000003"
+        type: "item"
+        item: { count: 1, id: "create:schematic_table" }
+      }
+      {
+        id: "B200000000000004"
+        type: "item"
+        item: { count: 32, id: "minecraft:gunpowder" }
+      }
+    ]
+  }
+  {
+    dependencies: ["2000000000000001"]
+    id: "2000000000000003"
+    x: 2.5d
+    y: 1.5d
+    tasks: [
+      {
+        id: "A200000000000004"
+        type: "item"
+        item: { count: 1, id: "minecraft:bread" }
+        count: 64L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B200000000000005"
+        type: "item"
+        item: { count: 2, id: "kubejs:overtime_edict" }
+      }
+    ]
+  }
+  {
+    dependencies: ["2000000000000002", "2000000000000003"]
+    id: "2000000000000004"
+    x: 5.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A200000000000005"
+        type: "item"
+        item: { count: 1, id: "create:stockpile_switch" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "A200000000000006"
+        type: "item"
+        item: { count: 1, id: "create:clutch" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "A200000000000007"
+        type: "item"
+        item: { count: 1, id: "create:display_link" }
+        count: 1L
+        consume_items: false
+      }
+      {
+        id: "A200000000000008"
+        type: "item"
+        item: { count: 1, id: "create:display_board" }
+        count: 2L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B200000000000006"
+        type: "command"
+        command: "/ftbchunks admin extra_force_load_chunks @p add 8"
+        elevate_perms: true
+        title: "+8 Force-Loaded Chunks"
+      }
+    ]
+  }
+  {
+    dependencies: ["2000000000000004"]
+    id: "2000000000000005"
+    x: 7.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A200000000000009"
+        type: "item"
+        item: { count: 1, id: "minecraft:bread" }
+        count: 500L
+        consume_items: true
+      }
+      {
+        id: "A20000000000000A"
+        type: "item"
+        item: { count: 1, id: "create:andesite_casing" }
+        count: 256L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B200000000000007"
+        type: "item"
+        item: { count: 16, id: "minecraft:gold_nugget" }
+      }
+    ]
+  }
+  ]
+}
