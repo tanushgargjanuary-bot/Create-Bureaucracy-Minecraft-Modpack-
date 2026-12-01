@@ -32,3 +32,8 @@ These are host-level experiments, not Minecraft requirements:
 ## Measurement and Rollback
 
 Capture baseline and tuned server MSPT/TPS, client frame-time percentiles, CPU frequency and temperature, power draw, memory use, and native allocation. Change one setting at a time. Reject changes that worsen stability, thermals, power use, or measured performance. Preserve the original boot and power-plan settings and a tested rollback procedure.
+
+
+## Optional Nvidium GPU Guard
+
+Run `tools/infrastructure/optional_extreme_tuning/gpu_guard.ps1` before first launch on Windows. It queries `Win32_VideoController`; when no NVIDIA adapter is detected, it renames optional `nvidium*.jar` files to disabled filenames under `mods/`. If adapter detection fails, the script fails closed and leaves the mod files unchanged. Review the script output before launching. Nvidium remains optional and client-only.
