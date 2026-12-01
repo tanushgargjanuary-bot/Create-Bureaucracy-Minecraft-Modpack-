@@ -1,52 +1,57 @@
-# WIP — Chapter 1 Core Loop
+# WIP — Chapters 1–3 KubeJS Mechanics
 
-This checklist tracks implementation state. Mark configuration as drafted separately from runtime-tested behavior; do not advance the chapter until all four decision-engine pillars are verified.
+This checklist distinguishes implemented configuration from runtime-tested behavior. The Chapters 1–3 KubeJS mechanics below are implemented; they still require validation in the exact installed Forge 1.20.1 modpack.
 
 ## Chapter 1 — Outpost
 
 ### Progression gates and onboarding
-
-- [x] Implement one-time first-login starter kit in `kubejs/server_scripts/starter_kit.js`.
-  - [x] Use player persistent data to prevent repeated grants on subsequent logins.
-  - [x] Include Create Wrench, MineColonies Supply Camp Deployer, Create Hand Crank, 32 Oak Planks, and 16 Bread.
-- [x] Add `kubejs/server_scripts/chapter1_wood_gates.js` to remove recipe-based log-to-plank conversions and add Create Mechanical Saw cutting recipes for vanilla wood families.
-  - [x] Remove vanilla crafting and other recipe-based log-to-plank paths.
-  - [x] Add controlled Create cutting recipes for vanilla logs/wood, stripped logs/wood, Nether stems and hyphae.
-  - [ ] Verify MineColonies worker output behavior in the installed MineColonies build; worker job outputs are not recipe entries and are not rewritten by this script.
-- [ ] Confirm exact installed Minecraft, Forge, KubeJS, Create, MineColonies, and FTB Quests versions from modpack files. No manifest/version lockfile is currently present in the repository.
+- [x] Implement the one-time first-login starter kit in `kubejs/server_scripts/starter_kit.js`.
+  - [x] Use `persistentData.getBoolean('bureaucracy_started')` and `putBoolean('bureaucracy_started', true)`.
+  - [x] Grant Create Wrench, Hand Crank, Mechanical Saw, 32 Oak Planks, 16 Andesite Alloy, 16 Bread, 2 Villager Spawn Eggs, and 2 Emerald Blocks.
+- [x] Implement wood processing in `kubejs/server_scripts/chapter1_2_gates.js`.
+  - [x] Remove recipes outputting `#minecraft:planks` and the vanilla shaped stick recipe.
+  - [x] Add Create cutting recipes for the eight Overworld wood families, Nether stems/hyphae, and bamboo blocks.
+  - [x] Add Create cutting for sticks.
+- [x] Disable vanilla smelting and blasting of raw iron and raw copper.
+- [x] Gate the Schematicannon behind the Stamped Outpost Charter recipe.
+- [ ] Verify MineColonies worker output behavior in the installed MineColonies build; worker job outputs are not recipe entries.
+- [ ] Confirm exact installed Minecraft, Forge, KubeJS, Create, MineColonies, and FTB Quests versions. No manifest/version lockfile is currently present in the repository.
 - [ ] Run a clean server recipe reload and inspect the KubeJS log for script or recipe errors.
 - [ ] Test first login, repeat login, inventory-full delivery, and persistent flag behavior in a fresh world.
-- [ ] Test that vanilla crafting and all non-Create recipe conversions from logs to planks are absent.
-- [ ] Test every supported log/wood variant on a Mechanical Saw and verify 4-plank output.
+- [ ] Test all Overworld, Nether, and bamboo cutting recipes and confirm their output counts.
 - [ ] Audit other mod/datapack recipes and MineColonies worker pathways for unintended progression bypasses.
 
-### Automation pipeline
-
-- [ ] Confirm MineColonies worker pathway that produces usable planks, or explicitly decide that worker-produced logs must also pass through a Mechanical Saw.
-- [ ] Implement and test the Chapter 1 raw-ore Create crushing/washing chain; see `chapter1_gates.js` TODO.
-- [ ] Build first food and worker-supply production loop for the five-villager Outpost.
-
-### Failsafes
-
+### Automation pipeline and failsafes
+- [ ] Implement and test the Chapter 1 raw-ore Create crushing/washing chain.
+- [ ] Build the first food and worker-supply production loop for the five-villager Outpost.
 - [ ] Draft the Chapter 1 factory blueprint standard: Stockpile Switch at 95% -> Clutch -> Display Board showing exact text `!! OUTPUT FULL !!`.
 - [ ] Confirm the starter Outpost layout respects a 16x16 or 32x32 FTB Chunks grid.
 
 ### Quests and rewards
-
 - [x] Draft the Chapter 1 FTB Quests Outpost chapter in `config/ftbquests/quests/chapters/chapter1_outpost.snbt`.
-  - [x] Add non-consuming starter-kit inventory tasks for the wrench, Supply Camp Deployer, Hand Crank, 32 Oak Planks, and 16 Bread.
-  - [x] Add a manual Supply Camp/Town Hall establishment milestone.
-  - [x] Add a manual first Builder deployment milestone with food and XP rewards.
-  - [x] Add the five-citizen Outpost population milestone.
-  - [x] Add English quest titles, descriptions, and checkmark labels in `config/ftbquests/quests/lang/en_us.snbt`.
-  - [ ] Validate the chapter in FTB Quests 1.20.1 Edit Mode; confirm all referenced item IDs exist in the installed pack.
-- [ ] Draft the Chapter 1 3-hour QoL Edicts and define their rewards/unlock conditions. Timer mechanics are not specified yet; do not fake them with an ordinary checkmark.
-- [ ] Reconcile the README starter-kit design (Foreman's Clipboard and Worker Spawn Egg) with the currently implemented Supply Camp Deployer and Bread kit before playtest.
+- [ ] Validate the chapter in FTB Quests Edit Mode; confirm all referenced item IDs exist in the installed pack.
+- [ ] Draft Chapter 1–3 FTB Quests SNBT files and link their progression dependencies.
 
-## Sprint exit criteria
+## Chapter 2 — Hamlet
+- [x] Include the Chapter 2 recipe gate for the Schematicannon in `chapter1_2_gates.js`.
+- [ ] Draft Chapter 2 FTB Quests chapter and validate its unlock/reward flow.
+- [ ] Implement and test water-wheel and agriculture progression.
 
-- [ ] Confirm all active scripts and FTB Quests files against the exact installed mod versions.
+## Chapter 3 — Town
+
+### Custom items and minting
+- [x] Register `kubejs:blank_scrip`, `kubejs:city_coin`, `kubejs:stamped_charter`, `kubejs:brass_permit`, and `kubejs:overtime_edict` in `kubejs/startup_scripts/01_custom_items.js`.
+- [x] Implement Blank Scrip shapeless crafting from paper and black dye.
+- [x] Implement City Coin sequenced assembly with deploying and pressing steps.
+- [x] Gate Create brass mixing behind the Brass Industrial Permit and return the permit as a catalyst.
+- [x] Implement the Overtime Edict right-click effect: Haste II and Speed I for 60 minutes, consuming one edict.
+- [ ] Confirm all custom item registrations load and placeholder textures are generated.
+- [ ] Test minting and brass recipes in-world, including permit return and sequenced assembly completion.
+- [ ] Test Edict consumption, effects, duration, amplifier levels, and chat message.
+
+## Shared validation and project hygiene
+- [ ] Confirm all active scripts and recipe definitions against the exact installed mod versions.
 - [ ] Complete fresh-world and multiplayer login tests.
-- [ ] Verify wood processing and raw-ore processing have no unintended recipe bypasses.
-- [ ] Complete all four Chapter 1 decision-engine pillars before advancing `_AI_SYNC.md`.
+- [ ] Verify recipe removals do not unintentionally remove required recipes from unrelated mods.
 - [ ] Ensure every active KubeJS script ends with a `// TODO: AI_RESUME - [Next Step]` marker.
+- [ ] Reconcile the README starter-kit design with the currently implemented starter kit before playtest.
