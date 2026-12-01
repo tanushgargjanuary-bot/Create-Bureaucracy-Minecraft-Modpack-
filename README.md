@@ -83,6 +83,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\sync_pack.ps1 -Force
 # Select a particular instance without typing it into the script.
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\sync_pack.ps1 -InstanceDir "D:\Games\MyInstance"
 
+# Sync a different branch (main is the default).
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\sync_pack.ps1 -Branch "release-candidate"
+
 # Restore the newest pre-sync snapshot without contacting GitHub.
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\sync_pack.ps1 -Rollback
 ```
