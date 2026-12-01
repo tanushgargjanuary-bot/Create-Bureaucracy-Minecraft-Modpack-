@@ -235,3 +235,5 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Run cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release, then validate the staged package and run the in-game benchmark harness.
 - [ ] Validate Create multi-output Cutting, Track Signal catalyst retention, Sequenced Assembly loop consumption, item IDs, FancyMenu v3 layout parsing, and KubeJS command/tooltip registration on the exact Forge 1.20.1 build.
 - [ ] Retain previously documented Chapter 6 cake-production and digital-storage integration work; do not mark the entire nine-chapter progression as runtime-complete until those gaps are closed.
+
+Release manifest target version is now 1.0.0-rc1; this is a release-candidate label, not evidence that runtime QA or the blocked City Coin quest costs have been resolved.
