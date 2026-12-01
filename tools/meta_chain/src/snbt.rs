@@ -155,7 +155,7 @@ mod tests {
 
     #[test]
     fn handles_escaped_quotes() {
-        let source = r#"{text:"a\\"//b",x:1b}// outside"#;
+        let source = r#"{text:"a\"//b",x:1b}// outside"#;
         assert_eq!(minify_snbt(source), r#"{text:"a\\"//b",x:1b}"#);
     }
 }
