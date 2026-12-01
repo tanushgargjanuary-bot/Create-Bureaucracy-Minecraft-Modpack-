@@ -9,6 +9,7 @@ struct Stats {
     js_files: usize,
     ids: usize,
     errors: usize,
+    vram_warnings: usize,
 }
 
 fn report_error(stats: &mut Stats, path: &Path, message: impl AsRef<str>) {
@@ -205,6 +206,52 @@ fn validate_snbt(
     }
 }
 
+
+fn scan_large_assets(root: &Path, stats: &mut Stats) {
+    if !root.exists() { return; }
+    let mut png_files = Vec::new();
+    collect_files(root, "png", &mut png_files, stats);
+    for path in png_files {
+        match fs::metadata(&path) {
+            Ok(metadata) if metadata.len() > 65_536 => {
+                println!("[VRAM WARNING] {} is {} bytes (> 65536-byte / 64 KiB threshold)", path.display(), metadata.len());
+                stats.vram_warnings += 1;
+            }
+            Ok(_) => {}
+            Err(err) => report_error(stats, &path, format!("cannot inspect asset size: {err}")),
+        }
+    }
+}
+
+fn validate_create_config(path: &Path, stats: &mut Stats) {
+    let content = match fs::read_to_string(path) {
+        Ok(content) => content,
+        Err(err) => { report_error(stats, path, format!("cannot read Create server config: {err}")); return; }
+    };
+    let mut in_contraptions = false;
+    let mut found_limit = false;
+    for raw_line in content.lines() {
+        let line = raw_line.split('#').next().unwrap_or("").trim();
+        if line.starts_with('[') && line.ends_with(']') {
+            in_contraptions = line == "[kinetics.contraptions]";
+            continue;
+        }
+        if in_contraptions {
+            if let Some((key, value)) = line.split_once('=') {
+                if key.trim() == "maxBlocksMoved" {
+                    found_limit = true;
+                    match value.trim().parse::<u64>() {
+                        Ok(limit) if limit <= 256 => {}
+                        Ok(limit) => report_error(stats, path, format!("maxBlocksMoved is {limit}; required maximum is 256")),
+                        Err(_) => report_error(stats, path, "maxBlocksMoved must be a non-negative integer"),
+                    }
+                }
+            }
+        }
+    }
+    if !found_limit { report_error(stats, path, "missing maxBlocksMoved under [kinetics.contraptions]"); }
+}
+
 fn main() {
     let root = env::current_dir().unwrap_or_else(|err| {
         eprintln!("ERROR: cannot determine working directory: {err}");
@@ -215,6 +262,8 @@ fn main() {
     let mut js_files = Vec::new();
     collect_files(&root.join("config/ftbquests/quests"), "snbt", &mut snbt_files, &mut stats);
     collect_files(&root.join("kubejs"), "js", &mut js_files, &mut stats);
+    scan_large_assets(&root.join("kubejs/assets"), &mut stats);
+    validate_create_config(&root.join("config/create-server.toml"), &mut stats);
 
     let mut ids: HashMap<String, String> = HashMap::new();
     let mut dependencies: Vec<(String, String)> = Vec::new();
@@ -261,8 +310,8 @@ fn main() {
     }
 
     println!(
-        "Bureaucracy Validator: {} SNBT files, {} JavaScript files, {} object IDs checked",
-        stats.snbt_files, stats.js_files, stats.ids
+        "Bureaucracy Validator: {} SNBT files, {} JavaScript files, {} object IDs checked, {} VRAM warning(s)",
+        stats.snbt_files, stats.js_files, stats.ids, stats.vram_warnings
     );
     if stats.errors == 0 {
         println!("PASS: repository validation clean");
