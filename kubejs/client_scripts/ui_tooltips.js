@@ -26,6 +26,23 @@ ItemEvents.tooltip(event => {
   event.add('kubejs:logistics_edict', Text.aqua('Applies Speed II for 60 minutes; Saturation is applied on use'))
   event.add('kubejs:audit_edict', Text.gold('Timed supply-chain audit'))
   event.add('kubejs:audit_edict', Text.aqua('Applies Haste II and Night Vision for 60 minutes; Saturation is applied on use'))
+  event.add('kubejs:metropolis_charter', Text.gold('Reusable metropolitan transit charter'))
+  event.add('kubejs:metropolis_charter', Text.aqua('Non-consumed catalyst for Chapter 7 track-signal crafting'))
+
+  event.add('kubejs:industrial_alloy_pallet', Text.gold('64:1 Industrial Alloy Pallet'))
+  event.add('kubejs:industrial_alloy_pallet', Text.aqua('Compresses 32 Brass Ingots + 32 Sturdy Sheets; cutting restores both batches'))
+
+  event.add('kubejs:solid_fuel_pallet', Text.gold('64:1 Solid-Fuel Pallet'))
+  event.add('kubejs:solid_fuel_pallet', Text.aqua('Compresses 32 Coal Blocks + 32 Dried Kelp Blocks; cutting restores both batches'))
+
+  event.add('kubejs:megalopolis_mandate', Text.gold('Reusable sovereign mandate'))
+  event.add('kubejs:megalopolis_mandate', Text.aqua('Non-consumed catalyst for Chapter 8–9 industrial authorization'))
+
+  event.add('kubejs:capital_monument_core', Text.gold('Capital Monument assembly core'))
+  event.add('kubejs:capital_monument_core', Text.aqua('Sequenced Assembly output; final monument construction component'))
+
+  event.add('kubejs:sovereign_edict', Text.gold('60-minute Sovereign Overdrive'))
+  event.add('kubejs:sovereign_edict', Text.aqua('Consumes one edict; grants Speed III, Haste III, Night Vision, and an instant Saturation pulse'))
 })
 
 // TODO: AI_RESUME - Next step: Validate client tooltip rendering and localized names in Forge 1.20.1.
