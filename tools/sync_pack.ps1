@@ -61,7 +61,7 @@ function Select-InstanceWithDialog {
     return $selected
 }
 function Get-LauncherCandidates {
-    $list = New-Object System.Collections.Generic.List[string]
+    $list = New-Object 'System.Collections.Generic.List[string]'
     $seen = @{}
     $add = {
         param([string]$candidate)
@@ -76,7 +76,7 @@ function Get-LauncherCandidates {
         } catch { }
     }
 
-    $basePaths = New-Object System.Collections.Generic.List[string]
+    $basePaths = New-Object 'System.Collections.Generic.List[string]'
     $fixedRoots = @()
     try {
         $fixedRoots = @(Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DriveType = 3" -ErrorAction Stop |
@@ -301,7 +301,7 @@ function New-Snapshot {
 function Test-SnbtBalance {
     param([string]$FilePath)
     $text = [System.IO.File]::ReadAllText($FilePath)
-    $stack = New-Object System.Collections.Generic.Stack[char]
+    $stack = New-Object 'System.Collections.Generic.Stack[char]'
     $quoted=$false; $escaped=$false; $comment=$false
     for ($i=0; $i -lt $text.Length; $i++) {
         $ch=$text[$i]; $next=[char]0
