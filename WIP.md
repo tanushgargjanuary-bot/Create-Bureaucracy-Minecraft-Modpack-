@@ -97,4 +97,16 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Run cargo test --manifest-path tools/native_kernel/Cargo.toml on the target Rust toolchain and build release cdylib for each target OS/architecture.
 - [ ] Implement and review the future Forge JNI bridge, including direct-buffer lifetime, pointer bounds, synchronization, native library loading, and failure handling.
 - [ ] Verify availability and compatibility of Radium Reforged, Recipe Essentials, and LinearReader for Minecraft 1.20.1 Forge.
-- [ ] Benchmark Windows timer resolution, dynamic tick, CPMINCORES, and javaw.exe GPU settings individually; record rollback values and reject regressions.
+- [ ] Benchmark Windows timer resolution, dynamic tick, CPMINCORES, and javaw.exe GPU settings individually; record rollback values and reject regressions.## Meta-Chain Rust Pre-Flight Toolchain
+- [x] Create the `tools/meta_chain` Rust package with the specified image, serde, serde_json, walkdir, and rayon dependencies.
+- [x] Add the VRAM Squasher: recursively scan `kubejs/assets/` and `resourcepacks/`, resize PNGs exceeding 64px in either dimension with Nearest filtering, and overwrite originals.
+- [x] Add the static Recipe LUT generator at `kubejs/server_scripts/generated_recipe_lut.js`.
+- [x] Add the JSON Mesh Culler for `kubejs/assets/bureaucracy/models/block/`, removing only qualifying interior faces missing a texture key or cullface property.
+- [x] Add a Rayon-parallel CLI that runs all three stages and reports elapsed milliseconds.
+- [x] Document the required pre-launch command in `_RULES.md`.
+- [ ] Run `cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check` and `cargo check --manifest-path tools/meta_chain/Cargo.toml` with the target Rust toolchain.
+- [ ] Run on a copy of the complete pack first; inspect image/model diffs because the squasher and culler overwrite source assets in place.
+- [ ] Confirm the generated LUT's fixed entries match the live progression recipes and integrate `getO1Recipe` into an actual recipe consumer only after validating the KubeJS runtime/API.
+- [ ] Validate culled block models in Minecraft; interior-face removal is a geometry heuristic and may alter intentional internal surfaces.
+- [ ] Add representative fixture tests for aspect-ratio preservation, nearest-neighbor resizing, all six face directions, border preservation, and malformed model JSON.
+
