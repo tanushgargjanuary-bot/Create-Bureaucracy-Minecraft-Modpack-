@@ -103,6 +103,7 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [x] Add the static Recipe LUT generator at `kubejs/server_scripts/generated_recipe_lut.js`.
 - [x] Add the JSON Mesh Culler for `kubejs/assets/bureaucracy/models/block/`, removing only qualifying interior faces missing a texture key or cullface property.
 - [x] Add a Rayon-parallel CLI that runs all three stages and reports elapsed milliseconds.
+- [x] Add mesh-culling unit tests for all six interior directions and outer-border preservation.
 - [x] Document the required pre-launch command in `_RULES.md`.
 - [ ] Run `cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check` and `cargo check --manifest-path tools/meta_chain/Cargo.toml` with the target Rust toolchain.
 - [ ] Run on a copy of the complete pack first; inspect image/model diffs because the squasher and culler overwrite source assets in place.
