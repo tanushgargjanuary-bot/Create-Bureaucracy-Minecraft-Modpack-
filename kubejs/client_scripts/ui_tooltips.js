@@ -35,8 +35,8 @@ ItemEvents.tooltip(event => {
   event.add('kubejs:solid_fuel_pallet', Text.gold('64:1 Solid-Fuel Pallet'))
   event.add('kubejs:solid_fuel_pallet', Text.aqua('Compresses 32 Coal Blocks + 32 Dried Kelp Blocks; cutting restores both batches'))
 
-  event.add('kubejs:megalopolis_mandate', Text.gold('Reusable sovereign mandate'))
-  event.add('kubejs:megalopolis_mandate', Text.aqua('Non-consumed catalyst for Chapter 8–9 industrial authorization'))
+  event.add('kubejs:megalopolis_mandate', Text.gold('Non-consumed Chapter 8 sovereign credential'))
+  event.add('kubejs:megalopolis_mandate', Text.aqua('Quest reward documenting Megalopolis authority; not consumed by the issuing quest'))
 
   event.add('kubejs:capital_monument_core', Text.gold('Capital Monument assembly core'))
   event.add('kubejs:capital_monument_core', Text.aqua('Sequenced Assembly output; final monument construction component'))
