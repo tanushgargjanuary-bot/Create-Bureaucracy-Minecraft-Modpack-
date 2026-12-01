@@ -257,3 +257,30 @@ These are advanced deployment profiles. They are not all simultaneous JVM flags:
   - Chunk Sending
   - Spark profiler
 - Spark profiling is required when evaluating the server-side effect of simulation, train, chunk-save, and logistics changes.
+
+
+## 9. Tier 0: Bare-Metal Infrastructure & PGO
+
+Tier 0 is an optional, host-specific deployment layer. It must be benchmarked and failure-tested; it does not replace the Forge 1.20.1 compatibility baseline.
+
+### 9.1 Volatile World Storage and Persistent Sync
+- The high-I/O server world may be hosted on a volatile RAM disk: ImDisk on Windows or tmpfs on Linux. This reduces storage-device I/O latency for world reads/writes; it does not make chunk loading literally zero-latency, since CPU, memory, serialization, and server tick costs remain.
+- Use `tools/infrastructure/ramdisk_sync.bat` or `tools/infrastructure/ramdisk_sync.sh` to mirror the live `world` directory to persistent storage every 300 seconds.
+- The scripts validate the source world marker before syncing. The mirror uses destination deletion semantics (`robocopy /MIR` or `rsync --delete`): destination-only files are deleted to match the source. Never point the destination at a directory containing unrelated data.
+- A five-minute mirror is **not a backup guarantee**: a crash can lose up to the unsynced interval, and a live file-by-file copy is not a transactionally consistent world snapshot. Stop the server or use a filesystem/VSS snapshot for a consistent backup before relying on the copy for recovery.
+- RAM disks are volatile. Ensure the persistent backup is healthy and tested before starting a world from RAM.
+
+### 9.2 Process Affinity and Interrupt Handling
+- Launch the dedicated server through `tools/infrastructure/launch_isolated.bat` or `tools/infrastructure/launch_isolated.sh`.
+- Windows `/affinity 0A` selects zero-based logical processors 1 and 3; Linux `taskset -c 2,3` selects CPU IDs 2 and 3. Confirm the actual topology with the host OS before use.
+- Process affinity restricts where the JVM threads may be scheduled. It does **not** isolate or relocate hardware interrupts by itself. IRQ affinity, CPU isolation, and OS housekeeping placement require separate OS-specific configuration and testing.
+- Windows `/High` is a scheduling priority hint, not real-time scheduling or exclusive ownership of those cores. Do not use real-time priority for the Minecraft server.
+
+### 9.3 GraalVM, AppCDS, and Profile-Guided Optimization
+- Treat GraalVM Enterprise and PGO as an **experimental research path**, not a supported default for the Forge server.
+- A representative heavy-factory workload can be profiled with JFR for JVM diagnostics. However, a JFR recording is not automatically a GraalVM Native Image PGO profile.
+- GraalVM Native Image PGO requires an instrumented native executable (`native-image --pgo-instrument`), a representative training run that emits an `.iprof` profile, and a subsequent native-image build using `--pgo=<profile>`. This workflow optimizes a native executable at build time; it does not take a normal Forge server JAR plus a JFR recording and precompile Create kinetic math into native code. See the [GraalVM PGO workflow](https://www.graalvm.org/reference-manual/native-image/PGO/).
+- Forge/Minecraft's dynamic mod loading, reflection, mixins, and runtime-generated content make a Native Image conversion a separate compatibility engineering project. Do not assume the complete modpack can be converted.
+- AppCDS is a class-data sharing archive, not PGO or native machine-code compilation. Generate and use it only with a matching Java build and classpath; validate archive compatibility after Java or mod changes.
+- The proposed flags `-XX:UseCGroupsForNode=false` and `-XX:SharedArchiveFile=bureaucracy.jsa` are **not approved baseline flags**. The first must be confirmed as a recognized option on the exact JVM; the second is usable only with a correctly generated compatible archive. Do not add either to production launchers until validated with that JVM's `java -XX:+PrintFlagsFinal -version` / startup test and an AppCDS dump workflow.
+- Never claim that a training session alone compiles JVM code ahead of time. Keep normal HotSpot/Graal JIT operation as the production fallback and measure actual server tick time, startup, GC pauses, and throughput before adopting any experimental profile.
