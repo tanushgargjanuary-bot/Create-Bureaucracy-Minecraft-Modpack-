@@ -75,4 +75,27 @@
   quest.6000000000000004.quest_subtitle: "Replace chest walls with Create Item Vaults and Smart Halt Stockpile Switches (95% upper / 75% lower)."
   quest.6000000000000005.title: "Chapter 6 Gate: Sovereign Treasury"
   quest.6000000000000005.quest_subtitle: "Submit compressed freight and municipal reserves to unlock Chapter 7: The Metropolis."
+
+  chapter.7000000000000000.title: "Chapter 7 — The Metropolis"
+  quest.7000000000000001.title: "Metropolis Transit Charter"
+  quest.7000000000000002.title: "Block-Signal Traffic Control"
+  quest.7000000000000003.title: "Industrial Alloy Palletization"
+  quest.7000000000000004.title: "Multi-Line Rail Synchronization"
+  quest.7000000000000005.title: "Chapter 7 Gate: Metropolitan Grid"
+
+  chapter.8000000000000000.title: "Chapter 8 — The Megalopolis"
+  quest.8000000000000001.title: "Megalopolis Sovereign Mandate"
+  quest.8000000000000002.title: "Demand-Driven Outpost Sleep"
+  quest.8000000000000002.quest_subtitle: "Wire Stockpile Switches (95%/75%) to Redstone Links so full remote depots halt ticks until drained."
+  quest.8000000000000003.title: "Solid-Fuel Pallet Compression"
+  quest.8000000000000004.title: "32x32 Mega-Blueprint Logistics"
+  quest.8000000000000005.title: "Chapter 8 Gate: Megalopolis Reserves"
+
+  chapter.9000000000000000.title: "Chapter 9 — The Capital"
+  quest.9000000000000001.title: "Solid-State Heat Overload"
+  quest.9000000000000001.quest_subtitle: "Feed compressed solid-fuel pallets into massive Blaze Burner arrays driving Level 9 Steam Engines."
+  quest.9000000000000002.title: "Monument Core Assembly"
+  quest.9000000000000003.title: "Sovereign Treasury Audit"
+  quest.9000000000000004.title: "Chapter 9 Gate: The Capital World Wonder"
+  quest.9000000000000004.quest_subtitle: "Submit the complete industrial output of your civilization to achieve total automation sovereignty."
 }
