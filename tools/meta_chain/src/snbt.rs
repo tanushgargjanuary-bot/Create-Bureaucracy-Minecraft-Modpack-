@@ -75,7 +75,7 @@ pub fn minify_snbt(source: &str) -> String {
 }
 
 fn is_bare_token_char(value: char) -> bool {
-    value.is_ascii_alphanumeric() || matches!(value, '_' | '+' | '-' | '.' | ':')
+    value.is_ascii_alphanumeric() || matches!(value, '_' | '+' | '-' | '.')
 }
 
 fn collect_snbt(root: &Path) -> ToolResult<Vec<PathBuf>> {
