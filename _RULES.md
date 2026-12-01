@@ -173,3 +173,24 @@ Before approving a new progression gate, factory, or blueprint, verify:
 - [ ] Worker food shortages cause a resumable strike, not worker death or lost progress.
 - [ ] Chapter unlocks respect the nine-chapter arc and the Chapter 2 Schematicannon release.
 
+
+## 6. Performance-First Execution Tiers
+
+The implementation hierarchy prioritizes load-time registration and discrete events. Runtime polling is prohibited.
+
+### Tier 1 — Zero Runtime Cost
+- Prefer static recipes and tags registered once at load time through ServerEvents.recipes.
+- Do not implement continuous runtime checks when a load-time declaration can express the same rule.
+
+### Tier 2 — Event-Driven JVM
+- Use discrete player and item interactions, including ItemEvents.rightClicked and PlayerEvents.loggedIn.
+- Per-tick polling is strictly prohibited. Do not use LevelEvents.tick, PlayerEvents.tick, or ServerEvents.tick for gameplay logic.
+
+### Tier 3 — Native Offline Tooling
+- Use the zero-dependency Rust repository validator at tools/validator to check SNBT structure, object IDs, dependencies, and KubeJS performance hygiene before launching Minecraft.
+- Run it with cargo run --manifest-path tools/validator/Cargo.toml from the repository root. It must operate offline and use only the Rust standard library.
+
+### Tier 4 — Emergency Java 17 Escape Hatch
+- Reserved strictly for late-game chunk-level tracking (for example, Chapter 5 finite ore veins).
+- Consider this tier only if Spark profiling demonstrates that a JVM-side implementation is necessary and primitive JVM arrays provide a measured benefit.
+- This is an exception path, not permission to introduce routine Java code or bypass the supported KubeJS/FTB Quests implementation surface.
