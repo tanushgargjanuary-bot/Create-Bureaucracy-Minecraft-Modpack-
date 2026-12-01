@@ -1,3 +1,5 @@
+# Create: Bureaucracy — Smart Sync v2
+# Windows PowerShell 5.1+; built-in PowerShell/.NET only.
 [CmdletBinding()]
 param(
     [string]$InstanceDir,
@@ -424,7 +426,7 @@ try {
     $script:GitHubToken=Get-GitHubToken
     $latest=Invoke-GitHubRequest -Uri "$ApiRoot/commits/$([Uri]::EscapeDataString($Branch))"
     if (-not $latest.sha) { throw "GitHub returned no commit SHA for branch '$Branch'." }
-    if (-not $Force -and $state -and $state.last_sha -eq $latest.sha -and $state.branch -eq $Branch) {
+    if (-not $Force -and $state -and $state.last_sha -eq $latest.sha) {
         $short=([string]$latest.sha).Substring(0,7)
         Write-Host "Already up to date (SHA: $short). Use -Force to re-apply."
         exit 0
