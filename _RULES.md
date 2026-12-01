@@ -224,6 +224,36 @@ Treat these as required pack dependencies for the intended performance profile. 
 - Retain the existing Stockpile Switch → Clutch → Display Board fail-safe; the full-output warning remains exactly `!! OUTPUT FULL !!`.
 
 ### 7.3 JVM Allocation Rule
-- Keep the Java heap strictly within **8GB–9GB**, with **`-Xmx9G` as the hard maximum** on the 16GB system.
-- Target **35ms G1GC pause times** using `-XX:MaxGCPauseMillis=35`.
-- Do not raise the heap cap to mask memory leaks or unbounded entity/contraption growth. Profile first and preserve memory for the operating system, GPU driver, and native allocations.
+- Support configurable Java heap allocations across **4GB–10GB**, selected according to the actual host memory budget. Do not hardcode an 8GB initial heap.
+- Use the following adaptive G1GC flag profile where G1GC is selected:
+  `-Xms2G -XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40 -XX:G1ReservePercent=15 -XX:MaxGCPauseMillis=35 -XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30 -XX:G1PeriodicGCInterval=15000 -XX:+G1PeriodicGCInvokesConcurrent`
+- Keep the maximum heap appropriate to the process allocation and leave headroom for the operating system, GPU driver, native allocations, and the other Minecraft process in split-process mode.
+- Do not mask leaks or unbounded entity/contraption growth by increasing heap size. Profile first.
+
+## 8. Advanced Runtime & Simulation Optimization Tiers
+
+These are advanced deployment profiles. They are not all simultaneous JVM flags: **G1GC and Shenandoah are mutually exclusive collector selections**. Validate the chosen JVM build and every flag against the exact Java distribution before deployment.
+
+### 8.1 JVM & GC Profiles
+- **Experimental server profile:** GraalVM JDK 17 with Shenandoah GC (`-XX:+UseShenandoahGC`) and AppCDS. Confirm the selected GraalVM distribution actually includes Shenandoah and supports the required AppCDS workflow; otherwise use a compatible JDK 17 distribution or retain the supported baseline.
+- **Adaptive client / G1 profile:** Use the G1GC flag string in §7.3. Do not combine it with `-XX:+UseShenandoahGC`.
+- Benchmark startup, tick time, allocation rate, pause distribution, and long-session stability with Spark before treating either profile as the default.
+
+### 8.2 Split-Process Mode
+- Optional deployment topology: a headless local dedicated server allocated **4.5GB** plus a render-only client allocated **4.0GB**, connected over `localhost`.
+- This isolates server simulation ticks from client rendering work, but both processes still compete for the same physical RAM, CPU, and memory bandwidth. Preserve operating-system and native-memory headroom; do not assume the two heap allocations represent total process memory.
+- Validate server/client mod parity, local connection stability, and sustained tick performance before recommending this topology.
+
+### 8.3 Macro-Simulation Freight Compression
+- **Mandatory in Chapters 6–9:** use 64:1 Freight Crate packing for the supported bulk logistics streams.
+- `kubejs:sealed_ore_crate` represents 64 raw iron; `kubejs:sealed_ration_crate` represents 64 bread.
+- Pack and unpack through Create compacting and cutting recipes. This reduces the number of loose item stacks transported on belts/trains, but does not itself guarantee a 98% reduction in every entity or contraption workload.
+- Expand crate coverage only with explicit recipes and chapter progression review; never silently discard or overwrite crate contents.
+
+### 8.4 Additional Required Performance Tooling
+- Add and compatibility-check these 1.20.1 Forge dependencies/tools:
+  - Radium Reforged
+  - Smooth Chunk Save
+  - Chunk Sending
+  - Spark profiler
+- Spark profiling is required when evaluating the server-side effect of simulation, train, chunk-save, and logistics changes.
