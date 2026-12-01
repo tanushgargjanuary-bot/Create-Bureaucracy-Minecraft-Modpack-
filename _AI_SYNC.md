@@ -1,4 +1,4 @@
-Chapters 1–4 KubeJS progression logic and FTB Quests SNBT files are implemented. Chapter 4 adds the Industrial Boiler License, a reusable-catalyst Steam Engine recipe gate, and four sequential Factory District quests. Runtime validation of recipes, quest SNBT, item IDs, and actual Create assembly behavior remains pending.
+Chapters 1–5 KubeJS progression logic and FTB Quests SNBT files are implemented. Chapter 4 adds the Industrial Boiler License, a reusable-catalyst Steam Engine recipe gate, and four sequential Factory District quests. Runtime validation of recipes, quest SNBT, item IDs, and actual Create assembly behavior remains pending.
 
 Performance-First Polyglot Architecture is active: the zero-dependency Rust offline repository validator lives in tools/validator, and _RULES.md defines the four execution tiers. Run cargo run --manifest-path tools/validator/Cargo.toml from the repository root before launching Minecraft.
 
@@ -22,3 +22,6 @@ Villager Workers is now the strict worker mod requirement; MineColonies is expli
 
 
 Chapter 4 Factory District implementation committed: registered kubejs:boiler_license; removed existing Steam Engine output recipes and added the specified shaped recipe with .keepIngredient({ item: 'kubejs:boiler_license' }); added four sequential FTB Quests with the requested 16-character hexadecimal IDs and localization. The pre-existing Governance Tax Shop chapter/quest IDs collided with the requested Chapter 4 IDs, so Governance was remapped into the E-prefixed hexadecimal range with translation keys updated. Runtime recipe reload and FTB Quests Edit Mode validation remain pending. The Steam Engine item task does not independently verify an assembled Level 9 engine.
+
+
+Chapter 5 Railway Boom implementation committed: registered Railway Right-of-Way Charter and Express Rail Priority Edict; gated Train Controls behind the reusable Charter; replaced default Track recipes with a one-loop two-deployer/press Sequenced Assembly yielding 8 Tracks; added the event-driven Speed II + Saturation Edict handler; and added five sequential/branching FTB Quests with deterministic 16-character uppercase hexadecimal IDs, localization, and the +16 FTB Chunks command reward. Runtime recipe reload, item availability, FTB Quests Edit Mode, and command reward checks remain pending. Saturation is an instant effect in Minecraft, so its configured 72,000-tick duration is not a sustained 60-minute effect; Speed II is the timed effect.
