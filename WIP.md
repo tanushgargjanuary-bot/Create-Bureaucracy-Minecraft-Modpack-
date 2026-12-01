@@ -55,3 +55,11 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Verify recipe removals do not unintentionally remove required recipes from unrelated mods.
 - [ ] Ensure every active KubeJS script ends with a `// TODO: AI_RESUME - [Next Step]` marker.
 - [ ] Reconcile the README starter-kit design with the currently implemented starter kit before playtest.
+
+
+## Shared system and engine optimization
+- [x] Add Create server-side contraption and train caps in `config/create-server.toml`.
+- [x] Enable the specified ModernFix dynamic-resource, item-rendering, and entity-pose-stack mixins in `config/modernfix-mixins.properties`.
+- [x] Lock in the required performance mod stack, blueprint construction rules, 95%/75% Smart Halt hysteresis, and 8GB–9GB JVM heap cap in `_RULES.md`.
+- [ ] Verify the config keys against the exact installed Create and ModernFix 1.20.1 Forge builds, then test train assembly, contraption limits, rendering, and memory behavior in-game.
+- [ ] Confirm every required performance mod is present at a compatible 1.20.1 Forge version in the packaged mod list.
