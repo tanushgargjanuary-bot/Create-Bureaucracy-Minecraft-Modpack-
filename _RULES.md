@@ -212,6 +212,9 @@ The target pack performance stack includes:
 - Create: Threaded Trains
 - Clumps
 - Get It Together, Drops!
+- Radium Reforged
+- Recipe Essentials (O(1) recipe lookup caching)
+- LinearReader (Zstd Level 4 region storage; replaces single-threaded Zlib .mca storage)
 
 Treat these as required pack dependencies for the intended performance profile. Verify compatibility against the exact Minecraft 1.20.1 Forge builds before packaging an update.
 
@@ -284,3 +287,27 @@ Tier 0 is an optional, host-specific deployment layer. It must be benchmarked an
 - AppCDS is a class-data sharing archive, not PGO or native machine-code compilation. Generate and use it only with a matching Java build and classpath; validate archive compatibility after Java or mod changes.
 - The proposed flags `-XX:UseCGroupsForNode=false` and `-XX:SharedArchiveFile=bureaucracy.jsa` are **not approved baseline flags**. The first must be confirmed as a recognized option on the exact JVM; the second is usable only with a correctly generated compatible archive. Do not add either to production launchers until validated with that JVM's `java -XX:+PrintFlagsFinal -version` / startup test and an AppCDS dump workflow.
 - Never claim that a training session alone compiles JVM code ahead of time. Keep normal HotSpot/Graal JIT operation as the production fallback and measure actual server tick time, startup, GC pauses, and throughput before adopting any experimental profile.
+
+
+## 10. Sub-JVM & OS Kernel Tuning (Windows 11)
+
+This tier is an optional, experimental optimization layer for Chapter 6–9 macro-logistics. Apply one change at a time, preserve a rollback path, and benchmark with Spark/JFR. These settings are host- and driver-specific; they are not universal Forge requirements.
+
+### 10.1 Zero-Copy Off-Heap Bridge
+- The planned native compute boundary uses Java ByteBuffer.allocateDirect(...) to allocate off-heap storage and a future JNI bridge to pass its address and element count to the Rust cdylib in tools/native_kernel.
+- The Rust scaffold exports solve_supply_grid(ptr, len, demand_multiplier), mutating caller-owned f32 values in place. The kernel performs no Rust heap allocation for the operation.
+- This is intended for measured Chapter 6–9 macro-logistics calculations only. It is a scaffold, not an implemented Forge JNI integration: no Java/JNI bridge, native library loading, or KubeJS call path is included yet.
+- The caller must guarantee that the pointer references len initialized, writable, properly aligned f32 values for the duration of the call, with exclusive access. Null pointers and zero-length inputs are no-ops; Rust cannot validate an arbitrary non-null native pointer's provenance or mapped memory.
+- Direct buffers are off-heap, not magically zero-cost: account for native memory, synchronization, bounds, lifetime, and thread-safety. Never retain a pointer after the owning direct buffer can be reclaimed.
+
+### 10.2 Windows 11 Timer, Power, and GPU Overrides
+- Timer resolution: A host-side helper may request a 0.5ms timer resolution through NtSetTimerResolution if the platform supports it. This is a runtime request, not a permanent kernel setting. Confirm the accepted resolution and balance wake-up latency against power consumption; release the request when the helper exits.
+- Dynamic tick: The requested boot configuration is bcdedit /set disabledynamictick yes. This changes system-wide timer behavior, requires administrator privileges and a reboot, and can increase idle power use. Record the prior boot configuration and test rollback before applying it to a daily-use machine.
+- Core parking: The requested AC power-plan setting is CPMINCORES 100 (minimum cores unparked). Apply only to the intended power plan and verify the setting is supported by the current Windows build. It can increase idle power and temperature; restore the previous value when not benchmarking.
+- GPU driver profile: For javaw.exe, set driver Threaded Optimization = On and Shader Cache Size = Unlimited where the installed GPU vendor/driver exposes those controls. These are driver-specific controls, may not exist on every GPU, and should be A/B tested for frame-time and memory impact.
+- These overrides do not guarantee that interrupts are moved away from game/server threads or that the OS stops scheduling background work. They are tuning requests, not hard real-time isolation. Keep OS recovery access and document every changed value.
+
+### 10.3 Validation and Rollback
+- Capture baseline and tuned measurements: server MSPT/TPS, client frame-time percentiles, CPU frequency/temperature, power draw, memory use, and native allocation.
+- Change one OS/driver setting at a time. Reject changes that worsen stability, thermals, battery/power use, or measured performance.
+- Keep native-kernel code isolated from gameplay until a future JNI bridge has explicit pointer-lifetime tests, bounds checks, concurrency rules, and a reproducible build for the target OS/architecture.
