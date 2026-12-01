@@ -311,3 +311,16 @@ This tier is an optional, experimental optimization layer for Chapter 6–9 macr
 - Capture baseline and tuned measurements: server MSPT/TPS, client frame-time percentiles, CPU frequency/temperature, power draw, memory use, and native allocation.
 - Change one OS/driver setting at a time. Reject changes that worsen stability, thermals, battery/power use, or measured performance.
 - Keep native-kernel code isolated from gameplay until a future JNI bridge has explicit pointer-lifetime tests, bounds checks, concurrency rules, and a reproducible build for the target OS/architecture.
+
+## Pre-Flight Compilation (Meta-Chain)
+
+- Before launching the game, players and developers must run `cargo run --release` from `tools/meta_chain/` (or run it with the equivalent manifest path from the repository root).
+- Meta-Chain runs three stages in parallel:
+  - **VRAM Squasher:** recursively scans `kubejs/assets/` and `resourcepacks/`; PNGs wider or taller than 64px are resized to fit within 64×64 using Nearest-Neighbor filtering.
+  - **Recipe LUT Generator:** writes the static lookup helper to `kubejs/server_scripts/generated_recipe_lut.js`.
+  - **Mesh Culler:** parses custom block models under `kubejs/assets/bureaucracy/models/block/` and removes qualifying interior faces that lack a texture key or `cullface` property.
+- **Destructive in-place edits:** the VRAM Squasher overwrites PNG files and the Mesh Culler overwrites model JSON files. Run the tool on a clean Git working tree or a backup/copy first, review the resulting diff, and commit only intended asset changes.
+- The generated recipe lookup currently contains the two explicitly specified fixed entries. It is not a dynamic scan of KubeJS/Create recipes and is not automatically connected to a recipe execution path. Validate entries and integration before treating it as a runtime optimization.
+- Mesh culling is geometry-based. It only considers faces whose normal plane is strictly between 0 and 16 and whose two in-plane coordinate ranges are entirely within [1, 15]. Validate resulting models in-game; intentionally visible internal surfaces can be affected.
+- Meta-Chain is an offline asset/configuration pre-flight utility, not a Minecraft runtime mod. Its successful execution does not replace Forge, KubeJS, FTB Quests, or in-world testing.
+- Keep the Rust toolchain and dependency lockfile reproducible. Review dependency updates before changing the pinned major/minor versions.
