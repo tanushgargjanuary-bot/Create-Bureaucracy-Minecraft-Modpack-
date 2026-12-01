@@ -3,19 +3,19 @@
   filename: "governance_shop"
   group: "0000000000000002"
   icon: { id: "kubejs:overtime_edict" }
-  id: "4000000000000000"
+  id: "E000000000000000"
   images: [ ]
   order_index: 3
   quest_links: [ ]
   quests: [
   {
     can_repeat: true
-    id: "4000000000000001"
+    id: "E000000000000001"
     x: 0.0d
     y: 0.0d
     tasks: [
       {
-        id: "A400000000000001"
+        id: "AE00000000000001"
         type: "item"
         item: { count: 1, id: "kubejs:city_coin" }
         count: 128L
@@ -24,7 +24,7 @@
     ]
     rewards: [
       {
-        id: "B400000000000001"
+        id: "BE00000000000001"
         type: "item"
         item: { count: 1, id: "kubejs:overtime_edict" }
       }
@@ -32,12 +32,12 @@
   }
   {
     can_repeat: true
-    id: "4000000000000002"
+    id: "E000000000000002"
     x: 2.5d
     y: 0.0d
     tasks: [
       {
-        id: "A400000000000002"
+        id: "AE00000000000002"
         type: "item"
         item: { count: 1, id: "minecraft:bread" }
         count: 512L
@@ -46,7 +46,7 @@
     ]
     rewards: [
       {
-        id: "B400000000000002"
+        id: "BE00000000000002"
         type: "item"
         item: { count: 64, id: "kubejs:city_coin" }
       }
@@ -54,12 +54,12 @@
   }
   {
     can_repeat: true
-    id: "4000000000000003"
+    id: "E000000000000003"
     x: 5.0d
     y: 0.0d
     tasks: [
       {
-        id: "A400000000000003"
+        id: "AE00000000000003"
         type: "item"
         item: { count: 1, id: "kubejs:city_coin" }
         count: 256L
@@ -68,7 +68,7 @@
     ]
     rewards: [
       {
-        id: "B400000000000003"
+        id: "BE00000000000003"
         type: "command"
         command: "/ftbchunks admin extra_force_load_chunks @p add 4"
         elevate_perms: true
@@ -78,19 +78,19 @@
   }
   {
     can_repeat: true
-    id: "4000000000000004"
+    id: "E000000000000004"
     x: 7.5d
     y: 0.0d
     tasks: [
       {
-        id: "A400000000000004"
+        id: "AE00000000000004"
         type: "item"
         item: { count: 1, id: "minecraft:cobblestone" }
         count: 64L
         consume_items: true
       }
       {
-        id: "A400000000000005"
+        id: "AE00000000000005"
         type: "item"
         item: { count: 1, id: "minecraft:oak_planks" }
         count: 32L
@@ -99,7 +99,7 @@
     ]
     rewards: [
       {
-        id: "B400000000000004"
+        id: "BE00000000000004"
         type: "item"
         item: { count: 32, id: "minecraft:bread" }
       }
