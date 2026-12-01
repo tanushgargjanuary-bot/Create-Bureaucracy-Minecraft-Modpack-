@@ -3,7 +3,16 @@
 //! The caller owns the memory. A future JNI adapter may obtain the address of a
 //! Java DirectByteBuffer and pass it here; this crate does not implement JNI.
 
-use std::mem::size_of;
+use std::mem::{align_of, size_of};
+
+/// Cache-line-sized node for independently scheduled supply-grid workers.
+/// Array elements occupy distinct 64-byte cache lines on supported targets.
+#[repr(C, align(64))]
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SupplyNode {
+    pub value: f32,
+    _padding: [u8; 60],
+}
 
 /// Multiplies each element of a caller-owned off-heap f32 array in place.
 ///
@@ -34,7 +43,24 @@ pub extern "C" fn solve_supply_grid(ptr: *mut f32, len: usize, demand_multiplier
 
 #[cfg(test)]
 mod tests {
-    use super::solve_supply_grid;
+    use super::{solve_supply_grid, SupplyNode};
+    use std::mem::{align_of, size_of};
+
+    #[test]
+    fn supply_node_is_cache_line_aligned_and_sized() {
+        assert_eq!(align_of::<SupplyNode>(), 64);
+        assert_eq!(size_of::<SupplyNode>(), 64);
+    }
+
+    #[test]
+    fn adjacent_nodes_do_not_share_a_cache_line() {
+        let nodes = [SupplyNode::default(), SupplyNode::default()];
+        let first = &nodes[0] as *const SupplyNode as usize;
+        let second = &nodes[1] as *const SupplyNode as usize;
+        assert_eq!(second - first, 64);
+        assert_eq!(first % 64, 0);
+        assert_eq!(second % 64, 0);
+    }
 
     #[test]
     fn null_pointer_is_a_noop() {
