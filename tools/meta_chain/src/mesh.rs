@@ -24,7 +24,7 @@ fn interior_face(direction: &str, from: &Value, to: &Value) -> bool {
     };
 
     let plane = match plane_value {
-        Some(value) if value > 0.0 && value < 16.0 => value,
+        Some(value) if value >= 1.0 && value <= 15.0 => value,
         _ => return false,
     };
 
@@ -35,13 +35,40 @@ fn interior_face(direction: &str, from: &Value, to: &Value) -> bool {
         _ => [0, 1],
     };
 
-    let _ = plane;
     other_axes.iter().all(|&coordinate| {
         match (number_at(from, coordinate), number_at(to, coordinate)) {
             (Some(a), Some(b)) => a.min(b) >= 1.0 && a.max(b) <= 15.0,
             _ => false,
         }
     })
+
+}
+
+#[cfg(test)]
+mod tests {
+    use super::interior_face;
+    use serde_json::json;
+
+    #[test]
+    fn all_six_interior_faces_are_eligible() {
+        let from = json!([1, 1, 1]);
+        let to = json!([15, 15, 15]);
+        for direction in ["up", "down", "north", "south", "east", "west"] {
+            assert!(interior_face(direction, &from, &to), "{direction}");
+        }
+    }
+
+    #[test]
+    fn faces_touching_outer_border_are_preserved() {
+        let from = json!([0, 1, 1]);
+        let to = json!([16, 15, 15]);
+        assert!(!interior_face("up", &from, &to));
+        assert!(!interior_face("down", &from, &to));
+        assert!(!interior_face("north", &from, &to));
+        assert!(!interior_face("south", &from, &to));
+        assert!(interior_face("east", &from, &to));
+        assert!(interior_face("west", &from, &to));
+    }
 }
 
 fn cull_model(path: &Path) -> ToolResult<usize> {
