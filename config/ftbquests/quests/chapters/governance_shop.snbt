@@ -105,5 +105,121 @@
       }
     ]
   }
+  {
+    can_repeat: true
+    dependencies: ["1000000000000005"]
+    id: "9900000000000005"
+    x: 0.0d
+    y: 3.0d
+    tasks: [
+      {
+        id: "A990000000000005"
+        type: "item"
+        item: { count: 1, id: "minecraft:paper" }
+        count: 1L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B990000000000005"
+        type: "item"
+        item: { count: 1, id: "kubejs:stamped_charter" }
+      }
+    ]
+  }
+  {
+    can_repeat: true
+    dependencies: ["3000000000000003"]
+    id: "9900000000000006"
+    x: 2.5d
+    y: 3.0d
+    tasks: [
+      {
+        id: "A990000000000006"
+        type: "item"
+        item: { count: 1, id: "minecraft:paper" }
+        count: 1L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B990000000000006"
+        type: "item"
+        item: { count: 1, id: "kubejs:brass_permit" }
+      }
+    ]
+  }
+  {
+    can_repeat: true
+    dependencies: ["4000000000000001"]
+    id: "9900000000000007"
+    x: 5.0d
+    y: 3.0d
+    tasks: [
+      {
+        id: "A990000000000007"
+        type: "item"
+        item: { count: 1, id: "minecraft:paper" }
+        count: 1L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B990000000000007"
+        type: "item"
+        item: { count: 1, id: "kubejs:boiler_license" }
+      }
+    ]
+  }
+  {
+    can_repeat: true
+    dependencies: ["5000000000000001"]
+    id: "9900000000000008"
+    x: 7.5d
+    y: 3.0d
+    tasks: [
+      {
+        id: "A990000000000008"
+        type: "item"
+        item: { count: 1, id: "minecraft:paper" }
+        count: 1L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B990000000000008"
+        type: "item"
+        item: { count: 1, id: "kubejs:railway_charter" }
+      }
+    ]
+  }
+  {
+    can_repeat: true
+    dependencies: ["6000000000000003"]
+    id: "9900000000000009"
+    x: 10.0d
+    y: 3.0d
+    tasks: [
+      {
+        id: "A990000000000009"
+        type: "item"
+        item: { count: 1, id: "minecraft:paper" }
+        count: 1L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B990000000000009"
+        type: "item"
+        item: { count: 1, id: "kubejs:storage_charter" }
+      }
+    ]
+  }
+
   ]
 }
