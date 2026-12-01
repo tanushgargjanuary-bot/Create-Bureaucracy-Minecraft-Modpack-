@@ -87,3 +87,14 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Test backup restoration from a consistent stopped-server snapshot; confirm RAM-disk loss recovery.
 - [ ] Verify CPU topology and benchmark tick time with and without affinity pinning; configure IRQ affinity separately if justified.
 - [ ] Validate GraalVM/JVM flags and AppCDS archive generation on the exact runtime. Native Image PGO remains a separate feasibility investigation for Forge.
+
+
+## Sub-JVM Native Kernel and OS Tuning
+- [x] Scaffold zero-dependency Rust bureaucracy_kernel cdylib with an in-place f32 supply-grid kernel.
+- [x] Add null/zero-length pointer guards and unit tests for null safety and in-place scaling.
+- [x] Update the required optimization stack to include Radium Reforged, Recipe Essentials, and LinearReader; ensure no Canary entry remains.
+- [x] Document the planned DirectByteBuffer/JNI boundary and Windows 11 timer, dynamic-tick, core-parking, and GPU driver overrides.
+- [ ] Run cargo test --manifest-path tools/native_kernel/Cargo.toml on the target Rust toolchain and build release cdylib for each target OS/architecture.
+- [ ] Implement and review the future Forge JNI bridge, including direct-buffer lifetime, pointer bounds, synchronization, native library loading, and failure handling.
+- [ ] Verify availability and compatibility of Radium Reforged, Recipe Essentials, and LinearReader for Minecraft 1.20.1 Forge.
+- [ ] Benchmark Windows timer resolution, dynamic tick, CPMINCORES, and javaw.exe GPU settings individually; record rollback values and reject regressions.
