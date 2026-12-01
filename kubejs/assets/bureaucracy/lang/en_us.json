@@ -1,0 +1,14 @@
+{
+  "item.kubejs.city_coin": "§6City Coin",
+  "item.kubejs.blank_scrip": "§fBlank Scrip",
+  "item.kubejs.stamped_charter": "§6Stamped Outpost Charter",
+  "item.kubejs.brass_permit": "§6Brass Industrial Permit",
+  "item.kubejs.boiler_license": "§6Industrial Boiler License",
+  "item.kubejs.railway_charter": "§6Railway Right-of-Way Charter",
+  "item.kubejs.storage_charter": "§6Municipal Logistics & Storage Charter",
+  "item.kubejs.sealed_ore_crate": "§bSealed Ore Crate (64x)",
+  "item.kubejs.sealed_ration_crate": "§bSealed Ration Crate (64x)",
+  "item.kubejs.overtime_edict": "§dEdict: Mandatory Overtime",
+  "item.kubejs.logistics_edict": "§dEdict: Express Rail Priority",
+  "item.kubejs.audit_edict": "§dEdict: Supply Chain Audit"
+}
