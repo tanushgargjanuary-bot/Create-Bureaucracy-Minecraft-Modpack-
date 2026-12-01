@@ -2,22 +2,23 @@ mod mesh;
 mod recipes;
 mod vram;
 
-use rayon::join;
-use std::env;
 use std::path::PathBuf;
 use std::time::Instant;
 
 fn main() {
     let started = Instant::now();
-    let repo_root: PathBuf = env::current_dir().unwrap_or_else(|error| {
-        eprintln!("[Meta-Chain] Cannot determine current directory: {error}");
-        std::process::exit(2);
-    });
+    // Cargo sets this to tools/meta_chain even when invoked from another
+    // working directory, so generated paths always resolve from repo root.
+    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .and_then(|path| path.parent())
+        .expect("tools/meta_chain must be two directories below repository root")
+        .to_path_buf();
 
-    // Each pre-flight stage runs concurrently on Rayon worker threads.
-    let (vram_result, (recipe_result, mesh_result)) = join(
+    // Three independent pre-flight stages execute concurrently on Rayon.
+    let (vram_result, (recipe_result, mesh_result)) = rayon::join(
         || vram::run(&repo_root),
-        || join(
+        || rayon::join(
             || recipes::run(&repo_root),
             || mesh::run(&repo_root),
         ),
