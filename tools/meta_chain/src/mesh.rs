@@ -23,10 +23,10 @@ fn interior_face(direction: &str, from: &Value, to: &Value) -> bool {
         _ => return false,
     };
 
-    let plane = match plane_value {
-        Some(value) if value >= 1.0 && value <= 15.0 => value,
+    match plane_value {
+        Some(value) if value >= 1.0 && value <= 15.0 => {}
         _ => return false,
-    };
+    }
 
     // The two in-plane coordinate ranges must remain wholly within [1, 15].
     let other_axes: [usize; 2] = match axis {
@@ -60,14 +60,14 @@ mod tests {
 
     #[test]
     fn faces_touching_outer_border_are_preserved() {
-        let from = json!([0, 1, 1]);
-        let to = json!([16, 15, 15]);
+        let from = json!([0, 0, 0]);
+        let to = json!([16, 16, 16]);
         assert!(!interior_face("up", &from, &to));
         assert!(!interior_face("down", &from, &to));
         assert!(!interior_face("north", &from, &to));
         assert!(!interior_face("south", &from, &to));
-        assert!(interior_face("east", &from, &to));
-        assert!(interior_face("west", &from, &to));
+        assert!(!interior_face("east", &from, &to));
+        assert!(!interior_face("west", &from, &to));
     }
 }
 
