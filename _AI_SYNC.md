@@ -1,1 +1,1 @@
-Chapter 1 Core Mechanics active. Starter kit implemented to prevent softlocks. Manual wood crafting disabled. Awaiting FTB Quests drafting.
+Chapter 1 starter kit and wood gates implemented. Outpost FTB Quests drafted through first worker deployment and five-citizen milestone. Awaiting in-game validation and 3-hour QoL Edicts.
