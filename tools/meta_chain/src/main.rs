@@ -1,5 +1,6 @@
 mod mesh;
 mod recipes;
+mod release;
 mod snbt;
 mod vram;
 
@@ -8,6 +9,7 @@ use std::time::Instant;
 
 fn main() {
     let started = Instant::now();
+    let release_requested = std::env::args().any(|argument| argument == "--release");
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .and_then(|path| path.parent())
@@ -41,6 +43,17 @@ fn main() {
 
     println!("[Meta-Chain] Execution time: {} ms", started.elapsed().as_millis());
     if failed {
+        eprintln!("[Meta-Chain] Release staging skipped because one or more pre-flight stages failed.");
         std::process::exit(1);
+    }
+
+    if release_requested {
+        match release::run(&repo_root) {
+            Ok(path) => println!("[Meta-Chain] Release package ready at {}", path.display()),
+            Err(error) => {
+                eprintln!("[Meta-Chain] Release packaging failed: {error}");
+                std::process::exit(1);
+            }
+        }
     }
 }
