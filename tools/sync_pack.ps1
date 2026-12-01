@@ -74,10 +74,26 @@ function Get-LauncherCandidates {
         } catch { }
     }
 
-    # Search fixed drive roots plus the current Windows user and roaming profile roots.
     $basePaths = New-Object System.Collections.Generic.List[string]
-    foreach ($drive in (Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Root -match '^[A-Za-z]:\\$' })) {
+    $fixedRoots = @()
+    try {
+        $fixedRoots = @(Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DriveType = 3" -ErrorAction Stop |
+            ForEach-Object { "$($_.DeviceID)\" })
+    } catch {
+        Write-Warning "Could not query fixed-drive types; falling back to local filesystem PowerShell drives."
+        $fixedRoots = @(Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Root -match '^[A-Za-z]:\\$' } | ForEach-Object { $_.Root })
+    }
+
+    foreach ($drive in (Get-PSDrive -PSProvider FileSystem | Where-Object { $fixedRoots -contains $_.Root })) {
         $basePaths.Add($drive.Root)
+        # Check one and two directory levels below each fixed drive root. This covers
+        # user-profile and custom game-library prefixes without recursively crawling disks.
+        $firstLevel = @(Get-ChildItem -LiteralPath $drive.Root -Directory -Force -ErrorAction SilentlyContinue)
+        foreach ($first in $firstLevel) {
+            $basePaths.Add($first.FullName)
+            $secondLevel = @(Get-ChildItem -LiteralPath $first.FullName -Directory -Force -ErrorAction SilentlyContinue)
+            foreach ($second in $secondLevel) { $basePaths.Add($second.FullName) }
+        }
     }
     if ($env:USERPROFILE) { $basePaths.Add($env:USERPROFILE) }
     if ($env:APPDATA) { $basePaths.Add($env:APPDATA) }
