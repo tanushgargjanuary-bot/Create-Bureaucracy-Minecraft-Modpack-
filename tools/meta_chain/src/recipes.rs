@@ -90,7 +90,7 @@ fn has_inline_nbt_after_item(source: &str, item_end: usize) -> bool {
     let bytes = source.as_bytes();
     let mut index = item_end;
     // The search match excludes the quote delimiting the item ID literal.
-    if index < bytes.len() && matches!(bytes[index], b'\\'' | b'"') {
+    if index < bytes.len() && (bytes[index] == 39 || bytes[index] == b'"') {
         index += 1;
     }
     index = skip_whitespace(bytes, index);
@@ -98,7 +98,7 @@ fn has_inline_nbt_after_item(source: &str, item_end: usize) -> bool {
         return false;
     }
     index = skip_whitespace(bytes, index + 1);
-    if index < bytes.len() && matches!(bytes[index], b'\'' | b'"') {
+    if index < bytes.len() && (bytes[index] == 39 || bytes[index] == b'"') {
         let quote = bytes[index];
         index += 1;
         while index < bytes.len() {
