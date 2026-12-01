@@ -179,3 +179,13 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Validate Chapter 6 SNBT and all item IDs in FTB Quests Edit Mode; test the elevated FTB Chunks reward.
 - [ ] Test Audit Edict consumption and effect behavior. Saturation is instant in Minecraft; a 72,000-tick duration does not make it last 60 minutes.
 - [ ] Implement and test the full cake production chain and digital-storage integration; current Chapter 6 gates cover books, vaults, and optional terminal crafting but do not implement a cake recipe or configure digital storage.
+
+
+## Late-Game Macro-Optimization & NBT Hygiene
+- [x] Lock in Chapters 7–9 Bulk Pallet Processing, demand-driven outpost sleep, and zero-NBT bulk-item standards in _RULES.md.
+- [x] Extend Meta-Chain Recipe LUT stage with static NBT hygiene scanning across KubeJS server/startup JavaScript files while preserving generated_recipe_lut.js output.
+- [x] Add Rust unit tests for .withNBT( detection, inline payload detection, comment exclusion, unlisted-item exclusion, and line reporting.
+- [ ] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml with the target Rust toolchain.
+- [ ] Run cargo run --release --manifest-path tools/meta_chain/Cargo.toml on a disposable pack copy; inspect generated LUT and all existing asset/model transformations before accepting output.
+- [ ] Add fixture coverage for template literals, multiline ItemStack construction, and project-specific NBT helper APIs discovered during runtime review.
+- [ ] Prototype and benchmark the Chapter 7 train wake/sleep control circuit; verify that a scheduled train wakes the outpost before arrival and that an unloaded full depot performs no local block-entity/entity simulation.
