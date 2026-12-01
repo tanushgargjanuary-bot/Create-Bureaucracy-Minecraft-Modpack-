@@ -1,0 +1,115 @@
+{
+  default_hide_dependency_lines: false
+  filename: "chapter_3_the_town"
+  group: "0000000000000001"
+  icon: { id: "kubejs:city_coin" }
+  id: "3000000000000000"
+  images: [ ]
+  order_index: 2
+  quest_links: [ ]
+  quests: [
+  {
+    dependencies: ["2000000000000005"]
+    id: "3000000000000001"
+    x: 0.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A300000000000001"
+        type: "item"
+        item: { count: 1, id: "kubejs:blank_scrip" }
+        count: 64L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B300000000000001"
+        type: "item"
+        item: { count: 1, id: "create:deployer" }
+      }
+      {
+        id: "B300000000000002"
+        type: "item"
+        item: { count: 1, id: "create:mechanical_press" }
+      }
+    ]
+  }
+  {
+    dependencies: ["3000000000000001"]
+    id: "3000000000000002"
+    x: 2.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A300000000000002"
+        type: "item"
+        item: { count: 1, id: "kubejs:city_coin" }
+        count: 64L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B300000000000003"
+        type: "item"
+        item: { count: 2, id: "kubejs:overtime_edict" }
+      }
+      {
+        id: "B300000000000004"
+        type: "item"
+        item: { count: 1, id: "create:brass_funnel" }
+      }
+    ]
+  }
+  {
+    dependencies: ["3000000000000002"]
+    id: "3000000000000003"
+    x: 5.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A300000000000003"
+        type: "item"
+        item: { count: 1, id: "kubejs:city_coin" }
+        count: 1000L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B300000000000005"
+        type: "item"
+        item: { count: 1, id: "kubejs:brass_permit" }
+      }
+    ]
+  }
+  {
+    dependencies: ["3000000000000003"]
+    id: "3000000000000004"
+    x: 7.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A300000000000004"
+        type: "item"
+        item: { count: 1, id: "create:brass_ingot" }
+        count: 32L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B300000000000006"
+        type: "item"
+        item: { count: 1, id: "create:mechanical_arm" }
+      }
+      {
+        id: "B300000000000007"
+        type: "item"
+        item: { count: 4, id: "create:brass_casing" }
+      }
+    ]
+  }
+  ]
+}
