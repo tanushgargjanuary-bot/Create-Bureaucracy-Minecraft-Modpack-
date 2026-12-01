@@ -11,6 +11,8 @@
   {
     dependencies: ["4000000000000004"]
     id: "5000000000000001"
+    shape: "hexagon"
+    size: 1.25d
     x: 0.0d
     y: 0.0d
     tasks: [
@@ -137,6 +139,8 @@
   {
     dependencies: ["5000000000000004"]
     id: "5000000000000005"
+    shape: "octagon"
+    size: 1.5d
     x: 7.5d
     y: 0.0d
     tasks: [
