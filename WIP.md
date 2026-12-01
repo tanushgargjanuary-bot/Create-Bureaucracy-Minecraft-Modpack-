@@ -14,8 +14,8 @@ This checklist distinguishes implemented configuration from runtime-tested behav
   - [x] Add Create cutting for sticks.
 - [x] Disable vanilla smelting and blasting of raw iron and raw copper.
 - [x] Gate the Schematicannon behind the Stamped Outpost Charter recipe.
-- [ ] Verify MineColonies worker output behavior in the installed MineColonies build; worker job outputs are not recipe entries.
-- [ ] Confirm exact installed Minecraft, Forge, KubeJS, Create, MineColonies, and FTB Quests versions. No manifest/version lockfile is currently present in the repository.
+- [ ] Verify Villager Workers native food-strike and work-resume behavior in the installed mod build; do not script this behavior in KubeJS.
+- [ ] Confirm exact installed Minecraft, Forge, KubeJS, Create, Villager Workers, and FTB Quests versions. No manifest/version lockfile is currently present in the repository.
 - [ ] Run a clean server recipe reload and inspect the KubeJS log for script or recipe errors.
 - [ ] Test first login, repeat login, inventory-full delivery, and persistent flag behavior in a fresh world.
 - [ ] Test all Overworld, Nether, and bamboo cutting recipes and confirm their output counts.
