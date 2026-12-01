@@ -1,0 +1,149 @@
+{
+  default_hide_dependency_lines: false
+  filename: "chapter_7_metropolis"
+  group: "0000000000000001"
+  icon: { id: "create:track_signal" }
+  id: "7000000000000000"
+  images: [ ]
+  order_index: 6
+  quest_links: [ ]
+  quests: [
+  {
+    dependencies: ["6000000000000005"]
+    id: "7000000000000001"
+    shape: "hexagon"
+    size: 1.25d
+    x: 0.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A700000000000001"
+        type: "item"
+        item: { count: 1, id: "kubejs:city_coin" }
+        count: 25000L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B700000000000001"
+        type: "item"
+        item: { count: 1, id: "kubejs:metropolis_charter" }
+      }
+    ]
+  }
+  {
+    dependencies: ["7000000000000001"]
+    id: "7000000000000002"
+    x: 2.5d
+    y: -1.5d
+    tasks: [
+      {
+        id: "A700000000000002"
+        type: "item"
+        item: { count: 1, id: "create:track_signal" }
+        count: 32L
+        consume_items: false
+      }
+      {
+        id: "A700000000000003"
+        type: "item"
+        item: { count: 1, id: "create:train_observer" }
+        count: 4L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B700000000000002"
+        type: "item"
+        item: { count: 2, id: "kubejs:sovereign_edict" }
+      }
+    ]
+  }
+  {
+    dependencies: ["7000000000000001"]
+    id: "7000000000000003"
+    x: 2.5d
+    y: 1.5d
+    tasks: [
+      {
+        id: "A700000000000004"
+        type: "item"
+        item: { count: 1, id: "kubejs:industrial_alloy_pallet" }
+        count: 32L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B700000000000003"
+        type: "item"
+        item: { count: 4, id: "create:mechanical_arm" }
+      }
+    ]
+  }
+  {
+    dependencies: ["7000000000000002", "7000000000000003"]
+    id: "7000000000000004"
+    x: 5.0d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A700000000000005"
+        type: "item"
+        item: { count: 1, id: "create:schedule" }
+        count: 4L
+        consume_items: false
+      }
+      {
+        id: "A700000000000006"
+        type: "item"
+        item: { count: 1, id: "create:display_link" }
+        count: 8L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "B700000000000004"
+        type: "command"
+        command: "/ftbchunks admin extra_force_load_chunks @p add 24"
+        elevate_perms: true
+        title: "+24 Force-Loaded Chunks"
+      }
+    ]
+  }
+  {
+    dependencies: ["7000000000000004"]
+    id: "7000000000000005"
+    shape: "octagon"
+    size: 1.5d
+    x: 7.5d
+    y: 0.0d
+    tasks: [
+      {
+        id: "A700000000000007"
+        type: "item"
+        item: { count: 1, id: "kubejs:industrial_alloy_pallet" }
+        count: 64L
+        consume_items: true
+      }
+      {
+        id: "A700000000000008"
+        type: "item"
+        item: { count: 1, id: "kubejs:sealed_ore_crate" }
+        count: 64L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "B700000000000005"
+        type: "item"
+        item: { count: 256, id: "kubejs:city_coin" }
+      }
+    ]
+  }
+  ]
+}
