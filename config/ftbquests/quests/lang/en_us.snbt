@@ -63,4 +63,16 @@
   quest.5000000000000004.quest_subtitle: "Automate a scheduled cargo train between an outpost and your Factory District. Reminder: keep maxBogeyCount <= 12."
   quest.5000000000000005.title: "Chapter 5 Gate: Regional Trade Quota"
   quest.5000000000000005.quest_subtitle: "Deliver bulk regional freight to unlock Chapter 6: Bureaucracy & Mass Storage."
+
+  chapter.6000000000000000.title: "Chapter 6 — Bureaucracy & Mass Storage"
+  quest.6000000000000001.title: "64:1 Freight Palletization"
+  quest.6000000000000001.quest_subtitle: "Loose items on long belts kill server TPS. Compact 64x Raw Iron and 64x Bread into Sealed Freight Crates."
+  quest.6000000000000002.title: "Senior Workforce Luxuries"
+  quest.6000000000000002.quest_subtitle: "High-tier Villager Workers and municipal clerks demand Books and Cakes to keep the bureaucracy running."
+  quest.6000000000000003.title: "Storage & Logistics Charter"
+  quest.6000000000000003.quest_subtitle: "Pay 10,000 City Coins to authorize centralized Item Vaults and Inventory Terminals."
+  quest.6000000000000004.title: "Central Vault Architecture"
+  quest.6000000000000004.quest_subtitle: "Replace chest walls with Create Item Vaults and Smart Halt Stockpile Switches (95% upper / 75% lower)."
+  quest.6000000000000005.title: "Chapter 6 Gate: Sovereign Treasury"
+  quest.6000000000000005.quest_subtitle: "Submit compressed freight and municipal reserves to unlock Chapter 7: The Metropolis."
 }
