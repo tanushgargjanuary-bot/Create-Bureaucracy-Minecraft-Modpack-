@@ -3,3 +3,6 @@ Chapters 1–3 KubeJS mechanics and FTB Quests SNBT files complete. Ready for in
 Performance-First Polyglot Architecture is active: the zero-dependency Rust offline repository validator lives in tools/validator, and _RULES.md defines the four execution tiers. Run cargo run --manifest-path tools/validator/Cargo.toml from the repository root before launching Minecraft.
 
 Engine-level performance configurations are locked in: config/create-server.toml applies the requested contraption and train caps, and config/modernfix-mixins.properties enables the requested ModernFix mixins. _RULES.md now defines the 16GB RAM / 4GB VRAM hardware, blueprint, Smart Halt hysteresis, and JVM allocation standards.
+
+
+Advanced runtime rules are documented in _RULES.md, including mutually exclusive G1GC and Shenandoah profiles, optional split-process deployment, and additional profiling/performance dependencies. 64:1 freight crate items and Create pack/unpack recipes are committed for raw iron and bread. The Rust validator now scans KubeJS PNG assets for >64 KiB VRAM warnings and enforces config/create-server.toml maxBlocksMoved <= 256. Client adaptive memory tiers are implemented; all runtime/API compatibility checks remain pending.
