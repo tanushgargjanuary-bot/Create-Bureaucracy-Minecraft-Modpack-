@@ -1,6 +1,7 @@
 use std::error::Error;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use walkdir::WalkDir;
 
 type ToolResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 
@@ -17,12 +18,220 @@ function getO1Recipe(inputKey) {
 // TODO: AI_RESUME - Connect the generated lookup to a verified recipe integration.
 "#;
 
+const BULK_ITEMS: [&str; 4] = [
+    "kubejs:sealed_ore_crate",
+    "kubejs:sealed_ration_crate",
+    "kubejs:city_coin",
+    "kubejs:blank_scrip",
+];
+
+/// Mask comments without changing offsets or line numbers; preserve string contents.
+fn mask_comments(source: &str) -> String {
+    let bytes = source.as_bytes();
+    let mut masked = bytes.to_vec();
+    let mut index = 0;
+    let mut quote: Option<u8> = None;
+
+    while index < bytes.len() {
+        if let Some(delimiter) = quote {
+            if bytes[index] == b'\\' {
+                index = (index + 2).min(bytes.len());
+                continue;
+            }
+            if bytes[index] == delimiter {
+                quote = None;
+            }
+            index += 1;
+            continue;
+        }
+
+        if matches!(bytes[index], b'\'' | b'"' | 96) {
+            quote = Some(bytes[index]);
+            index += 1;
+            continue;
+        }
+
+        if bytes[index] == b'/' && index + 1 < bytes.len() {
+            if bytes[index + 1] == b'/' {
+                while index < bytes.len() && bytes[index] != b'\n' {
+                    masked[index] = b' ';
+                    index += 1;
+                }
+                continue;
+            }
+            if bytes[index + 1] == b'*' {
+                masked[index] = b' ';
+                masked[index + 1] = b' ';
+                index += 2;
+                while index < bytes.len() {
+                    if bytes[index] == b'*' && index + 1 < bytes.len() && bytes[index + 1] == b'/' {
+                        masked[index] = b' ';
+                        masked[index + 1] = b' ';
+                        index += 2;
+                        break;
+                    }
+                    if bytes[index] != b'\n' && bytes[index] != b'\r' {
+                        masked[index] = b' ';
+                    }
+                    index += 1;
+                }
+                continue;
+            }
+        }
+        index += 1;
+    }
+
+    String::from_utf8(masked).expect("comment masking preserves UTF-8 bytes")
+}
+
+fn skip_whitespace(bytes: &[u8], mut index: usize) -> usize {
+    while index < bytes.len() && bytes[index].is_ascii_whitespace() {
+        index += 1;
+    }
+    index
+}
+
+/// Detect Item.of('item_id', { ... }) and quoted inline SNBT payload forms.
+fn has_inline_nbt_after_item(source: &str, item_end: usize) -> bool {
+    let bytes = source.as_bytes();
+    let mut index = skip_whitespace(bytes, item_end);
+    if index >= bytes.len() || bytes[index] != b',' {
+        return false;
+    }
+    index = skip_whitespace(bytes, index + 1);
+    if index < bytes.len() && matches!(bytes[index], b'\'' | b'"') {
+        index = skip_whitespace(bytes, index + 1);
+    }
+    index < bytes.len() && bytes[index] == b'{'
+}
+
+fn statement_uses_with_nbt(source: &str, item_start: usize, item_end: usize) -> bool {
+    let statement_start = source[..item_start].rfind(';').map_or(0, |index| index + 1);
+    let statement_end = source[item_end..]
+        .find(';')
+        .map_or(source.len(), |index| item_end + index);
+    source[statement_start..statement_end].contains(".withNBT(")
+}
+
+fn line_number(source: &str, offset: usize) -> usize {
+    source.as_bytes()[..offset].iter().filter(|&&byte| byte == b'\n').count() + 1
+}
+
+fn audit_source(source: &str) -> Vec<(usize, &'static str, &'static str)> {
+    let code = mask_comments(source);
+    let mut findings = Vec::new();
+
+    for item in BULK_ITEMS {
+        let mut search_from = 0;
+        while let Some(relative) = code[search_from..].find(item) {
+            let start = search_from + relative;
+            let end = start + item.len();
+            let inline_nbt = has_inline_nbt_after_item(&code, end);
+            let with_nbt = statement_uses_with_nbt(&code, start, end);
+
+            if inline_nbt || with_nbt {
+                let reason = if with_nbt { ".withNBT(" } else { "inline { ... } NBT payload" };
+                findings.push((line_number(&code, start), item, reason));
+            }
+            search_from = end;
+        }
+    }
+
+    findings.sort_by_key(|finding| finding.0);
+    findings
+}
+
+fn collect_js_files(root: &Path, files: &mut Vec<PathBuf>) -> ToolResult<()> {
+    if !root.exists() {
+        return Ok(());
+    }
+    for entry in WalkDir::new(root) {
+        let entry = entry?;
+        if entry.file_type().is_file()
+            && entry.path().extension().and_then(|extension| extension.to_str())
+                .map(|extension| extension.eq_ignore_ascii_case("js"))
+                .unwrap_or(false)
+        {
+            files.push(entry.into_path());
+        }
+    }
+    Ok(())
+}
+
+fn audit_kubejs(repo_root: &Path) -> ToolResult<()> {
+    let mut files = Vec::new();
+    collect_js_files(&repo_root.join("kubejs/server_scripts"), &mut files)?;
+    collect_js_files(&repo_root.join("kubejs/startup_scripts"), &mut files)?;
+    files.sort();
+
+    let mut warning_count = 0usize;
+    for path in &files {
+        let source = fs::read_to_string(path)?;
+        for (line, item, reason) in audit_source(&source) {
+            warning_count += 1;
+            let relative = path.strip_prefix(repo_root).unwrap_or(path);
+            println!(
+                "[TPS WARNING] {}:{} — {} uses custom runtime NBT ({}); use a stateless item ID for bulk transport.",
+                relative.display(), line, item, reason
+            );
+        }
+    }
+
+    println!(
+        "[NBT Hygiene] Scanned {} KubeJS JavaScript file(s); {} bulk-item NBT warning(s).",
+        files.len(), warning_count
+    );
+    Ok(())
+}
+
 pub fn run(repo_root: &Path) -> ToolResult<()> {
+    // Keep the existing generated recipe lookup output unchanged.
     let output = repo_root.join("kubejs/server_scripts/generated_recipe_lut.js");
     if let Some(parent) = output.parent() {
         fs::create_dir_all(parent)?;
     }
     fs::write(output, GENERATED_LUT)?;
     println!("[Recipe LUT] Generated kubejs/server_scripts/generated_recipe_lut.js");
-    Ok(())
+
+    audit_kubejs(repo_root)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::audit_source;
+
+    #[test]
+    fn flags_with_nbt_on_bulk_transport_item() {
+        let findings = audit_source("Item.of('kubejs:sealed_ore_crate').withNBT({ grade: 1 })");
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].1, "kubejs:sealed_ore_crate");
+    }
+
+    #[test]
+    fn flags_inline_nbt_payload_after_bulk_item() {
+        let findings = audit_source("Item.of('kubejs:city_coin', { serial: 42 })");
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].1, "kubejs:city_coin");
+    }
+
+    #[test]
+    fn ignores_stateless_items_and_comments() {
+        let source = "event.create('blank_scrip'); // Item.of('kubejs:blank_scrip', { serial: 1 })\n";
+        assert!(audit_source(source).is_empty());
+    }
+
+    #[test]
+    fn ignores_nbt_on_unlisted_items() {
+        let source = "Item.of('minecraft:diamond', { display: 'rare' }).withNBT({ foo: 1 })";
+        assert!(audit_source(source).is_empty());
+    }
+
+    #[test]
+    fn reports_each_bulk_item_and_correct_line() {
+        let source = "Item.of('kubejs:city_coin', { id: 1 });\nItem.of('kubejs:blank_scrip').withNBT({ id: 2 });";
+        let findings = audit_source(source);
+        assert_eq!(findings.len(), 2);
+        assert_eq!(findings[0].0, 1);
+        assert_eq!(findings[1].0, 2);
+    }
 }
