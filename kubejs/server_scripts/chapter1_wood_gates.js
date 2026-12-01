@@ -54,4 +54,4 @@ ServerEvents.recipes(event => {
   })
 })
 
-// TODO: AI_RESUME - Next step: Draft FTB Quests for Chapter 1 (Starter kit acquisition & first worker deployment)
+// TODO: AI_RESUME - Next step: Draft Chapter 1 3-hour QoL Edicts and define their actual timer/reward mechanics.
