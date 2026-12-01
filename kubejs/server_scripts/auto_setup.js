@@ -11,9 +11,13 @@ ServerEvents.loaded(event => {
     event.server.runCommandSilent('chunky center 0 0')
     event.server.runCommandSilent('chunky radius 2500')
     event.server.runCommandSilent('chunky quiet 1')
-    event.server.runCommandSilent('chunky start')
-    data.putBoolean('bureaucracy_world_init', true)
-    event.server.runCommandSilent('tellraw @a {"text":"[Create: Bureaucracy] World initialized: Flywheel instancing active & background terrain pre-generation started.","color":"gold"}')
+    const started = event.server.runCommandSilent('chunky start')
+    if (started > 0) {
+      data.putBoolean('bureaucracy_world_init', true)
+      event.server.runCommandSilent('tellraw @a {"text":"[Create: Bureaucracy] World initialized: Flywheel instancing active & background terrain pre-generation started.","color":"gold"}')
+    } else {
+      console.warn('[Create: Bureaucracy] Chunky pre-generation did not start. Install/enable Chunky; setup will retry on next server load.')
+    }
   }
 })
 
