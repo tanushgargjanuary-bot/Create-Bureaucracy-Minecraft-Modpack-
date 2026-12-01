@@ -147,6 +147,9 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 
 ## Chapter 5 — Railway Boom
 
+**Quest verification limits:** FTB Quests item tasks verify inventory possession, not recipe provenance or built contraptions. The Sturdy Sheet task does not prove the Obsidian → Lava spout processing chain; the Track/Controls/Train Door tasks do not prove a locomotive was assembled; and Schedule/Track Signal tasks do not prove a working freight route. The `maxBogeyCount <= 12` text is a player reminder, not an enforced train-size rule.
+
+
 - [x] Register `kubejs:railway_charter` and `kubejs:logistics_edict` with the specified names, stack size, and glow.
 - [x] Remove default Train Controls recipes and gate `create:controls` behind a reusable Railway Charter.
 - [x] Remove default Track output recipes and add the requested one-loop Create Sequenced Assembly producing 8 Tracks from Smooth Stone Slabs.
