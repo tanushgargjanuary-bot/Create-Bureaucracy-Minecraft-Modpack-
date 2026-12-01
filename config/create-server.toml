@@ -1,0 +1,6 @@
+[kinetics.contraptions]
+maxBlocksMoved = 256
+
+[trains]
+maxBogeyCount = 12
+maxAssemblyLength = 96
