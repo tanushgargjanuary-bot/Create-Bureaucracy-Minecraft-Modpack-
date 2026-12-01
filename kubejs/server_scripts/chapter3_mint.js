@@ -40,4 +40,4 @@ ServerEvents.recipes(event => {
   ).heated()
 })
 
-// TODO: AI_RESUME - Next step: Prepare Chapter 4 (Factory District & Steam Engines) progression gates and quest design.
+// TODO: AI_RESUME - Next step: Validate Chapter 3 minting and Brass Permit catalyst behavior in Forge 1.20.1.
