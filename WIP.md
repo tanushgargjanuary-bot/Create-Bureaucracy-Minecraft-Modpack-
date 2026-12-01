@@ -1,4 +1,4 @@
-# WIP — Chapters 1–3 KubeJS Mechanics
+# WIP — Chapters 1–4 KubeJS Mechanics
 
 This checklist distinguishes implemented configuration from runtime-tested behavior. The Chapters 1–3 KubeJS mechanics below are implemented; they still require validation in the exact installed Forge 1.20.1 modpack.
 
@@ -129,3 +129,17 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [x] Add a disabled JNI placeholder and defer Java/JNI integration until Chapter 6 profiling proves a bottleneck.
 - [x] Move CPU-affinity launchers and host-specific timer, boot, power-plan, and GPU overrides into the optional extreme-tuning directory.
 - [ ] Verify the exact installed Villager Workers mod/version and confirm its native food-strike behavior in-game.
+
+
+## Chapter 4 — Factory District & Steam Engines
+
+- [x] Register `kubejs:boiler_license` as the Industrial Boiler License.
+- [x] Remove existing Steam Engine output recipes and add the specified shaped recipe with the Boiler License retained as a reusable catalyst.
+- [x] Add the four sequential Chapter 4 FTB Quests with 16-character hexadecimal chapter, quest, task, and reward IDs.
+- [x] Link the Boiler License quest to Chapter 3's Brass Age quest and chain all Chapter 4 quests.
+- [x] Add English quest titles and the requested subtitles.
+- [x] Resolve pre-existing FTB Quests ID collision by remapping the Governance Tax Shop chapter and its quests to the E-prefixed ID range.
+- [ ] Validate the recipe reload and confirm the license remains in the crafting grid after crafting in Forge 1.20.1.
+- [ ] Validate Chapter 4 SNBT in FTB Quests Edit Mode; confirm every item ID and reward is available in the installed Create build.
+- [ ] Confirm whether the Steam Engine task can enforce a Level 9 assembled engine; current item task checks possession of a Steam Engine item, not its assembled structure/level.
+- [ ] Confirm the Precision Mechanism quest's Sequenced Assembly subtitle matches the actual installed Create recipe and its required steps.
