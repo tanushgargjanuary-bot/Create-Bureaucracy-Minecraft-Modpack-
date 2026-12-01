@@ -103,8 +103,10 @@ fn write_structure(path: &Path, blueprint: &Blueprint) -> ToolResult<()> {
     let blocks = build_blocks(blueprint);
     let mut palette = BTreeMap::<String, i32>::new();
     for block in &blocks {
-        let next = i32::try_from(palette.len())?;
-        palette.entry(block.name.clone()).or_insert(next);
+        if !palette.contains_key(&block.name) {
+            let next = i32::try_from(palette.len())?;
+            palette.insert(block.name.clone(), next);
+        }
     }
     let mut palette_entries: Vec<(String, i32)> = palette.iter().map(|(name, id)| (name.clone(), *id)).collect();
     palette_entries.sort_by_key(|(_, id)| *id);
