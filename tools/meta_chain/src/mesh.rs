@@ -127,8 +127,8 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     collect_models(&model_root, &mut files)?;
 
     let mut total_removed = 0usize;
-    for path in files {
-        total_removed += cull_model(&path)?;
+    for path in &files {
+        total_removed += cull_model(path)?;
     }
     println!(
         "[Mesh Culler] Processed {} block model(s); removed {} interior face(s)",
