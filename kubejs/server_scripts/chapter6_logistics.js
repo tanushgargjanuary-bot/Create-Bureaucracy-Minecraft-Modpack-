@@ -14,7 +14,10 @@ ServerEvents.recipes(event => {
   event.recipes.create.cutting('64x minecraft:bread', 'kubejs:sealed_ration_crate')
 
   // Centralized Create Item Vaults require a reusable municipal storage charter.
-  event.remove({ output: 'create:item_vault' })
+  event.remove([
+    { type: 'minecraft:crafting_shaped', output: 'create:item_vault' },
+    { type: 'minecraft:crafting_shapeless', output: 'create:item_vault' }
+  ])
 
   event.shaped('2x create:item_vault', [
     ' I ',
@@ -28,7 +31,10 @@ ServerEvents.recipes(event => {
 
   // Tom's Simple Storage is optional; only register its gate when installed.
   if (Platform.isLoaded('toms_storage')) {
-    event.remove({ output: 'toms_storage:ts.storage_terminal' })
+    event.remove([
+      { type: 'minecraft:crafting_shaped', output: 'toms_storage:ts.storage_terminal' },
+      { type: 'minecraft:crafting_shapeless', output: 'toms_storage:ts.storage_terminal' }
+    ])
 
     event.shaped('toms_storage:ts.storage_terminal', [
       'BGB',
