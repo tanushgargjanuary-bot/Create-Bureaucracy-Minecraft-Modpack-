@@ -131,7 +131,7 @@ fn write_structure(path: &Path, blueprint: &Blueprint) -> ToolResult<()> {
     }
     nbt.list_header("entities", 10, 0)?;
     nbt.end()?;
-    let mut gzip = nbt.out;
+    let gzip = nbt.out;
     gzip.finish()?;
     Ok(())
 }
