@@ -77,3 +77,12 @@ Zero-touch and release-export implementation update:
 - CurseForge manifest remains with an empty `files` array because its required projectID/fileID pairs cannot be derived from Modrinth hashes. CurseForge upload readiness requires a verified CurseForge metadata source or supplied IDs.
 - Modrinth resolution is only populated when a mods directory containing JARs is supplied/found. A config-only run remains valid but is not a complete distributable modpack.
 - Launcher RAM allocation remains a manual launcher setting (4GB–10GB by host capacity). Final Forge 1.20.1 runtime verification remains a host-environment task.
+
+
+## v1.0.0 Data-Driven Compiler Foundation
+
+- Added a 60-entry config/bureaucracy/recipes_manifest.json and manifest_loader.js. Migrated Create processing registrations from Chapter 1–3 and 5–7/9 scripts into the manifest; vanilla recipe removals, shaped/shapeless gates and charter logic remain in chapter scripts. Sequenced Assembly records carry sequence and transitional_item; Brass Permit is included in both mixing inputs and outputs to preserve catalyst return.
+- Added config/bureaucracy/Quests.md with exactly 210 permanent-slug quests: 22 in each main chapter and 12 Governance/recovery quests.
+- Added quest_compiler.rs and wired it into main.rs. It derives 16-character uppercase FNV-1a IDs from permanent slugs (and task/reward suffixes), detects collisions, broken requirements, invalid namespace prefixes and dependency cycles, computes depth/sibling layout, and emits chapter SNBT plus localization.
+- This is an implementation foundation, not v1.0.0 runtime completion. Rust CI for the compiler revision is pending. Generated quest IDs replace prior sequential quest IDs, so existing-world migration and backups must be tested before deployment.
+- Remaining critical work: manifest recipe reload validation; per-recipe physical NBT archetypes with Create BlockEntity filter/threshold data; verified Smart Halt wiring/containment; generated BOM; and /bureaucracy_bench verify_all with a real one-shot 100-tick physics check. Existing schematic assets remain layout templates until these are implemented and tested.
