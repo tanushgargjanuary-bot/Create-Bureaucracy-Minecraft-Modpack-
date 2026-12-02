@@ -134,11 +134,17 @@ fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Va
     let resolved = resolve_modrinth_files(mods)?;
     let mods_override = overrides.join("mods");
     let mut index_files = Vec::new();
-    let mut fallback_names = HashSet::new();
+    let mut output_names = HashSet::new();
 
     for local in mods {
         if let Some(remote) = resolved.get(&local.sha512) {
             let remote_name = remote.get("filename").and_then(Value::as_str).unwrap_or(&local.filename);
+            if remote_name.is_empty() || remote_name.contains('/') || remote_name.contains('\\\\') || remote_name == "." || remote_name == ".." {
+                return Err(format!("unsafe Modrinth filename returned for {}: {}", local.filename, remote_name).into());
+            }
+            if !output_names.insert(remote_name.to_ascii_lowercase()) {
+                return Err(format!("duplicate Modrinth output filename: {}", remote_name).into());
+            }
             let url = remote.get("url").and_then(Value::as_str)
                 .ok_or_else(|| format!("Modrinth hash match for {} has no download URL", local.filename))?;
             let size = remote.get("size").and_then(Value::as_u64).unwrap_or(local.size);
@@ -150,7 +156,7 @@ fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Va
             }));
             println!("[Modrinth] Resolved {} via SHA-512", local.filename);
         } else {
-            if !fallback_names.insert(local.filename.to_ascii_lowercase()) {
+            if !output_names.insert(local.filename.to_ascii_lowercase()) {
                 return Err(format!("duplicate fallback mod filename: {}", local.filename).into());
             }
             fs::create_dir_all(&mods_override)?;
