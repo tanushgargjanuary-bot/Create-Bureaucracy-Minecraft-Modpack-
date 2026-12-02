@@ -415,7 +415,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn canonical_manifest_builds_a_manifest_driven_lut() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(|path| path.parent()).unwrap();
         let generated = super::build_lut_from_manifest(root).unwrap();
@@ -424,6 +423,7 @@ mod tests {
         assert!(generated.contains("new Int32Array"));
     }
 
+    #[test]
     fn generated_lut_is_integer_indexed_and_frozen() {
         let generated = build_lut().unwrap();
         assert!(generated.contains("Object.freeze"));
