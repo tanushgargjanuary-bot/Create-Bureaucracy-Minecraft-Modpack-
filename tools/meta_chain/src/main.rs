@@ -8,9 +8,36 @@ mod vram;
 use std::path::PathBuf;
 use std::time::Instant;
 
+fn parse_mods_dir(args: &[String], repo_root: &PathBuf) -> Result<Option<PathBuf>, String> {
+    let mut explicit = None;
+    let mut index = 0usize;
+    while index < args.len() {
+        if args[index] == "--mods-dir" {
+            let value = args.get(index + 1).ok_or("--mods-dir requires a path")?;
+            explicit = Some(PathBuf::from(value));
+            index += 2;
+        } else {
+            index += 1;
+        }
+    }
+    if let Some(path) = explicit {
+        let resolved = if path.is_absolute() { path } else {
+            std::env::current_dir().map_err(|error| error.to_string())?.join(path)
+        };
+        return Ok(Some(resolved));
+    }
+
+    let default = std::env::current_dir().map_err(|error| error.to_string())?.join("mods");
+    if default.is_dir() { return Ok(Some(default)); }
+    let repo_default = repo_root.join("mods");
+    if repo_default.is_dir() { return Ok(Some(repo_default)); }
+    Ok(None)
+}
+
 fn main() {
     let started = Instant::now();
-    let release_requested = std::env::args().any(|argument| argument == "--release");
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let release_requested = args.iter().any(|argument| argument == "--release");
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .and_then(|path| path.parent())
@@ -53,7 +80,14 @@ fn main() {
     }
 
     if release_requested {
-        match release::run(&repo_root) {
+        let mods_dir = match parse_mods_dir(&args, &repo_root) {
+            Ok(path) => path,
+            Err(error) => {
+                eprintln!("[Meta-Chain] Argument error: {error}");
+                std::process::exit(2);
+            }
+        };
+        match release::run(&repo_root, mods_dir.as_deref()) {
             Ok(path) => println!("[Meta-Chain] Release packages ready at {}", path.display()),
             Err(error) => {
                 eprintln!("[Meta-Chain] Release packaging failed: {error}");
