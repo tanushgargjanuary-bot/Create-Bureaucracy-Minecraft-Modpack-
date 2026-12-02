@@ -116,7 +116,10 @@ fn resolve_modrinth_files(mods: &[LocalMod]) -> ToolResult<HashMap<String, Value
         .send_json(request)
         .map_err(|error| format!("Modrinth hash lookup failed: {error}"))?;
     let payload: Value = response.into_json()?;
+    index_remote_files(&payload)
+}
 
+fn index_remote_files(payload: &Value) -> ToolResult<HashMap<String, Value>> {
     let versions = payload.as_array()
         .ok_or("Modrinth /version_files response was not a JSON array")?;
     let mut by_hash = HashMap::new();
@@ -246,4 +249,36 @@ pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
     println!("[Release] CurseForge package: {}", dist_root.join("curseforge").display());
     println!("[Release] Modrinth package: {}", dist_root.join("modrinth").display());
     Ok(dist_root)
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn hashes_local_jar_bytes_with_sha1_and_sha512() {
+        let path = std::env::temp_dir().join(format!("bureaucracy_hash_test_{}.jar", std::process::id()));
+        fs::write(&path, b"abc").unwrap();
+        let hashed = hash_file(&path).unwrap();
+        assert_eq!(hashed.sha1, "a9993e364706816aba3e25717850c26c9cd0d89d");
+        assert_eq!(hashed.sha512, "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f");
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn indexes_modrinth_version_files_by_case_insensitive_sha512() {
+        let payload = json!([{
+            "files": [{
+                "filename": "example-mod.jar",
+                "hashes": { "sha512": "ABCD1234" },
+                "url": "https://cdn.modrinth.com/example-mod.jar",
+                "size": 1234
+            }]
+        }]);
+        let indexed = index_remote_files(&payload).unwrap();
+        assert_eq!(indexed["abcd1234"]["filename"], "example-mod.jar");
+        assert_eq!(indexed["abcd1234"]["size"], 1234);
+    }
 }
