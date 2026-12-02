@@ -67,3 +67,13 @@ Zero-touch and release-export implementation update:
 - Release staging now emits CurseForge `dist/curseforge/manifest.json` + overrides and Modrinth `dist/modrinth/modrinth.index.json` + overrides, plus the prior generic package. Both manifests have empty mod-file lists; mod binaries/dependency pins remain external.
 - Launcher RAM allocation cannot be set universally by pack files and remains a player launcher setting (4GB–10GB according to host capacity). No RAM auto-tuning is implemented.
 - Added a GitHub Actions Meta-Chain formatting/test/release workflow. CI and runtime validation are pending.
+
+
+## v1.0.0-rc2 implementation update
+- Added optional Chunky detection with `Platform.isLoaded('chunky')`, and reduced the configured circle radius to 1000 blocks (~12,300 chunks). The pre-generation workload still needs host-side performance/disk verification.
+- Added first-login FTB Chunks commands for +4 claim slots, +4 force-load slots, and `claim_as <player> 32`. The persistent flag is written only when all three commands report success. Exact command syntax and physical 2x2 footprint remain pending in-game verification.
+- Documented the nine generated NBT assets as 16x16 / 32x32 Structural Layout Templates. They mark factory footprints and machine positions; post-print Stockpile Switch 95%/75% settings, Display Link pairing, and clutch wiring are player setup steps and still require runtime QA.
+- Release metadata is now `1.0.0-rc2`. The release CLI accepts `--mods-dir <path>`, defaults to `./mods` when present, hashes each JAR with SHA-1/SHA-512, and sends one batched SHA-512 lookup to Modrinth. Matched JARs become Modrinth index entries; unmatched JARs are bundled under `overrides/mods/`.
+- CurseForge manifest remains with an empty `files` array because its required projectID/fileID pairs cannot be derived from Modrinth hashes. CurseForge upload readiness requires a verified CurseForge metadata source or supplied IDs.
+- Modrinth resolution is only populated when a mods directory containing JARs is supplied/found. A config-only run remains valid but is not a complete distributable modpack.
+- Launcher RAM allocation remains a manual launcher setting (4GB–10GB by host capacity). Final Forge 1.20.1 runtime verification remains a host-environment task.
