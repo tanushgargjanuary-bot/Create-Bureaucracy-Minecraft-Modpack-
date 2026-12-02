@@ -255,20 +255,19 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let existing_lang = fs::read_to_string(&lang_path)?;
     let body = existing_lang.trim().trim_end_matches('}').trim_end();
     let mut lang = String::from(body);
-    lang.push_str("\\n\\n  chapter.E000000000000000.title: \\\"Governance & Lost-Permit Recovery\\\"\\n");
+    lang.push_str("\n\n  chapter.E000000000000000.title: \"Governance & Lost-Permit Recovery\"\n");
     let chapter_titles = [
         "Chapter 1 — The Outpost", "Chapter 2 — The Hamlet", "Chapter 3 — The Town",
         "Chapter 4 — Factory District", "Chapter 5 — Railway Boom", "Chapter 6 — Bureaucracy",
         "Chapter 7 — Metropolis", "Chapter 8 — Megalopolis", "Chapter 9 — The Capital",
     ];
     for (index, title) in chapter_titles.iter().enumerate() {
-        lang.push_str(&format!("  chapter.{}.title: {}\\n", CHAPTERS[index].1, snbt_quote(title)));
+        lang.push_str(&format!("  chapter.{}.title: {}\n", CHAPTERS[index].1, snbt_quote(title)));
     }
-    lang.push_str("  chapter.E000000000000000.title: \\\"Governance & Lost-Permit Recovery\\\"\\n");
     for quest in &quests {
-        lang.push_str(&format!("  quest.{:016X}.title: {}\\n", quest.id, snbt_quote(&quest.title)));
+        lang.push_str(&format!("  quest.{:016X}.title: {}\n", quest.id, snbt_quote(&quest.title)));
     }
-    lang.push_str("}\\n");
+    lang.push_str("}\n");
     fs::write(lang_path, lang)?;
 
     let mut unique = BTreeSet::new();
