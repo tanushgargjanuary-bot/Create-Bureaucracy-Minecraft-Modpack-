@@ -253,9 +253,13 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     // FTB Quests titles are localized in en_us.snbt, not embedded in quest compounds.
     let lang_path = repo_root.join("config/ftbquests/quests/lang/en_us.snbt");
     let existing_lang = fs::read_to_string(&lang_path)?;
-    let body = existing_lang.trim().trim_end_matches('}').trim_end();
+    let retained = existing_lang.lines().filter(|line| {
+        let trimmed = line.trim_start();
+        !(trimmed.starts_with("chapter.") && trimmed.contains(".title:"))
+    }).collect::<Vec<_>>().join("\n");
+    let body = retained.trim().trim_end_matches('}').trim_end();
     let mut lang = String::from(body);
-    lang.push_str("\n\n  chapter.E000000000000000.title: \"Governance & Lost-Permit Recovery\"\n");
+
     let chapter_titles = [
         "Chapter 1 — The Outpost", "Chapter 2 — The Hamlet", "Chapter 3 — The Town",
         "Chapter 4 — Factory District", "Chapter 5 — Railway Boom", "Chapter 6 — Bureaucracy",
