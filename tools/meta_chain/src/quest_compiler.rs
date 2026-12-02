@@ -55,7 +55,7 @@ fn parse_item_count(value: &str, line: usize) -> ToolResult<(String, u64)> {
     if !(item.starts_with("minecraft:") || item.starts_with("create:") || item.starts_with("kubejs:")) {
         return Err(format!("line {line}: invalid item namespace prefix in '{item}'").into());
     }
-    if item.len() <= item.find(':').unwrap_or(0) + 1 || item.contains(char::is_whitespace) {
+    if item.len() <= item.find(':').unwrap_or(0) + 1 || item.chars().any(char::is_whitespace) {
         return Err(format!("line {line}: malformed item ID '{item}'").into());
     }
     let count = count.trim().parse::<u64>()?;
