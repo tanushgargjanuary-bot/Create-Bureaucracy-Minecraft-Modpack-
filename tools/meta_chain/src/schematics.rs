@@ -8,6 +8,14 @@ use std::path::{Path, PathBuf};
 
 type ToolResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 
+// Generates standard Minecraft structure-format NBT files named
+// "Structural Layout Templates": 16x16 single-chunk or 32x32 2x2-chunk
+// footprints with block palettes and machine-placement markers. These are
+// layout templates, not pre-configured Create contraptions. After printing,
+// builders must pair the Display Link with the intended Display Board and
+// configure/test Stockpile Switch stop/resume thresholds at 95% / 75%.
+// Redstone wiring and machine block-entity state are deliberately not encoded.
+
 struct NbtWriter<W: Write> { out: W }
 impl<W: Write> NbtWriter<W> {
     fn new(out: W) -> Self { Self { out } }
@@ -63,7 +71,7 @@ fn build_blocks(blueprint: &Blueprint) -> Vec<Block> {
     let s = blueprint.size;
     let mut blocks = Vec::new();
     // Simple, chunk-aligned factory pad. Machine blocks are deliberately
-    // arranged as a schematic scaffold; block-entity settings/wiring need
+    // arranged as a schematic Structural Layout Template; block-entity settings/wiring need
     // validation in the exact installed Create build before calling it live.
     for x in 0..s[0] { for z in 0..s[2] { add(&mut blocks, "minecraft:polished_andesite", x, 0, z, s); } }
     add(&mut blocks, "minecraft:brass_block", 0, 1, 0, s);
@@ -144,7 +152,7 @@ pub fn generate_all(repo_root: &Path) -> ToolResult<PathBuf> {
     for blueprint in &BLUEPRINTS {
         let path = output.join(blueprint.filename);
         write_structure(&path, blueprint)?;
-        println!("[Schematics] Generated {} ({}x{}x{} scaffold)", blueprint.filename, blueprint.size[0], blueprint.size[1], blueprint.size[2]);
+        println!("[Schematics] Generated {} ({}x{}x{} Structural Layout Template)", blueprint.filename, blueprint.size[0], blueprint.size[1], blueprint.size[2]);
     }
     Ok(output)
 }
