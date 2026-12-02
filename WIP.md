@@ -277,3 +277,21 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [ ] Run `cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release` with a real launcher `mods/` directory; import-test the resulting .mrpack and CurseForge package.
 - [ ] Keep launcher heap allocation as an explicit player setting (4GB–10GB); cross-launcher automatic RAM tuning is not implemented.
 - [ ] Complete final in-game Forge/KubeJS/FTB Quests/Create runtime verification on the host environment.
+
+
+## v1.0.0 — Data-driven compiler foundation (implementation, not runtime release sign-off)
+
+- [x] Add config/bureaucracy/recipes_manifest.json with 60 manifest entries spanning Chapters 1–9, including migrated custom Create processing recipes and representative schematic-enabled entries.
+- [x] Add manifest_loader.js; migrate custom Create processing recipe registration out of chapter scripts while retaining vanilla removals and progression/crafting gates in their original files.
+- [x] Preserve the Brass Permit catalyst by including it in both the mixing inputs and outputs.
+- [x] Add the canonical config/bureaucracy/Quests.md outline: 22 quests for each of nine chapters plus 12 repeatable Governance quests (210 total).
+- [x] Add quest_compiler.rs with FNV-1a slug IDs, structural ID collision detection, missing-slug checks, item namespace validation, DAG cycle detection, depth-based X layout, centered sibling Y layout, and FTB Quests localization output.
+- [x] Wire the quest compiler into the Meta-Chain pre-flight.
+- [ ] Run Cargo fmt/test and the full Meta-Chain against the new outline; verify all 210 quests compile and generated SNBT is accepted by FTB Quests Edit Mode.
+- [ ] Verify generated FNV quest IDs preserve permanent slugs and plan migration/backups before replacing IDs in an existing world.
+- [ ] Upgrade schematics.rs to compile each build_schematic: true manifest entry into the three specified physical archetypes with verified Create BlockEntity NBT, orientation, containment, Smart Halt redstone and exact block counts.
+- [ ] Emit schematics/BLUEPRINT_MANIFEST.md from generated structures with dimensions, archetype, and per-block counts.
+- [ ] Implement /bureaucracy_bench verify_all only after installed KubeJS/Minecraft APIs for loading and placing external structure NBT and inspecting vault inventories are confirmed; test the 100-tick one-shot result in Forge 1.20.1.
+- [ ] Run recipe reload, Create Schematicannon placement, Smart Halt 95%/75% behavior, catalyst retention, feedback-loop routing, and output-vault physics tests in a real Forge 1.20.1 instance.
+
+**Release status:** v1.0.0 compiler foundation is committed as implementation work. It is not runtime-complete and must not be tagged as a finished release until all unchecked integration and physics tests pass.
