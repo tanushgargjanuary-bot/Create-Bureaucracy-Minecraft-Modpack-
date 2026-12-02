@@ -1,10 +1,24 @@
-use serde_json::json;
+use serde_json::{json, Value};
+use sha1::{Digest, Sha1};
+use sha2::Sha512;
+use std::collections::{HashMap, HashSet};
 use std::error::Error;
-use std::fs;
+use std::fs::{self, File};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 type ToolResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 const RELEASE_DIRS: [&str; 4] = ["config", "kubejs", "resourcepacks", "schematics"];
+const PACK_VERSION: &str = "1.0.0-rc2";
+
+#[derive(Clone)]
+struct LocalMod {
+    filename: String,
+    sha1: String,
+    sha512: String,
+    size: u64,
+    source: PathBuf,
+}
 
 fn copy_tree(source: &Path, destination: &Path) -> ToolResult<()> {
     let metadata = fs::symlink_metadata(source)?;
@@ -46,7 +60,108 @@ fn replace_directory(staging: &Path, final_path: &Path) -> ToolResult<()> {
     Ok(())
 }
 
-pub fn run(repo_root: &Path) -> ToolResult<PathBuf> {
+fn hash_file(path: &Path) -> ToolResult<LocalMod> {
+    let mut file = File::open(path)?;
+    let mut sha1 = Sha1::new();
+    let mut sha512 = Sha512::new();
+    let mut size = 0u64;
+    let mut buffer = [0u8; 64 * 1024];
+    loop {
+        let read = file.read(&mut buffer)?;
+        if read == 0 { break; }
+        sha1.update(&buffer[..read]);
+        sha512.update(&buffer[..read]);
+        size = size.checked_add(read as u64).ok_or("JAR size overflow")?;
+    }
+    let filename = path.file_name().and_then(|name| name.to_str())
+        .ok_or_else(|| format!("non-UTF8 JAR filename: {}", path.display()))?.to_owned();
+    Ok(LocalMod {
+        filename,
+        sha1: format!("{:x}", sha1.finalize()),
+        sha512: format!("{:x}", sha512.finalize()),
+        size,
+        source: path.to_path_buf(),
+    })
+}
+
+fn collect_mods(mods_dir: Option<&Path>) -> ToolResult<Vec<LocalMod>> {
+    let Some(directory) = mods_dir else { return Ok(Vec::new()); };
+    if !directory.exists() {
+        return Ok(Vec::new());
+    }
+    if !directory.is_dir() {
+        return Err(format!("mods path is not a directory: {}", directory.display()).into());
+    }
+    let mut jars = Vec::new();
+    for entry in fs::read_dir(directory)? {
+        let path = entry?.path();
+        if path.is_file() && path.extension().and_then(|ext| ext.to_str())
+            .map(|ext| ext.eq_ignore_ascii_case("jar")).unwrap_or(false)
+        {
+            jars.push(path);
+        }
+    }
+    jars.sort();
+    jars.iter().map(|path| hash_file(path)).collect()
+}
+
+fn resolve_modrinth_files(mods: &[LocalMod]) -> ToolResult<HashMap<String, Value>> {
+    if mods.is_empty() { return Ok(HashMap::new()); }
+
+    let hashes: Vec<String> = mods.iter().map(|item| item.sha512.clone()).collect();
+    let request = json!({ "hashes": hashes, "algorithm": "sha512" });
+    let response = ureq::post("https://api.modrinth.com/v2/version_files")
+        .set("Content-Type", "application/json")
+        .set("User-Agent", "Create-Bureaucracy/1.0.0-rc2 (release-packager)")
+        .send_json(request)
+        .map_err(|error| format!("Modrinth hash lookup failed: {error}"))?;
+    let payload: Value = response.into_json()?;
+
+    let versions = payload.as_array()
+        .ok_or("Modrinth /version_files response was not a JSON array")?;
+    let mut by_hash = HashMap::new();
+    for version in versions {
+        let Some(files) = version.get("files").and_then(Value::as_array) else { continue; };
+        for remote_file in files {
+            let Some(hash) = remote_file.get("hashes").and_then(|v| v.get("sha512")).and_then(Value::as_str) else { continue; };
+            by_hash.insert(hash.to_ascii_lowercase(), remote_file.clone());
+        }
+    }
+    Ok(by_hash)
+}
+
+fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Value>> {
+    let resolved = resolve_modrinth_files(mods)?;
+    let mods_override = overrides.join("mods");
+    let mut index_files = Vec::new();
+    let mut fallback_names = HashSet::new();
+
+    for local in mods {
+        if let Some(remote) = resolved.get(&local.sha512) {
+            let remote_name = remote.get("filename").and_then(Value::as_str).unwrap_or(&local.filename);
+            let url = remote.get("url").and_then(Value::as_str)
+                .ok_or_else(|| format!("Modrinth hash match for {} has no download URL", local.filename))?;
+            let size = remote.get("size").and_then(Value::as_u64).unwrap_or(local.size);
+            index_files.push(json!({
+                "path": format!("mods/{}", remote_name),
+                "hashes": { "sha1": local.sha1, "sha512": local.sha512 },
+                "downloads": [url],
+                "fileSize": size
+            }));
+            println!("[Modrinth] Resolved {} via SHA-512", local.filename);
+        } else {
+            if !fallback_names.insert(local.filename.to_ascii_lowercase()) {
+                return Err(format!("duplicate fallback mod filename: {}", local.filename).into());
+            }
+            fs::create_dir_all(&mods_override)?;
+            fs::copy(&local.source, mods_override.join(&local.filename))?;
+            println!("[Modrinth] No hash match; bundled {} in overrides/mods/", local.filename);
+        }
+    }
+    Ok(index_files)
+}
+
+pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
     let dist_root = repo_root.join("dist");
     fs::create_dir_all(&dist_root)?;
     for directory in RELEASE_DIRS {
@@ -56,15 +171,21 @@ pub fn run(repo_root: &Path) -> ToolResult<PathBuf> {
         }
     }
 
-    // Build both launcher-specific layouts in temporary directories, then swap.
+    let mods = collect_mods(mods_dir)?;
+    println!("[Release] Found {} local mod JAR(s) for Modrinth resolution.", mods.len());
+
     for (name, platform) in [("curseforge", "curseforge"), ("modrinth", "modrinth")] {
         let final_path = dist_root.join(name);
         let staging = dist_root.join(format!(".{name}.tmp"));
         if staging.exists() { fs::remove_dir_all(&staging)?; }
         fs::create_dir_all(&staging)?;
-        stage_overrides(repo_root, &staging.join("overrides"))?;
+        let overrides = staging.join("overrides");
+        stage_overrides(repo_root, &overrides)?;
 
         if platform == "curseforge" {
+            // CurseForge requires projectID/fileID pairs. They cannot be
+            // inferred from Modrinth hashes, so the manifest remains explicit
+            // about unresolved dependencies rather than inventing identifiers.
             let manifest = json!({
                 "minecraft": {
                     "version": "1.20.1",
@@ -73,20 +194,21 @@ pub fn run(repo_root: &Path) -> ToolResult<PathBuf> {
                 "manifestType": "minecraftModpack",
                 "manifestVersion": 1,
                 "name": "Create: Bureaucracy",
-                "version": "1.0.0-rc1",
+                "version": PACK_VERSION,
                 "author": "Create: Bureaucracy",
                 "files": [],
                 "overrides": "overrides"
             });
             fs::write(staging.join("manifest.json"), serde_json::to_vec_pretty(&manifest)?)?;
         } else {
+            let index_files = stage_modrinth_mods(&mods, &overrides)?;
             let index = json!({
                 "formatVersion": 1,
                 "game": "minecraft",
-                "versionId": "1.0.0-rc1",
+                "versionId": PACK_VERSION,
                 "name": "Create: Bureaucracy",
                 "summary": "Forge 1.20.1 Create automation and bureaucracy progression modpack.",
-                "files": [],
+                "files": index_files,
                 "dependencies": {
                     "minecraft": "1.20.1",
                     "forge": "47.3.0"
@@ -97,7 +219,6 @@ pub fn run(repo_root: &Path) -> ToolResult<PathBuf> {
         replace_directory(&staging, &final_path)?;
     }
 
-    // Keep the original generic staging layout for existing developer workflows.
     let release_root = dist_root.join("Create-Bureaucracy-release");
     let staging_root = dist_root.join(".Create-Bureaucracy-release.tmp");
     if staging_root.exists() { fs::remove_dir_all(&staging_root)?; }
@@ -105,12 +226,13 @@ pub fn run(repo_root: &Path) -> ToolResult<PathBuf> {
     stage_overrides(repo_root, &staging_root)?;
     let metadata = json!({
         "pack_name": "Create: Bureaucracy",
-        "version": "1.0.0-rc1",
+        "version": PACK_VERSION,
         "minecraft": "1.20.1",
         "forge_loader_spec": "Forge 47.3.0",
         "included_directories": RELEASE_DIRS,
+        "mod_jars_scanned": mods.len(),
         "excluded_dev_world_directories": [".git", "build", "dist", "tools", "target", "world", "world_nether", "world_the_end", "saves", "logs", "crash-reports", "screenshots"],
-        "packaging_note": "Staging contains config, KubeJS scripts/assets, resource packs and generated schematics. Mod binaries and launcher metadata are distributed separately."
+        "packaging_note": "Generic staging contains config, KubeJS scripts/assets, resource packs and generated structural layout templates. Mod binaries are handled by platform-specific export logic."
     });
     fs::write(staging_root.join("modpack_release_manifest.json"), serde_json::to_vec_pretty(&metadata)?)?;
     replace_directory(&staging_root, &release_root)?;
