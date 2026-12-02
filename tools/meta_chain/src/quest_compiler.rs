@@ -202,7 +202,7 @@ fn render_quest(quest: &Quest, slug_index: &BTreeMap<String, u64>) -> String {
         "permit" => out.push_str("    shape: \"hexagon\"\n    size: 1.25d\n"),
         _ => out.push_str("    shape: \"rsquare\"\n"),
     }
-    out.push_str(&format!("    title: {}\n    x: {}d\n    y: {}d\n", snbt_quote(&quest.title), quest.x, quest.y));
+    out.push_str(&format!("    x: {}d\n    y: {}d\n", quest.x, quest.y));
     out.push_str("    tasks: [\n      {\n");
     out.push_str(&format!("        id: \"{:016X}\"\n        type: \"item\"\n        item: {{ count: 1, id: {} }}\n        count: {}L\n        consume_items: {}\n",
         fnv1a64(&format!("{}#task", quest.slug)), snbt_quote(&quest.task_item), quest.task_count, if quest.repeatable { "true" } else { "false" }));
@@ -247,8 +247,29 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     for quest in quests.iter().filter(|quest| quest.chapter == 10) {
         governance.push_str(&render_quest(quest, &slug_ids));
     }
-    governance.push_str("  ]\n}\n");
+    governance.push_str("  ]\\n}\\n");
     fs::write(repo_root.join("config/ftbquests/quests/chapters/governance_shop.snbt"), governance)?;
+
+    // FTB Quests titles are localized in en_us.snbt, not embedded in quest compounds.
+    let lang_path = repo_root.join("config/ftbquests/quests/lang/en_us.snbt");
+    let existing_lang = fs::read_to_string(&lang_path)?;
+    let body = existing_lang.trim().trim_end_matches('}').trim_end();
+    let mut lang = String::from(body);
+    lang.push_str("\\n\\n  chapter.E000000000000000.title: \\\"Governance & Lost-Permit Recovery\\\"\\n");
+    let chapter_titles = [
+        "Chapter 1 — The Outpost", "Chapter 2 — The Hamlet", "Chapter 3 — The Town",
+        "Chapter 4 — Factory District", "Chapter 5 — Railway Boom", "Chapter 6 — Bureaucracy",
+        "Chapter 7 — Metropolis", "Chapter 8 — Megalopolis", "Chapter 9 — The Capital",
+    ];
+    for (index, title) in chapter_titles.iter().enumerate() {
+        lang.push_str(&format!("  chapter.{}.title: {}\\n", CHAPTERS[index].1, snbt_quote(title)));
+    }
+    lang.push_str("  chapter.E000000000000000.title: \\\"Governance & Lost-Permit Recovery\\\"\\n");
+    for quest in &quests {
+        lang.push_str(&format!("  quest.{:016X}.title: {}\\n", quest.id, snbt_quote(&quest.title)));
+    }
+    lang.push_str("}\\n");
+    fs::write(lang_path, lang)?;
 
     let mut unique = BTreeSet::new();
     for quest in &quests {
