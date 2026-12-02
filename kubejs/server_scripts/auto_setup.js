@@ -32,10 +32,20 @@ PlayerEvents.loggedIn(event => {
   if (!data.getBoolean('bureaucracy_chunks_claimed')) {
     const username = String(player.username).replace(/[^A-Za-z0-9_]/g, '')
     if (username.length > 0) {
-      const extraClaims = event.server.runCommandSilent('ftbchunks admin extra_claim_chunks ' + username + ' add 4')
-      const extraForceLoads = event.server.runCommandSilent('ftbchunks admin extra_force_load_chunks ' + username + ' add 4')
+      let claimSlotsReady = data.getBoolean('bureaucracy_claim_slots_granted')
+      if (!claimSlotsReady) {
+        claimSlotsReady = event.server.runCommandSilent('ftbchunks admin extra_claim_chunks ' + username + ' add 4') > 0
+        if (claimSlotsReady) data.putBoolean('bureaucracy_claim_slots_granted', true)
+      }
+
+      let forceSlotsReady = data.getBoolean('bureaucracy_force_slots_granted')
+      if (!forceSlotsReady) {
+        forceSlotsReady = event.server.runCommandSilent('ftbchunks admin extra_force_load_chunks ' + username + ' add 4') > 0
+        if (forceSlotsReady) data.putBoolean('bureaucracy_force_slots_granted', true)
+      }
+
       const claimed = event.server.runCommandSilent('ftbchunks admin claim_as ' + username + ' 32')
-      if (extraClaims > 0 && extraForceLoads > 0 && claimed > 0) {
+      if (claimSlotsReady && forceSlotsReady && claimed > 0) {
         event.server.runCommandSilent('tellraw ' + username + ' {"text":"Starting 2x2 factory zone automatically claimed and force-load capacity granted.","color":"gold"}')
         data.putBoolean('bureaucracy_chunks_claimed', true)
       } else {
