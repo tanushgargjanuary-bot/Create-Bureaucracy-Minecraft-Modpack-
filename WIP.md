@@ -295,3 +295,5 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [ ] Run recipe reload, Create Schematicannon placement, Smart Halt 95%/75% behavior, catalyst retention, feedback-loop routing, and output-vault physics tests in a real Forge 1.20.1 instance.
 
 **Release status:** v1.0.0 compiler foundation is committed as implementation work. It is not runtime-complete and must not be tagged as a finished release until all unchecked integration and physics tests pass.
+
+- Meta-Chain recipe LUT now reads the JSON manifest; recipes with more than three independent inputs are explicitly skipped by the fixed three-input LUT (the four-input Capital Monument sequence is one such entry). The KubeJS manifest loader still registers those full recipes; the LUT is a helper, not the recipe authority.
