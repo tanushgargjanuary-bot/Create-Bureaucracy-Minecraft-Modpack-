@@ -288,9 +288,19 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::fnv1a64;
+    use super::{audit_and_layout, fnv1a64, parse_outline};
     #[test]
     fn fnv1a_64_matches_reference_vector() {
         assert_eq!(fnv1a64("hello"), 0xA430D84680AABD0B);
+    }
+
+    #[test]
+    fn canonical_markdown_contains_210_collision_free_dag_quests() {
+        let source = include_str!("../../../config/bureaucracy/Quests.md");
+        let mut quests = parse_outline(source).unwrap();
+        assert_eq!(quests.len(), 210);
+        assert_eq!(quests.iter().filter(|quest| quest.chapter <= 9).count(), 198);
+        assert_eq!(quests.iter().filter(|quest| quest.chapter == 10).count(), 12);
+        audit_and_layout(&mut quests).unwrap();
     }
 }
