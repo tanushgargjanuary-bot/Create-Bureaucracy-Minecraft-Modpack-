@@ -1,0 +1,949 @@
+{
+  "schema_version": 1,
+  "recipes": [
+    {
+      "id": "ch1_oak_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:oak_log"
+      ],
+      "outputs": [
+        "6x minecraft:oak_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_oak_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_oak_log"
+      ],
+      "outputs": [
+        "6x minecraft:oak_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_oak_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:oak_wood"
+      ],
+      "outputs": [
+        "6x minecraft:oak_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_oak_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_oak_wood"
+      ],
+      "outputs": [
+        "6x minecraft:oak_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_spruce_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:spruce_log"
+      ],
+      "outputs": [
+        "6x minecraft:spruce_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_spruce_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_spruce_log"
+      ],
+      "outputs": [
+        "6x minecraft:spruce_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_spruce_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:spruce_wood"
+      ],
+      "outputs": [
+        "6x minecraft:spruce_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_spruce_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_spruce_wood"
+      ],
+      "outputs": [
+        "6x minecraft:spruce_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_birch_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:birch_log"
+      ],
+      "outputs": [
+        "6x minecraft:birch_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_birch_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_birch_log"
+      ],
+      "outputs": [
+        "6x minecraft:birch_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_birch_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:birch_wood"
+      ],
+      "outputs": [
+        "6x minecraft:birch_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_birch_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_birch_wood"
+      ],
+      "outputs": [
+        "6x minecraft:birch_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_jungle_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:jungle_log"
+      ],
+      "outputs": [
+        "6x minecraft:jungle_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_jungle_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_jungle_log"
+      ],
+      "outputs": [
+        "6x minecraft:jungle_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_jungle_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:jungle_wood"
+      ],
+      "outputs": [
+        "6x minecraft:jungle_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_jungle_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_jungle_wood"
+      ],
+      "outputs": [
+        "6x minecraft:jungle_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_acacia_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:acacia_log"
+      ],
+      "outputs": [
+        "6x minecraft:acacia_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_acacia_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_acacia_log"
+      ],
+      "outputs": [
+        "6x minecraft:acacia_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_acacia_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:acacia_wood"
+      ],
+      "outputs": [
+        "6x minecraft:acacia_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_acacia_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_acacia_wood"
+      ],
+      "outputs": [
+        "6x minecraft:acacia_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_dark_oak_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:dark_oak_log"
+      ],
+      "outputs": [
+        "6x minecraft:dark_oak_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_dark_oak_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_dark_oak_log"
+      ],
+      "outputs": [
+        "6x minecraft:dark_oak_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_dark_oak_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:dark_oak_wood"
+      ],
+      "outputs": [
+        "6x minecraft:dark_oak_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_dark_oak_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_dark_oak_wood"
+      ],
+      "outputs": [
+        "6x minecraft:dark_oak_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_mangrove_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:mangrove_log"
+      ],
+      "outputs": [
+        "6x minecraft:mangrove_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_mangrove_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_mangrove_log"
+      ],
+      "outputs": [
+        "6x minecraft:mangrove_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_mangrove_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:mangrove_wood"
+      ],
+      "outputs": [
+        "6x minecraft:mangrove_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_mangrove_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_mangrove_wood"
+      ],
+      "outputs": [
+        "6x minecraft:mangrove_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_cherry_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:cherry_log"
+      ],
+      "outputs": [
+        "6x minecraft:cherry_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_cherry_log_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_cherry_log"
+      ],
+      "outputs": [
+        "6x minecraft:cherry_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_cherry_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:cherry_wood"
+      ],
+      "outputs": [
+        "6x minecraft:cherry_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_cherry_wood_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_cherry_wood"
+      ],
+      "outputs": [
+        "6x minecraft:cherry_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_crimson_stem_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:crimson_stem"
+      ],
+      "outputs": [
+        "6x minecraft:crimson_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_crimson_stem_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_crimson_stem"
+      ],
+      "outputs": [
+        "6x minecraft:crimson_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_crimson_hyphae_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:crimson_hyphae"
+      ],
+      "outputs": [
+        "6x minecraft:crimson_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_crimson_hyphae_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_crimson_hyphae"
+      ],
+      "outputs": [
+        "6x minecraft:crimson_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_warped_stem_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:warped_stem"
+      ],
+      "outputs": [
+        "6x minecraft:warped_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_warped_stem_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_warped_stem"
+      ],
+      "outputs": [
+        "6x minecraft:warped_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_warped_hyphae_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:warped_hyphae"
+      ],
+      "outputs": [
+        "6x minecraft:warped_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_stripped_warped_hyphae_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_warped_hyphae"
+      ],
+      "outputs": [
+        "6x minecraft:warped_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "ch1_bamboo_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:bamboo_block"
+      ],
+      "outputs": [
+        "3x minecraft:bamboo_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch1_stripped_bamboo_planks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "minecraft:stripped_bamboo_block"
+      ],
+      "outputs": [
+        "3x minecraft:bamboo_planks"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch1_sticks",
+      "chapter": 1,
+      "machine": "cutting",
+      "inputs": [
+        "#minecraft:planks"
+      ],
+      "outputs": [
+        "4x minecraft:stick"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch1_dough",
+      "chapter": 1,
+      "machine": "splashing",
+      "inputs": [
+        "create:wheat_flour"
+      ],
+      "outputs": [
+        "create:dough"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch1_bread",
+      "chapter": 1,
+      "machine": "smoking",
+      "inputs": [
+        "create:dough"
+      ],
+      "outputs": [
+        "2x minecraft:bread"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch3_city_coin",
+      "chapter": 3,
+      "machine": "sequenced_assembly",
+      "inputs": [
+        "kubejs:blank_scrip",
+        "minecraft:gold_nugget"
+      ],
+      "outputs": [
+        "kubejs:city_coin"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true,
+      "sequence": [
+        {
+          "machine": "deploying",
+          "inputs": [
+            "kubejs:blank_scrip",
+            "minecraft:gold_nugget"
+          ]
+        },
+        {
+          "machine": "pressing",
+          "inputs": [
+            "kubejs:blank_scrip"
+          ]
+        }
+      ],
+      "transitional_item": "kubejs:blank_scrip"
+    },
+    {
+      "id": "ch3_brass",
+      "chapter": 3,
+      "machine": "mixing",
+      "inputs": [
+        "minecraft:copper_ingot",
+        "create:zinc_ingot"
+      ],
+      "catalyst": "kubejs:brass_permit",
+      "outputs": [
+        "2x create:brass_ingot"
+      ],
+      "heated": true,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch4_steam_press",
+      "chapter": 4,
+      "machine": "pressing",
+      "inputs": [
+        "create:andesite_alloy"
+      ],
+      "outputs": [
+        "create:iron_sheet"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch4_splashing",
+      "chapter": 4,
+      "machine": "splashing",
+      "inputs": [
+        "minecraft:gravel"
+      ],
+      "outputs": [
+        "minecraft:flint"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch5_track",
+      "chapter": 5,
+      "machine": "sequenced_assembly",
+      "inputs": [
+        "minecraft:smooth_stone_slab",
+        "minecraft:iron_nugget"
+      ],
+      "outputs": [
+        "8x create:track"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true,
+      "sequence": [
+        {
+          "machine": "deploying",
+          "inputs": [
+            "minecraft:smooth_stone_slab",
+            "minecraft:iron_nugget"
+          ]
+        },
+        {
+          "machine": "deploying",
+          "inputs": [
+            "minecraft:smooth_stone_slab",
+            "minecraft:iron_nugget"
+          ]
+        },
+        {
+          "machine": "pressing",
+          "inputs": [
+            "minecraft:smooth_stone_slab"
+          ]
+        }
+      ],
+      "transitional_item": "minecraft:smooth_stone_slab"
+    },
+    {
+      "id": "ch6_ore_crate_pack",
+      "chapter": 6,
+      "machine": "compacting",
+      "inputs": [
+        "64x minecraft:raw_iron"
+      ],
+      "outputs": [
+        "kubejs:sealed_ore_crate"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch6_ore_crate_unpack",
+      "chapter": 6,
+      "machine": "cutting",
+      "inputs": [
+        "kubejs:sealed_ore_crate"
+      ],
+      "outputs": [
+        "64x minecraft:raw_iron"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch6_ration_pack",
+      "chapter": 6,
+      "machine": "compacting",
+      "inputs": [
+        "64x minecraft:bread"
+      ],
+      "outputs": [
+        "kubejs:sealed_ration_crate"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch6_ration_unpack",
+      "chapter": 6,
+      "machine": "cutting",
+      "inputs": [
+        "kubejs:sealed_ration_crate"
+      ],
+      "outputs": [
+        "64x minecraft:bread"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch6_books",
+      "chapter": 6,
+      "machine": "sequenced_assembly",
+      "inputs": [
+        "minecraft:leather",
+        "minecraft:paper"
+      ],
+      "outputs": [
+        "2x minecraft:book"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true,
+      "sequence": [
+        {
+          "machine": "deploying",
+          "inputs": [
+            "minecraft:leather",
+            "minecraft:paper"
+          ]
+        },
+        {
+          "machine": "deploying",
+          "inputs": [
+            "minecraft:leather",
+            "minecraft:paper"
+          ]
+        },
+        {
+          "machine": "pressing",
+          "inputs": [
+            "minecraft:leather"
+          ]
+        }
+      ],
+      "transitional_item": "minecraft:leather"
+    },
+    {
+      "id": "ch7_alloy_pallet",
+      "chapter": 7,
+      "machine": "compacting",
+      "inputs": [
+        "32x create:brass_ingot",
+        "32x create:sturdy_sheet"
+      ],
+      "outputs": [
+        "kubejs:industrial_alloy_pallet"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch7_alloy_unpack",
+      "chapter": 7,
+      "machine": "cutting",
+      "inputs": [
+        "kubejs:industrial_alloy_pallet"
+      ],
+      "outputs": [
+        "32x create:brass_ingot",
+        "32x create:sturdy_sheet"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch8_fuel_pallet",
+      "chapter": 8,
+      "machine": "compacting",
+      "inputs": [
+        "32x minecraft:coal_block",
+        "32x minecraft:dried_kelp_block"
+      ],
+      "outputs": [
+        "kubejs:solid_fuel_pallet"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch8_fuel_unpack",
+      "chapter": 8,
+      "machine": "cutting",
+      "inputs": [
+        "kubejs:solid_fuel_pallet"
+      ],
+      "outputs": [
+        "32x minecraft:coal_block",
+        "32x minecraft:dried_kelp_block"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": true
+    },
+    {
+      "id": "ch9_monument_core",
+      "chapter": 9,
+      "machine": "sequenced_assembly",
+      "inputs": [
+        "create:railway_casing",
+        "kubejs:industrial_alloy_pallet",
+        "kubejs:solid_fuel_pallet",
+        "create:precision_mechanism"
+      ],
+      "outputs": [
+        "kubejs:capital_monument_core"
+      ],
+      "heated": false,
+      "loops": 4,
+      "build_schematic": true,
+      "sequence": [
+        {
+          "machine": "deploying",
+          "inputs": [
+            "create:railway_casing",
+            "kubejs:industrial_alloy_pallet"
+          ]
+        },
+        {
+          "machine": "deploying",
+          "inputs": [
+            "create:railway_casing",
+            "kubejs:solid_fuel_pallet"
+          ]
+        },
+        {
+          "machine": "deploying",
+          "inputs": [
+            "create:railway_casing",
+            "create:precision_mechanism"
+          ]
+        },
+        {
+          "machine": "pressing",
+          "inputs": [
+            "create:railway_casing"
+          ]
+        }
+      ],
+      "transitional_item": "create:railway_casing"
+    }
+  ]
+}
