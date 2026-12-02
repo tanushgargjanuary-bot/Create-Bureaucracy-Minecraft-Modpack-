@@ -139,7 +139,7 @@ fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Va
     for local in mods {
         if let Some(remote) = resolved.get(&local.sha512) {
             let remote_name = remote.get("filename").and_then(Value::as_str).unwrap_or(&local.filename);
-            if remote_name.is_empty() || remote_name.contains('/') || remote_name.contains('\\\\') || remote_name == "." || remote_name == ".." {
+            if remote_name.is_empty() || remote_name.contains('/') || remote_name.contains('\\') || remote_name == "." || remote_name == ".." {
                 return Err(format!("unsafe Modrinth filename returned for {}: {}", local.filename, remote_name).into());
             }
             if !output_names.insert(remote_name.to_ascii_lowercase()) {
