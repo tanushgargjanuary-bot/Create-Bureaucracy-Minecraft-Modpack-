@@ -71,7 +71,7 @@ Zero-touch and release-export implementation update:
 
 ## v1.0.0-rc2 implementation update
 - Added optional Chunky detection with `Platform.isLoaded('chunky')`, and reduced the configured circle radius to 1000 blocks (~12,300 chunks). The pre-generation workload still needs host-side performance/disk verification.
-- Added first-login FTB Chunks commands for +4 claim slots, +4 force-load slots, and `claim_as <player> 32`. The persistent flag is written only when all three commands report success. Exact command syntax and physical 2x2 footprint remain pending in-game verification.
+- Added first-login FTB Chunks commands for +4 claim slots, +4 force-load slots, and `claim_as <player> 32`. Separate persistent flags make the additive capacity grants retry-safe; the overall flag is written only when all three steps report success. Exact command syntax and physical 2x2 footprint remain pending in-game verification.
 - Documented the nine generated NBT assets as 16x16 / 32x32 Structural Layout Templates. They mark factory footprints and machine positions; post-print Stockpile Switch 95%/75% settings, Display Link pairing, and clutch wiring are player setup steps and still require runtime QA.
 - Release metadata is now `1.0.0-rc2`. The release CLI accepts `--mods-dir <path>`, defaults to `./mods` when present, hashes each JAR with SHA-1/SHA-512, and sends one batched SHA-512 lookup to Modrinth. Matched JARs become Modrinth index entries; unmatched JARs are bundled under `overrides/mods/`.
 - CurseForge manifest remains with an empty `files` array because its required projectID/fileID pairs cannot be derived from Modrinth hashes. CurseForge upload readiness requires a verified CurseForge metadata source or supplied IDs.
