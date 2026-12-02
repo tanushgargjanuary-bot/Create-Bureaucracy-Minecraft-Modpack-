@@ -262,16 +262,18 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [ ] Test double-click console visibility, automatic instance discovery, folder picker, token prompt, sync fast path, Force, rollback, and nonzero error exit behavior.
 
 
-## Zero-Touch Setup, Permit Recovery, Structure NBT & Dual Release Export
-- [x] Add requested Flywheel, FPS Reducer, ImmediatelyFast, and Embeddium client config files; exact schema compatibility remains to be checked against actual mod builds.
-- [x] Add event-driven world setup and Chunky pre-generation command attempt; dependency and large-radius resource impact remain unverified.
-- [x] Add first-login +4 FTB Chunks force-load-slot grant with command-failure retry. This does not automatically claim or force-load the 2x2 footprint.
-- [x] Add five repeatable paper-task permit recovery quests, chapter-gate dependencies, rewards, and English localization.
-- [x] Add gzip NBT structure-format generation for nine chapter layouts and include it in the parallel Meta-Chain pipeline.
-- [x] Add CurseForge and Modrinth override layouts and manifests; mod file lists remain empty because mod binaries/dependency pins are not packaged here.
-- [x] Add Meta-Chain CI for formatting, unit tests, and release staging.
-- [ ] Validate the Flywheel/FPS Reducer/ImmediatelyFast/Embeddium config schemas against exact installed versions; verify Chunky dependency and safe pre-generation radius before enabling on player worlds.
-- [ ] Verify FTB Chunks command semantics and implement actual automatic 2x2 claiming/force-loading only after a supported command/API is confirmed.
-- [ ] Validate generated NBT with an NBT parser and Create Schematicannon in Forge 1.20.1; add block-entity NBT, real 95%/75% switch behavior, redstone connections, display text, orientation, and boundary tests before calling these official schematics.
-- [ ] Populate CurseForge/Modrinth manifests with actual compatible mod dependencies and perform launcher import tests.
-- [ ] Keep launcher heap allocation as an explicit player setting (4GB–10GB); cross-launcher automatic RAM configuration is not implemented.
+## v1.0.0-rc2 — Starting Territory, Structural Templates & Modrinth Resolution
+
+- [x] Guard optional Chunky commands with `Platform.isLoaded('chunky')`; reduce pre-generation radius to 1000 blocks (~12,300 chunks), centered at 0,0.
+- [x] Automatically request +4 FTB Chunks claim capacity, +4 force-load capacity, and execute `ftbchunks admin claim_as <player> 32` on first login; set the persistent completion flag only when all commands report success.
+- [x] Clarify all nine generated NBT assets as 16x16 / 32x32 Structural Layout Templates, not finished Create contraptions. Document post-print 95% stop / 75% resume Stockpile Switch configuration and Display Link pairing.
+- [x] Add SHA-1 and SHA-512 hashing, batched Modrinth SHA-512 resolution, Modrinth index file entries, and local overrides/mods fallback for JARs not found on Modrinth.
+- [x] Add `--mods-dir <path>`; default to `./mods` when present, with an optional repository-local `mods/` fallback.
+- [x] Bump release metadata to `1.0.0-rc2`; update README and sync notes.
+- [ ] Verify the exact FTB Chunks admin command syntax and confirm that `claim_as <player> 32` creates the intended 2x2 chunk footprint on the installed mod build.
+- [ ] Verify Chunky pre-generation completion, disk usage, and MSPT on a representative low-end host; 1000-block radius is a bounded target, not a guaranteed quick run.
+- [ ] Run the generated templates through Create's Schematicannon in Forge 1.20.1; configure/test Smart Halt thresholds, redstone clutch wiring, and Display Link/Board pairing after printing.
+- [ ] Supply verified CurseForge projectID/fileID pairs before treating `dist/curseforge/manifest.json` as upload-ready; Modrinth hashes cannot supply CurseForge identifiers.
+- [ ] Run `cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release` with a real launcher `mods/` directory; import-test the resulting .mrpack and CurseForge package.
+- [ ] Keep launcher heap allocation as an explicit player setting (4GB–10GB); cross-launcher automatic RAM tuning is not implemented.
+- [ ] Complete final in-game Forge/KubeJS/FTB Quests/Create runtime verification on the host environment.
