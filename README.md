@@ -105,3 +105,11 @@ BureaucracySync.exe -Branch "release-candidate"
 ```
 
 The build workflow republishes the latest executable whenever the sync engine or launcher changes. Windows PowerShell 5.1 runtime and launcher/GPU integration tests are still required; the executable wrapper does not convert static review into runtime validation.
+
+## Data-Driven Compiler Pipeline — v1.0.0 implementation milestone
+
+config/bureaucracy/recipes_manifest.json is the canonical manifest for custom Create processing recipes. kubejs/server_scripts/manifest_loader.js registers its entries; the chapter scripts retain vanilla recipe removals and crafting/progression gates to avoid duplicate Create recipe registration. Sequenced Assembly entries use optional sequence and transitional_item fields in addition to the base manifest schema. The Brass Permit is both a mixing input and an output so the catalyst is returned.
+
+config/bureaucracy/Quests.md contains 198 chapter quests (22 per chapter) and 12 repeatable Governance quests. tools/meta_chain/src/quest_compiler.rs parses permanent @slug identifiers, derives quest/task/reward IDs with 64-bit FNV-1a, validates references and item namespace prefixes, checks the dependency DAG, lays out nodes, and writes the nine chapter SNBT files plus Governance and localization entries. Run the Meta-Chain to compile them. Existing quest IDs are replaced by slug-derived IDs on generation; back up worlds and validate migration before using generated quest files in an established save.
+
+**Not yet a v1.0.0 runtime sign-off:** the manifest recipe serializers need a clean Forge/KubeJS reload test. The current NBT schematic generator has not yet been upgraded to encode verified Create BlockEntity filter/threshold data, and the requested verify_all in-game placement/physics harness is not implemented. The 210-quest compiler output also requires Cargo CI and FTB Quests Edit Mode validation. Do not describe the existing .nbt assets as working Create contraptions until those checks pass.
