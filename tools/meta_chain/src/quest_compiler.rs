@@ -259,6 +259,7 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     }).collect::<Vec<_>>().join("\n");
     let body = retained.trim().trim_end_matches('}').trim_end();
     let mut lang = String::from(body);
+    lang.push_str("\n  chapter.E000000000000000.title: \"Governance & Lost-Permit Recovery\"\n");
 
     let chapter_titles = [
         "Chapter 1 — The Outpost", "Chapter 2 — The Hamlet", "Chapter 3 — The Town",
