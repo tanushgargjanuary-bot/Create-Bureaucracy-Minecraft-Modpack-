@@ -2,7 +2,7 @@
 
 Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for the current cross-system status and canonical file ownership. Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for future full-repository passes. This checklist retains chronological implementation sections; old entries are not proof of current runtime acceptance.
 
-This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and passing cohesion CI on implementation commit `11bd034`. Full Static Audit #103, Meta-Chain QA #100, and Windows sync build #29 passed. These are static/build checks only; Create/KubeJS/FTB Quests/FancyMenu runtime acceptance remains open. Current ownership/status is in `COHESION_MATRIX.md`; findings and evidence are in `COHESION_AUDIT_REPORT.md`.
+This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and passing cohesion CI on commit `16bebb38`. Full Static Audit #109, Meta-Chain QA #106, and Windows sync build #35 passed. These are static/build checks only; Create/KubeJS/FTB Quests/FancyMenu runtime acceptance remains open. Current ownership/status is in `COHESION_MATRIX.md`; findings and evidence are in `COHESION_AUDIT_REPORT.md`.
 
 ## Chapter 1 — Outpost
 
