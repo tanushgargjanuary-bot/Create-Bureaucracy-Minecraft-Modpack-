@@ -1,4 +1,6 @@
-Current implementation spans Chapters 1–9, Governance & Recovery, and the seven-rung Corporate Hierarchy. The canonical 227-quest Markdown source compiles into the chapter, Governance, and Corporate FTB Quests files; the 65-entry recipe manifest is registered through the shared KubeJS loader. The cross-file coherence audit is being validated by the current CI run; Forge runtime acceptance remains pending.\n\n**Historical log note:** Entries below are chronological implementation notes. Their pending/implemented status is as of the time each entry was written; use this current summary and `WIP.md` for present status.
+Current implementation spans Chapters 1–9, Governance & Recovery, and the seven-rung Corporate Hierarchy. The canonical 227-quest Markdown source compiles into the chapter, Governance, and Corporate FTB Quests files; the 65-entry recipe manifest is registered through the shared KubeJS loader. The cross-file coherence audit is being validated by the current CI run; Forge runtime acceptance remains pending.
+
+**Historical log note:** Entries below are chronological implementation notes. Their pending/implemented status is as of the time each entry was written; use this current summary and `WIP.md` for present status.
 
 Performance-First Polyglot Architecture is active: the zero-dependency Rust offline repository validator lives in tools/validator, and _RULES.md defines the four execution tiers. Run cargo run --manifest-path tools/validator/Cargo.toml from the repository root before launching Minecraft.
 
