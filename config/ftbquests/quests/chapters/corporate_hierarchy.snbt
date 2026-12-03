@@ -50,6 +50,13 @@
         count: 128L
         consume_items: true
       }
+      {
+        id: "BEEB1C6D7970FFB4"
+        type: "item"
+        item: { count: 1, id: "minecraft:oak_planks" }
+        count: 64L
+        consume_items: true
+      }
     ]
     rewards: [
       {
@@ -77,6 +84,13 @@
         type: "item"
         item: { count: 1, id: "kubejs:city_coin" }
         count: 500L
+        consume_items: true
+      }
+      {
+        id: "CD2F150FF0ABA0F2"
+        type: "item"
+        item: { count: 1, id: "minecraft:bread" }
+        count: 256L
         consume_items: true
       }
     ]
@@ -108,6 +122,13 @@
         count: 32L
         consume_items: true
       }
+      {
+        id: "6EFEAFE903B779BF"
+        type: "item"
+        item: { count: 1, id: "create:stockpile_switch" }
+        count: 4L
+        consume_items: true
+      }
     ]
     rewards: [
       {
@@ -135,6 +156,13 @@
         type: "item"
         item: { count: 1, id: "kubejs:city_coin" }
         count: 2500L
+        consume_items: true
+      }
+      {
+        id: "F5F3628565DFE59E"
+        type: "item"
+        item: { count: 1, id: "kubejs:sealed_ration_crate" }
+        count: 16L
         consume_items: true
       }
     ]
@@ -167,6 +195,13 @@
         count: 15000L
         consume_items: true
       }
+      {
+        id: "270B5436D283C1D1"
+        type: "item"
+        item: { count: 1, id: "kubejs:provincial_tribute" }
+        count: 32L
+        consume_items: true
+      }
     ]
     rewards: [
       {
@@ -194,6 +229,13 @@
         type: "item"
         item: { count: 1, id: "kubejs:city_coin" }
         count: 50000L
+        consume_items: true
+      }
+      {
+        id: "B162709C2E93646E"
+        type: "item"
+        item: { count: 1, id: "kubejs:provincial_tribute" }
+        count: 64L
         consume_items: true
       }
     ]
