@@ -162,7 +162,7 @@ ServerEvents.commandRegistry(event => {
               manifest.recipes.forEach(recipe => {
                 const collect = value => {
                   if (typeof value !== 'string') return
-                  const id = value.replace(/^\\d+\\s*x\\s*/i, '').trim()
+                  const id = value.trim().replace(/^[0-9]+x/i, '').trim()
                   if (id.startsWith('kubejs:')) manifestItems.add(id)
                 }
                 ;(recipe.inputs || []).forEach(collect)
