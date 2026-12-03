@@ -1042,6 +1042,13 @@
           ]
         },
         {
+          "machine": "deploying",
+          "inputs": [
+            "kubejs:provincial_tribute",
+            "kubejs:city_coin"
+          ]
+        },
+        {
           "machine": "pressing",
           "inputs": [
             "kubejs:provincial_tribute"
