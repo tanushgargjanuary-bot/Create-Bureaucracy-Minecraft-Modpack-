@@ -68,8 +68,6 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - name: Apply Rust formatting
-        run: cargo fmt --manifest-path tools/meta_chain/Cargo.toml
       - name: Verify Rust formatting
         run: cargo fmt --manifest-path tools/meta_chain/Cargo.toml -- --check
       - name: Clippy
@@ -78,16 +76,12 @@ jobs:
         run: cargo test --manifest-path tools/meta_chain/Cargo.toml
       - name: Meta-Chain audit
         run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --audit
-      - name: Format offline validator
-        run: cargo fmt --manifest-path tools/validator/Cargo.toml
       - name: Offline validator formatting
         run: cargo fmt --manifest-path tools/validator/Cargo.toml -- --check
       - name: Offline validator tests
         run: cargo test --manifest-path tools/validator/Cargo.toml
       - name: Offline repository validation
         run: cargo run --manifest-path tools/validator/Cargo.toml
-      - name: Format native kernel
-        run: cargo fmt --manifest-path tools/native_kernel/Cargo.toml
       - name: Native kernel formatting
         run: cargo fmt --manifest-path tools/native_kernel/Cargo.toml -- --check
       - name: Native kernel tests
