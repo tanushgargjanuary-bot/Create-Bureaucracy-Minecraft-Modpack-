@@ -1,6 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fs;
+use std::io::Read;
+use flate2::read::GzDecoder;
 use std::path::Path;
 use walkdir::WalkDir;
 
@@ -168,6 +170,54 @@ fn check_quest_ids(repo_root: &Path) -> ToolResult<usize> {
     Ok(ids.len())
 }
 
+fn check_png_textures(repo_root: &Path) -> ToolResult<usize> {
+    let mut checked = 0usize;
+    for root in [repo_root.join("kubejs/assets"), repo_root.join("resourcepacks")] {
+        if !root.exists() { continue; }
+        for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
+            let path = entry.path();
+            if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()).map(|s| s.eq_ignore_ascii_case("png")) != Some(true) { continue; }
+            let (width, height) = image::image_dimensions(path)?;
+            if width > 64 || height > 64 {
+                return Err(format!("{}: texture is {}x{}; maximum is 64x64", path.display(), width, height).into());
+            }
+            checked += 1;
+        }
+    }
+    Ok(checked)
+}
+
+fn check_schematic_footprints(repo_root: &Path) -> ToolResult<usize> {
+    let root = repo_root.join("schematics");
+    if !root.exists() { return Ok(0); }
+    let header = [11u8, 0, 4, b's', b'i', b'z', b'e'];
+    let mut checked = 0usize;
+    for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
+        let path = entry.path();
+        if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()) != Some("nbt") { continue; }
+        let mut decoded = Vec::new();
+        GzDecoder::new(fs::File::open(path)?).read_to_end(&mut decoded)?;
+        let Some(index) = decoded.windows(header.len()).position(|window| window == header) else {
+            return Err(format!("{}: missing NBT size int-array", path.display()).into());
+        };
+        let length_start = index + header.len();
+        if decoded.get(length_start..length_start + 4) != Some(&[0, 0, 0, 3]) {
+            return Err(format!("{}: malformed NBT size int-array", path.display()).into());
+        }
+        let mut dimensions = [0i32; 3];
+        for (axis, offset) in [4usize, 8, 12].iter().enumerate() {
+            let start = length_start + offset;
+            let bytes: [u8; 4] = decoded.get(start..start + 4).ok_or("truncated NBT size array")?.try_into()?;
+            dimensions[axis] = i32::from_be_bytes(bytes);
+        }
+        if dimensions[0] <= 0 || dimensions[1] <= 0 || dimensions[2] <= 0 || dimensions[0] > 32 || dimensions[2] > 32 {
+            return Err(format!("{}: schematic footprint {:?} exceeds 32x32 or is invalid", path.display(), dimensions).into());
+        }
+        checked += 1;
+    }
+    Ok(checked)
+}
+
 pub fn run(repo_root: &Path) -> ToolResult<()> {
     let startup = fs::read_to_string(repo_root.join("kubejs/startup_scripts/01_custom_items.js"))?;
     let registry = registered_items(&startup);
@@ -190,6 +240,8 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
 
     scan_scripts(repo_root)?;
     let ids = check_quest_ids(repo_root)?;
-    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} unique SNBT IDs, banned API scan clean.", registry.len(), ids);
+    let textures = check_png_textures(repo_root)?;
+    let schematics = check_schematic_footprints(repo_root)?;
+    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} unique SNBT IDs, {} PNG textures <=64x64, {} schematic footprints <=32x32, banned API scan clean.", registry.len(), ids, textures, schematics);
     Ok(())
 }
