@@ -1,0 +1,8 @@
+# Optional Minecraft JVM arguments — Java 21 only
+# These are a low-latency profile, not a zero-pause guarantee.
+# Import this file through the launcher's JVM argument setting; do not paste the
+# comments or treat this as a Java executable path.
+-XX:+UseZGC
+-XX:+ZGenerational
+-XX:+AlwaysPreTouch
+-XX:+DisableExplicitGC
