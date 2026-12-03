@@ -5,6 +5,7 @@ use std::error::Error;
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use serde_json::Value;
 
 type ToolResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 
@@ -146,6 +147,34 @@ fn write_structure(path: &Path, blueprint: &Blueprint) -> ToolResult<()> {
     Ok(())
 }
 
+fn write_blueprint_manifest(repo_root: &Path, output: &Path) -> ToolResult<()> {
+    let manifest_path = repo_root.join("config/bureaucracy/recipes_manifest.json");
+    let manifest: Value = serde_json::from_str(&fs::read_to_string(manifest_path)?)?;
+    let recipes = manifest.get("recipes").and_then(Value::as_array).ok_or("recipe manifest has no recipes array")?;
+    let mut document = String::from("# Generated Blueprint Manifest\n\n");
+    document.push_str("> Structural layout templates only. Create BlockEntity filters, stockpile thresholds, redstone wiring, and live physics are not encoded or certified by this generator. Footprints remain chunk-aligned per project rules.\n\n");
+    document.push_str("## Manifest recipes marked for schematic support\n\n");
+    for recipe in recipes.iter().filter(|recipe| recipe.get("build_schematic").and_then(Value::as_bool) == Some(true)) {
+        let id = recipe.get("id").and_then(Value::as_str).unwrap_or("unknown");
+        let chapter = recipe.get("chapter").and_then(Value::as_u64).unwrap_or(0);
+        let machine = recipe.get("machine").and_then(Value::as_str).unwrap_or("unknown");
+        let inputs = recipe.get("inputs").and_then(Value::as_array).map(|items| items.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", ")).unwrap_or_default();
+        let outputs = recipe.get("outputs").and_then(Value::as_array).map(|items| items.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", ")).unwrap_or_default();
+        document.push_str(&format!("- **{id}** (Chapter {chapter}, {machine}) — Inputs: {inputs}; Outputs: {outputs}\n"));
+    }
+    document.push_str("\n## Generated structural templates and block counts\n");
+    for blueprint in &BLUEPRINTS {
+        let blocks = build_blocks(blueprint);
+        let mut counts = BTreeMap::<String, usize>::new();
+        for block in &blocks { *counts.entry(block.name.clone()).or_default() += 1; }
+        document.push_str(&format!("\n### {} — {}x{}x{} ({} blocks)\n\n", blueprint.filename, blueprint.size[0], blueprint.size[1], blueprint.size[2], blocks.len()));
+        document.push_str("| Block | Count |\n|---|---:|\n");
+        for (name, count) in counts { document.push_str(&format!("| {name} | {count} |\n")); }
+    }
+    fs::write(output.join("BLUEPRINT_MANIFEST.md"), document)?;
+    Ok(())
+}
+
 pub fn generate_all(repo_root: &Path) -> ToolResult<PathBuf> {
     let output = repo_root.join("schematics");
     fs::create_dir_all(&output)?;
@@ -154,6 +183,7 @@ pub fn generate_all(repo_root: &Path) -> ToolResult<PathBuf> {
         write_structure(&path, blueprint)?;
         println!("[Schematics] Generated {} ({}x{}x{} Structural Layout Template)", blueprint.filename, blueprint.size[0], blueprint.size[1], blueprint.size[2]);
     }
+    write_blueprint_manifest(repo_root, &output)?;
     Ok(output)
 }
 
