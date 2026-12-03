@@ -116,12 +116,12 @@ Static CI success is not runtime acceptance. Do not tag or describe the project 
 
 ### Tools used and observed results
 - **Rustfmt** — formatting checks are read-only and apply to Meta-Chain, offline validator, and native kernel.
-- **Clippy** — runs with `-D warnings` on all three Rust crates. The new Meta-Chain test-module ordering issue was corrected; the raw-pointer FFI signature was also hardened.
-- **Biome 2.6.10** — version pinned and config schema/preset aligned. The latest identified errors were callback-return and unused-parameter diagnostics; source fixes are committed, and a fresh full-audit result is pending.
-- **Semgrep Community Edition 1.188.0** — scanned 84 tracked files; the latest completed SARIF scan on `fd745b0` contains **zero findings**. An additional scan on the current documentation/encoding head is pending.
-- **GitHub CodeQL** — configured for GitHub Actions, JavaScript/TypeScript, and Rust. On `fd745b0`, Actions and JavaScript/TypeScript analyses passed; Rust analysis was still in progress at the last poll.
-- **PSScriptAnalyzer 1.25.0** — ran against `tools/sync_pack.ps1` on the prior Windows snapshot with zero errors. It reported style/API-design warnings (`Write-Host`, `ShouldProcess`, singular noun naming) and the UTF-8 BOM warning; the BOM has since been added, with a fresh Windows run pending.
-- **Windows PowerShell 5.1 parser and sync EXE build** — passed on the prior snapshot. PSScriptAnalyzer is now part of that workflow.
+- **Clippy** — runs with `-D warnings` on all three Rust crates; all three passed in Full Static Audit on current head `0c5655e`. The test-module ordering issue was corrected and the raw-pointer FFI signature hardened.
+- **Taplo** — TOML validation passed in Full Static Audit on current head `0c5655e`.
+- **Semgrep Community Edition 1.188.0** — on current head `0c5655e`, ran 276 rules across 83 files and reported **0 findings (0 blocking)**; SARIF artifact uploaded successfully.
+- **GitHub CodeQL** — configured for GitHub Actions, JavaScript/TypeScript, and Rust. All three analyses completed successfully on current head `0c5655e`; each uploaded SARIF to GitHub. The GitHub Code Scanning alert inventory was not independently queried, so workflow success is not represented as a zero-alert result.
+- **PSScriptAnalyzer 1.25.0** — on current validation snapshot, completed with zero errors. After adding a UTF-8 BOM for Windows PowerShell 5.1, the remaining 18 warnings are style/API-design advisories (`Write-Host`, `ShouldProcess`, singular noun naming).
+- **Windows PowerShell 5.1 parser and sync EXE build** — passed on current head `0c5655e`; PSScriptAnalyzer is part of that workflow and returned zero errors.
 - **Manual source review** — checked manifest registration, first-join delivery, FTB Chunks claim flow, save backups, Meta-Chain audit mode, release staging, and Rust FFI. Forge runtime/recipe acceptance was not available.
 
 ### Alibaba Open Code Review
