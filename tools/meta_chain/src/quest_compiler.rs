@@ -915,4 +915,27 @@ mod tests {
         let rendered = render_quest(&quest, &BTreeMap::from([(quest.slug.clone(), quest.id)]));
         assert!(rendered.contains("consume_items: true"));
     }
+
+
+    #[test]
+    fn rejects_control_characters_in_command_rewards() {
+        let source = outline(
+            "@corp:command_quest",
+            "Command",
+            "task: minecraft:paper x 1\nreward: minecraft:bread x 1\ncommand: /say bad\u{0007}command",
+        );
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_duplicate_permanent_slugs() {
+        let source = format!(
+            "{}{}",
+            outline("@ch1:duplicate", "First", minimal_fields()),
+            outline("@ch1:duplicate", "Second", minimal_fields())
+        );
+        let mut quests = parse_outline(&source).unwrap();
+        assert!(audit_and_layout(&mut quests).is_err());
+    }
+
 }
