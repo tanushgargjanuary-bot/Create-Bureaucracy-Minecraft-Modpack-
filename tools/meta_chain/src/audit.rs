@@ -210,8 +210,10 @@ fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<(
             }
         }
         if let Some(heated) = recipe.get("heated") {
-            if !heated.is_boolean() || machine != "mixing" {
-                return Err(format!("{id}: heated must be a boolean used only by mixing recipes").into());
+            let heated = heated.as_bool()
+                .ok_or_else(|| format!("{id}: heated must be boolean when present"))?;
+            if heated && machine != "mixing" {
+                return Err(format!("{id}: only mixing recipes may request heated processing").into());
             }
         }
         let build_schematic = recipe.get("build_schematic")
