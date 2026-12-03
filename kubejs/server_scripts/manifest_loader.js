@@ -46,7 +46,9 @@ ServerEvents.recipes(event => {
         registered = event.recipes.create.splashing(outputs[0], inputs[0])
         break
       case 'smoking':
-        registered = event.recipes.create.smoking(outputs[0], inputs[0])
+        // Smoker processing is a vanilla Minecraft recipe type exposed directly on RecipesEventJS.
+        // Create's Encased Fan can apply this recipe when supplied with fire/heat.
+        registered = event.smoking(outputs[0], inputs[0])
         break
       case 'pressing':
         registered = event.recipes.create.pressing(outputs.length === 1 ? outputs[0] : outputs, inputs[0])
