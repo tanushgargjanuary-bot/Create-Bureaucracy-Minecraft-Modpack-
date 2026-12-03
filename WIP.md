@@ -31,6 +31,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Extend the static audit to require all eight Crimson/Warped stem and hyphae cutting variants with six-plank outputs.
 - [x] Extend the static audit to require both bamboo-block variants and the plank-tag-to-four-sticks cutting recipe.
 - [x] Extend the static audit to enforce the 45-entry Chapter 1 contract, including flour washing and two-bread smoking output.
+- [x] Extend the static audit to lock the canonical manifest at 65 recipe entries, preventing unnoticed recipe-count drift.
 - [x] Extend the static audit to verify manual plank, stick and bread crafting removal plus raw iron/copper furnace and blasting gates.
 
 ### Automation pipeline and failsafes
