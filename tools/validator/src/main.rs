@@ -300,7 +300,16 @@ fn validate_dependencies(
     dependencies: &[(String, String)],
     stats: &mut Stats,
 ) {
-    validate_dependencies(&ids, &dependencies, &mut stats);}
+    for (dependency, source) in dependencies {
+        if !ids.contains_key(dependency) {
+            report_error(
+                stats,
+                Path::new(source),
+                format!("dependency '{dependency}' does not match any collected object ID"),
+            );
+        }
+    }
+}
 
 fn main() {
     let root = env::current_dir().unwrap_or_else(|err| {
