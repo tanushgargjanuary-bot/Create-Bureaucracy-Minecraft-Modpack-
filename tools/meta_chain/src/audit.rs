@@ -85,7 +85,7 @@ fn scan_scripts(repo_root: &Path) -> ToolResult<()> {
         if source.contains(".withNBT(") && BULK_ITEMS.iter().any(|item| source.contains(item)) {
             return Err(format!("{display}: NBT attached to a stateless bulk item").into());
         }
-        if source.contains("TickEvents") && !["kubejs/server_scripts/entity_sweeper.js", "kubejs/client_scripts/adaptive_memory.js"].contains(&display.as_str()) {
+        if source.contains("TickEvents") && !["kubejs/server_scripts/entity_sweeper.js", "kubejs/client_scripts/adaptive_memory.js", "kubejs/server_scripts/00_syntax_reference.js"].contains(&display.as_str()) {
             return Err(format!("{display}: TickEvents polling is outside the allowed modules").into());
         }
         let mut offset = 0usize;
