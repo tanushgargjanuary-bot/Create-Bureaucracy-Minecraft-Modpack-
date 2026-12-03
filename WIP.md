@@ -228,10 +228,10 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Lock in Chapters 7–9 Bulk Pallet Processing, demand-driven outpost sleep, and zero-NBT bulk-item standards in _RULES.md.
 - [x] Extend Meta-Chain Recipe LUT stage with static NBT hygiene scanning across KubeJS server/startup JavaScript files while preserving generated_recipe_lut.js output.
 - [x] Add Rust unit tests for .withNBT( detection, inline payload detection, comment exclusion, unlisted-item exclusion, and line reporting.
-- [ ] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml with the target Rust toolchain.
-- [ ] Run cargo run --release --manifest-path tools/meta_chain/Cargo.toml on a disposable pack copy; inspect generated LUT and all existing asset/model transformations before accepting output.
-- [ ] Add fixture coverage for template literals, multiline ItemStack construction, and project-specific NBT helper APIs discovered during runtime review.
-- [ ] Prototype and benchmark the Chapter 7 train wake/sleep control circuit; verify that a scheduled train wakes the outpost before arrival and that an unloaded full depot performs no local block-entity/entity simulation.
+- [x] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml with the target Rust toolchain. The template/multiline scanner fixtures pass in Meta-Chain Rust QA.
+- [ ] Run cargo run --release --manifest-path tools/meta_chain/Cargo.toml on the disposable checkout workflow; manually inspect the uploaded LUT, SNBT, texture and model diff before accepting any generated output. The workflow does not modify the PR.
+- [ ] Add fixtures for project-specific NBT helper APIs discovered during runtime review. Generic template interpolation, inert template text, multiline Item.of inline NBT, and multiline .withNBT helper-chain fixtures are now covered in Meta-Chain tests.
+- [ ] Prototype and benchmark the Chapter 7 train wake/sleep control circuit. `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md` documents the always-loaded relay-chunk constraint, pre-arrival wake, loaded-confirmation interlock and 95%/75% state machine; live train, chunk-boundary and no-ticking benchmark tests remain open.
 
 
 ## Low-Level Rust Meta-Chain & Hardware-Agnostic Stack
@@ -245,14 +245,14 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml in CI.
 - [x] Run native-kernel formatting and unit tests in Full Static Audit CI.
 - [x] Build the cdylib for the declared Windows x64 and Linux x64 targets and inspect the PE/ELF architecture plus exported C symbol. JNI remains deferred until Chapter 6 profiling proves a bottleneck.
-- [ ] Run Meta-Chain on a disposable pack copy; review generated integer LUT, minified SNBT previews, texture changes, and model changes.
+- [ ] Run Meta-Chain on a disposable pack copy; manually review the uploaded generated integer LUT, minified SNBT previews, texture changes, and model changes before accepting any output.
 - [ ] Verify the LUT's item-ID contract with a real KubeJS recipe consumer before wiring it into runtime lookups.
 - [ ] Validate every expanded performance mod against exact Forge 1.20.1 versions, side requirements, dependencies, and mixin conflicts.
-- [ ] Test gpu_guard.ps1 on NVIDIA, Intel/AMD-only, query-failure, and pre-existing-disabled-file scenarios.
+- [x] Test gpu_guard.ps1 on NVIDIA, Intel/AMD-only, query-failure, pre-existing-disabled-file and missing-mods-directory scenarios using mocked Windows PowerShell 5.1 adapters. Dedicated Windows Tooling Tests CI passed.
 - [ ] Benchmark MSPT, 1% low FPS, GC maximum pause, and dedicated VRAM against the documented workload rubric.
 
 ## Chapter 7 — The Metropolis
-- [ ] Begin multi-train gridlock management, scheduled chunk-loading, and train-triggered remote outpost wake/sleep design after the low-level toolchain validation gate.
+- [ ] Prototype multi-train gridlock management and scheduled chunk-loading. Initial train-triggered wake/sleep design is documented in `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md`; circuit prototyping, loaded relay commissioning and two-train contention remain open.
 
 
 ## Questbook UI & Release Packaging
@@ -279,7 +279,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Reconcile Corporate Hierarchy City Coin costs with the canonical `Quests.md`: the actual rung tasks are 500, 2,500, 15,000, and 50,000 coins, not the stale 25,000 / 50,000 / 100,000 values. Static contracts now lock costs, prerequisites, promotion items, and the seven repeatable paper reissues; in-game earning rate and progression balance remain open.
 - [ ] Run cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release, then validate the staged package and run the in-game benchmark harness.
 - [ ] Validate Create multi-output Cutting, Track Signal catalyst retention, Sequenced Assembly loop consumption, item IDs, FancyMenu v3 layout parsing, and KubeJS command/tooltip registration on the exact Forge 1.20.1 build.
-- [ ] Retain previously documented Chapter 6 cake-production and digital-storage integration work; do not mark the entire nine-chapter progression as runtime-complete until those gaps are closed.
+- [ ] Commission Chapter 6 cake production and optional digital-storage integration. `CHAPTER6_CAKE_AND_STORAGE_INTEGRATION.md` documents Charter-first progression, vanilla cake/Mechanical Crafter layout and optional Tom's Storage boundaries; bucket return, 32-cake buffer, terminal network and restart tests remain open.
 
 Release manifest target version is now 1.0.0-rc1; this is a release-candidate label, not evidence that runtime QA or the blocked City Coin quest costs have been resolved.
 
@@ -295,7 +295,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Document Quick Local Sync (No Git Clone), auto-discovery, -Force, -Rollback, token handling, and protected directories in README.
 - [ ] Run the script under Windows PowerShell 5.1; test saved path, each launcher root, ambiguous picker, public/private GitHub access, same-SHA fast path, and -Force.
 - [ ] Test successful deployment, injected copy failure auto-rollback, manual -Rollback without network, three-snapshot pruning, and absent-before-sync directories.
-- [ ] Test NVIDIA / non-NVIDIA / CIM-query-failure paths and rollback of active and pre-disabled Nvidium filenames.
+- [ ] Add explicit restore/rollback coverage for active and pre-disabled Nvidium filenames. The current GPU guard suite tests safe disable/no-overwrite behavior; it does not yet implement or test a restore command.
 - [ ] Test malformed/mismatched SNBT brackets, comment/string false positives, unauthorized tick-hook detection, and rejection of a tick hook even if a file is named entity_sweeper.js.
 
 
@@ -492,3 +492,21 @@ Deferrals and runtime boundaries:
 - CPU/IRQ affinity, Windows timer/GPU tuning, GraalVM/AppCDS flags, LinearReader world conversion, mod compatibility, FTB Quests Edit Mode, Forge recipe reloads, freight stations/chunk boundaries, Edict effects, and manual visual review of generated assets remain open.
 - The Steam Engine quest now checks for `create:steam_engine`; an item task cannot certify a Level 9 assembled engine.
 - Tom's Storage's corrected source ID is not a substitute for recipe reload against the exact installed 1.20.1 JAR.
+
+
+## Backlog batch 51–75 — implementation record
+
+See `BATCH_51_75_EXECUTION_LOG.md` for the audit trail.
+
+Completed or added source-level work:
+- Expanded the NBT scanner to distinguish inert template-literal text from executable `${...}` expressions; added multiline Item.of and .withNBT fixtures. Rust formatting and unit tests passed in Meta-Chain QA.
+- Refactored the GPU guard for injected/mockable adapter discovery; six Windows PowerShell 5.1 scenarios pass in the dedicated Windows Tooling Tests workflow.
+- Fixed the Chapter 6 Storage Charter / Item Vault cycle; aligned Precision Mechanism optional-terminal and cake buffer/delivery quests across canonical Markdown, generated SNBT and localization. The 24-entry Rust task contract checks the updated Chapter 4–6 records and Charter-first dependency.
+- Added `CHAPTER6_CAKE_AND_STORAGE_INTEGRATION.md` and `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md`. These are design/acceptance docs, not runtime sign-off.
+
+Still open:
+- Manual inspection of the disposable Meta-Chain generated-diff artifact and proof of the LUT contract with a live KubeJS/Create consumer.
+- Runtime-discovered project-specific NBT helper API fixtures, exact mod JAR compatibility and all Forge/FTB Quests/chunk/train/cake/terminal tests.
+- Chapter 7 circuit prototype, wake timing, two-train gridlock and MSPT benchmark.
+- GPU restore/rollback operation is not implemented; the current guard only preserves jars when disabling and refuses to overwrite an existing backup.
+- Host MSPT/1% lows/GC/VRAM and other hardware/JVM benchmarks remain unrun.
