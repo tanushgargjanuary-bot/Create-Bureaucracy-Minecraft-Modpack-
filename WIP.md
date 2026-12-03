@@ -297,3 +297,17 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 **Release status:** v1.0.0 compiler foundation is committed as implementation work. It is not runtime-complete and must not be tagged as a finished release until all unchecked integration and physics tests pass.
 
 - Meta-Chain recipe LUT now reads the JSON manifest; recipes with more than three independent inputs are explicitly skipped by the fixed three-input LUT (the four-input Capital Monument sequence is one such entry). The KubeJS manifest loader still registers those full recipes; the LUT is a helper, not the recipe authority.
+
+## Corporate Management Hierarchy — Seven Rungs
+
+- [x] Register six stateless promotion credentials and the Provincial Tribute item; Sovereign CEO Decree glows.
+- [x] Add gold/aqua tooltips describing promotion unlocks, reusable credential behavior, and off-screen workforce delegation.
+- [x] Add five manifest-driven Create recipes: Crew Boss ration delegation, Department Manager ration delegation, provincial imports, VP Council tribute conversion, and Sovereign CEO fuel-pallet assembly.
+- [x] Add dedicated Group 2 Corporate Hierarchy FTB Quests chapter with seven promotion rungs spanning Chapters 1–9 and seven repeatable Lost Promotion Reissue quests.
+- [x] Use deterministic FNV-1a 64-bit IDs for 14 quest nodes and their task/reward/command structures; verify no collisions against current chapter SNBT IDs.
+- [x] Extend /bureaucracy_bench kit 2–9 with corresponding promotion credentials and Provincial Tribute.
+- [ ] Validate item display names, Create recipe reload, catalyst-return behavior, FTB Quests dependencies/commands/repeatability, and Group 2 rendering in Forge 1.20.1.
+- [ ] Test FTB Chunks +8 force-load command reward with the installed FTB Chunks version.
+- [ ] Confirm all referenced Create/KubeJS item IDs exist in the shipped mod versions.
+
+**Implementation note:** Crew/Department ration delegation uses Create Mixing, not Cutting/Pressing, so the badge can be returned as an output. No NPCs, extra pathfinding entities, or worker AI scripts are added.
