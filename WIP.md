@@ -39,11 +39,11 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Build the first food and worker-supply production loop for the five-villager Outpost.
 - [x] Draft the Chapter 1 Smart Halt commissioning standard in `BLUEPRINT_MANIFEST.md`: Stockpile Switch at 95% -> Clutch -> restart at 75% -> Display Board showing exact text `!! OUTPUT FULL !!`.
 - [ ] Configure and test the filter, thresholds, redstone wiring, Display Link and Display Board in a printed Forge schematic.
-- [x] Static template contract uses a 16x16 Chapter 1 footprint and tests chunk-sized footprint dimensions plus in-bounds unique block positions.
+- [x] Chapter 1 structural template uses a 16x16 footprint, matching the project’s single-chunk template dimension requirement.
 - [ ] Print the Outpost template with the Schematicannon and verify its origin/placement aligns to the claimed FTB Chunks grid in-game.
-- [x] Add an explicit Smart Halt commissioning standard to the generated blueprint manifest: Stockpile Switch stop at 95%, Clutch disengagement, restart at 75%, and exact Display Board text `!! OUTPUT FULL !!`.
+- [x] Add a regression test that the generated blueprint manifest contains the 95%/75% commissioning steps, exact `!! OUTPUT FULL !!` warning, and manual block-entity/wiring caveats.
 - [x] Test that all nine structural template definitions include the Item Vault, Stockpile Switch, Clutch, Display Link and Display Board placement scaffold.
-- [x] Test the Chapter 1 Outpost's 16x16 footprint and ensure generated blueprint block positions are unique and within declared template bounds.
+- [x] Add regression coverage that generated blocks for all nine templates are unique and remain inside each declared footprint.
 
 ### Quests and rewards
 - [x] Draft the Chapter 1 FTB Quests Outpost chapter in `config/ftbquests/quests/chapters/chapter_1_the_outpost.snbt`.
@@ -67,11 +67,11 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Implement City Coin sequenced assembly with deploying and pressing steps.
 - [x] Gate Create brass mixing behind the Brass Industrial Permit and return the permit as a catalyst.
 - [x] Implement the Overtime Edict right-click effect: Haste II and Speed I for 60 minutes, consuming one edict.
-- [x] Source-level custom item texture generator tests verify PNG creation for registered items and preservation of authored textures.
+- [x] Source-level registry parser test verifies each registered custom item is returned exactly once.
 - [ ] Confirm custom item registration and generated texture loading in a clean Forge client.
 - [ ] Test minting and brass recipes in-world, including permit return and sequenced assembly completion.
 - [x] Extend the static recipe audit to require the two-stage City Coin Blank Scrip Deploying/Pressing sequence and the heated copper/zinc Brass Permit Mixing recipe with catalyst return.
-- [x] Add item-texture generator integration tests for generating icons from registered items and preserving existing authored PNGs.
+- [x] Add asset-generator integration tests for creating 16x16 PNGs from registered items and preserving authored PNGs.
 - [ ] Test Edict consumption, effects, duration, amplifier levels, and chat message.
 
 ## Shared validation and project hygiene
