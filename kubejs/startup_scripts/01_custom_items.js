@@ -74,4 +74,4 @@ StartupEvents.registry('item', event => {
     .displayName('Provincial Tax Tribute')
 })
 
- // TODO: AI_RESUME - Next step: Validate Chapter 7–9 item registration, pallet recipes, and sovereign edict in Forge 1.20.1.
+// TODO: AI_RESUME - Next step: Validate Chapter 7–9 item registration, pallet recipes, and sovereign edict in Forge 1.20.1.
