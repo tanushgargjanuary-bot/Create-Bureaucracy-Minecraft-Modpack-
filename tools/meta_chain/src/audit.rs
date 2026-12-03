@@ -117,6 +117,11 @@ fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()>
                     return Err(format!("{display}: banned gameplay tick-polling pattern '{pattern}'").into());
                 }
             }
+            for pattern in ["PathNavigation", "PathfinderMob", "MoveControl", "navigation.moveTo"] {
+                if source.contains(pattern) {
+                    return Err(format!("{display}: custom pathfinding NPC logic is prohibited ('{pattern}')").into());
+                }
+            }
         }
         let mut offset = 0usize;
         while let Some(index) = source[offset..].find(".keepIngredient(") {
