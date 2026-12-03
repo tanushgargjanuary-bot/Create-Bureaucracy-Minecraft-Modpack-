@@ -18,6 +18,7 @@
 | C-007 | Medium | Manifest audit checked namespaces and catalysts but did not fully validate supported machine types, required fields, counts, or sequenced-assembly step metadata. | Add deterministic manifest schema validation. |
 | C-008 | Medium | The audit scanned only selected files for unregistered custom item references and did not enforce single ownership of Create processing registrations. | Scan active KubeJS scripts and require manifest ownership for custom Create processing registrations. |
 | C-009 | High | WIP and AI Sync contained older implementation-era progress records that could be mistaken for current status. | Add this current matrix, refresh WIP summary, and label AI Sync history explicitly. |
+| C-010 | Medium | The full audit workflow exercised Meta-Chain but did not run the standalone offline validator or the experimental native-kernel tests. | Add validator format/test/run and native-kernel format/test steps to both CI and the local PowerShell audit runner. |
 
 ## Canonical architecture confirmed
 
