@@ -132,3 +132,14 @@ Passing Rust/JavaScript/TOML static checks proves repository consistency only. I
 - Corporate Hierarchy static checks lock seven rung order, cross-chapter prerequisites, costs, reward credentials, the Regional Governor elevated-permission command, and all seven repeatable paper reissues.
 - Canonical Corporate Hierarchy coin tasks are 500, 2,500, 15,000, and 50,000 City Coins. The previously recorded 25,000 / 50,000 / 100,000 figures were stale backlog text; the static audit now guards the current canonical values. Earning rate and player-facing balance remain open.
 - Runtime acceptance remains open for recipe reloads, Create assembly consumption/catalyst returns, FTB Quests Edit Mode, FTB Chunks command semantics, and real-world progression playability.
+
+
+## Quest compiler hardening and recipe LUT coherence
+
+- The canonical quest compiler now validates permanent slug namespaces and Chapter 1–9 numbering, lowercase identifier tokens, non-empty titles, item namespace/count syntax, required tasks/rewards, unique dependency declarations, self/missing/cyclic prerequisites, slash-prefixed command rewards, unique command/permission/repeatability fields, and explicit boolean values.
+- Elevated-permission rewards require an attached command. The Corporate Hierarchy static contract additionally locks the Regional Governor's exact FTB Chunks command and `elevate_perms: true`.
+- Quest generation preserves expected task semantics: repeatable tasks set `consume_items: false`; non-repeatable tasks set `consume_items: true`. FTB Quests Edit Mode and actual command execution remain unverified.
+- Compiler regression tests cover parser failure cases, dependency-graph errors, command reward constraints, explicit booleans, positive item counts, and generated repeatable/non-repeatable consumption fields.
+- The Sovereign CEO sequenced assembly now declares its three external ingredients in the manifest base-input list: Provincial Tribute, Sovereign CEO Decree, and City Coin. Its returned Decree is also marked as a catalyst.
+- The integer LUT builder de-duplicates a catalyst already present in a recipe's declared inputs, preventing the Sovereign CEO Decree from counting twice toward the helper's three-input limit. The helper still skips recipes with more than three distinct inputs; it is not runtime recipe authority.
+- These checks are source/compiler guarantees. They do not establish exact Create sequenced-assembly serializer behavior, successful Forge reload, or FTB Quests in-game correctness.
