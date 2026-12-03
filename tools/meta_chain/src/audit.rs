@@ -114,6 +114,9 @@ fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<(
         let outputs = recipe.get("outputs").and_then(|v| v.as_array()).ok_or_else(|| format!("{id}: outputs must be an array"))?;
         let catalyst = recipe.get("catalyst").and_then(|v| v.as_str());
         if let Some(catalyst) = catalyst {
+            if catalyst.starts_with("kubejs:") && !registry.contains(catalyst) {
+                return Err(format!("{id}: catalyst {catalyst} is not registered").into());
+            }
             if !outputs.iter().filter_map(|v| v.as_str()).any(|v| normalize_item(v) == catalyst) {
                 return Err(format!("{id}: catalyst {catalyst} is not returned in outputs").into());
             }
@@ -187,6 +190,33 @@ fn check_png_textures(repo_root: &Path) -> ToolResult<usize> {
     Ok(checked)
 }
 
+fn check_numeric_limits(repo_root: &Path) -> ToolResult<()> {
+    for root in [repo_root.join("config"), repo_root.join("schematics")] {
+        if !root.exists() { continue; }
+        for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
+            let path = entry.path();
+            if !entry.file_type().is_file() { continue; }
+            let extension = path.extension().and_then(|s| s.to_str()).unwrap_or_default();
+            if !["json", "snbt", "toml", "md", "txt"].contains(&extension) { continue; }
+            let source = fs::read_to_string(path)?;
+            for line in source.lines() {
+                for (key, limit) in [("maxBlocksMoved", 256u64), ("maxBogeyCount", 12u64)] {
+                    if let Some((_, value)) = line.split_once(key) {
+                        let digits = value.trim_start_matches(|c: char| !c.is_ascii_digit());
+                        if let Some(number) = digits.split(|c: char| !c.is_ascii_digit()).next().filter(|s| !s.is_empty()) {
+                            let parsed = number.parse::<u64>()?;
+                            if parsed > limit {
+                                return Err(format!("{}: {key} value {parsed} exceeds {limit}", path.display()).into());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn check_schematic_footprints(repo_root: &Path) -> ToolResult<usize> {
     let root = repo_root.join("schematics");
     if !root.exists() { return Ok(0); }
@@ -242,6 +272,7 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let ids = check_quest_ids(repo_root)?;
     let textures = check_png_textures(repo_root)?;
     let schematics = check_schematic_footprints(repo_root)?;
-    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} unique SNBT IDs, {} PNG textures <=64x64, {} schematic footprints <=32x32, banned API scan clean.", registry.len(), ids, textures, schematics);
+    check_numeric_limits(repo_root)?;
+    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} unique SNBT IDs, {} PNG textures <=64x64, {} schematic footprints <=32x32, maxBlocksMoved/maxBogeyCount limits, banned API scan clean.", registry.len(), ids, textures, schematics);
     Ok(())
 }
