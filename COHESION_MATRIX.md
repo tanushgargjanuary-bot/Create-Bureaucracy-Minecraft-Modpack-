@@ -61,7 +61,7 @@
 | First-world setup | `auto_setup.js` | Implemented, runtime validation pending | Verify FTB Chunks command syntax and 2x2 claim; Chunky remains operator-only |
 | Performance configs | `config/*.toml/json`, `_RULES.md` | Implemented, runtime validation pending | Verify option keys and mod compatibility on target client/server |
 | Optional host tuning | `tools/infrastructure/optional_extreme_tuning/` | Experimental/optional | Test only on target host; never make mandatory gameplay dependencies |
-| Windows sync engine | `tools/sync_pack.ps1`, `tools/sync_launcher/Program.cs` | PowerShell 5.1 parser + launcher build passed in #45; runtime validation pending | Test actual PowerShell 5.1 execution, launcher discovery, rollback and GPU integration |
+| Windows sync engine | `tools/sync_pack.ps1`, `tools/sync_launcher/Program.cs` | PowerShell 5.1 parser + launcher build passed in #49 on the CI-validated commit; runtime validation pending | Test actual PowerShell 5.1 execution, launcher discovery, rollback and GPU integration |
 | FancyMenu | `title_screen_layout.txt` | Implemented, runtime validation pending | Validate exact FancyMenu v3 syntax and layout in client |
 | Mod lockfile | No verified installed-mod inventory | Blocked by missing evidence/environment | Populate only from actual JARs and verified project identifiers |
 
