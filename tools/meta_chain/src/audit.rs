@@ -767,6 +767,103 @@ fn check_chapter_two_agriculture_contract(repo_root: &Path, markdown: &str) -> T
     Ok(CONTRACT.len())
 }
 
+fn check_chapter_four_to_six_key_task_contract(
+    repo_root: &Path,
+    markdown: &str,
+) -> ToolResult<usize> {
+    const CONTRACT: [(&str, u8, &str, &str, u64); 20] = [
+        ("@ch4:factory_07", 4, "763DCA5C18853400", "Add a steam engine", "create:steam_engine", 1),
+        ("@ch4:factory_12", 4, "763ACD5C18830342", "Install the stockpile switch", "create:stockpile_switch", 1),
+        ("@ch4:factory_13", 4, "763ACE5C188304F5", "Set 95 percent stop behavior", "create:clutch", 1),
+        ("@ch4:factory_14", 4, "763AC75C1882F910", "Set 75 percent resume behavior", "create:stockpile_switch", 1),
+        ("@ch4:factory_15", 4, "763AC85C1882FAC3", "Pair the Display Link", "create:display_link", 1),
+        ("@ch4:factory_16", 4, "763AC95C1882FC76", "Test the full-output warning", "create:display_board", 1),
+        ("@ch4:factory_18", 4, "763AD35C18830D74", "Add a safe junk allowlist", "create:brass_funnel", 2),
+        ("@ch5:railway_03", 5, "7847B3148517FA92", "Unlock train controls", "create:controls", 1),
+        ("@ch5:railway_04", 5, "7847AE148517F213", "Manufacture railway tracks", "create:track", 8),
+        ("@ch6:bureaucracy_02", 6, "941C5C4078AA7615", "Pack raw iron into freight crates", "kubejs:sealed_ore_crate", 1),
+        ("@ch6:bureaucracy_03", 6, "941C5B4078AA7462", "Unpack raw iron freight", "minecraft:raw_iron", 64),
+        ("@ch6:bureaucracy_04", 6, "941C564078AA6BE3", "Pack bread into ration crates", "kubejs:sealed_ration_crate", 1),
+        ("@ch6:bureaucracy_05", 6, "941C554078AA6A30", "Unpack ration freight", "minecraft:bread", 64),
+        ("@ch6:bureaucracy_07", 6, "941C574078AA6D96", "Supply paper for the book assembly line", "minecraft:paper", 2),
+        ("@ch6:bureaucracy_08", 6, "941C624078AA8047", "Press books at scale", "minecraft:book", 2),
+        ("@ch6:bureaucracy_09", 6, "941C614078AA7E94", "Build the Item Vault network", "create:item_vault", 8),
+        ("@ch6:bureaucracy_15", 6, "9418D94078A761A5", "Add Smart Halt to the warehouse", "create:clutch", 1),
+        ("@ch6:bureaucracy_16", 6, "9418D64078A75C8C", "Pair the warehouse Display Link", "create:display_link", 1),
+        ("@ch6:bureaucracy_17", 6, "9418D74078A75E3F", "Set 95 percent stop threshold", "create:stockpile_switch", 1),
+        ("@ch6:bureaucracy_18", 6, "9418DC4078A766BE", "Set 75 percent restart threshold", "create:stockpile_switch", 1),
+    ];
+    let chapter_4 = fs::read_to_string(
+        repo_root.join("config/ftbquests/quests/chapters/chapter_4_factory_district.snbt"),
+    )?;
+    let chapter_5 = fs::read_to_string(
+        repo_root.join("config/ftbquests/quests/chapters/chapter_5_railway_boom.snbt"),
+    )?;
+    let chapter_6 = fs::read_to_string(
+        repo_root.join("config/ftbquests/quests/chapters/chapter_6_bureaucracy.snbt"),
+    )?;
+    let language = fs::read_to_string(repo_root.join("config/ftbquests/quests/lang/en_us.snbt"))?;
+
+    for (slug, chapter_number, id, title, item, count) in CONTRACT {
+        let chapter = match chapter_number {
+            4 => &chapter_4,
+            5 => &chapter_5,
+            6 => &chapter_6,
+            _ => return Err(format!("unsupported chapter in task contract: {chapter_number}").into()),
+        };
+        let header_prefix = format!("### {slug} [");
+        let header_start = markdown
+            .find(&header_prefix)
+            .ok_or_else(|| format!("canonical quest is missing: {slug}"))?;
+        let header_end = markdown[header_start..]
+            .find('\n')
+            .map(|offset| header_start + offset)
+            .ok_or_else(|| format!("canonical quest header is malformed: {slug}"))?;
+        let header = &markdown[header_start..header_end];
+        if !header.ends_with(title) {
+            return Err(format!("{slug}: expected title '{title}', found '{header}'").into());
+        }
+        let source_section = markdown[header_end..]
+            .split("\n### ")
+            .next()
+            .unwrap_or_default();
+        let expected_task = format!("task: {item} x {count}");
+        if !source_section.lines().take(4).any(|line| line.trim() == expected_task) {
+            return Err(format!("{slug}: canonical task does not require {item} x {count}").into());
+        }
+
+        let marker = format!("id: \"{id}\"");
+        let id_offset = chapter
+            .find(&marker)
+            .ok_or_else(|| format!("generated chapter {chapter_number} is missing {slug} ({id})"))?;
+        let block_start = chapter[..id_offset]
+            .rfind("\n  {\n")
+            .map(|offset| offset + 1)
+            .ok_or_else(|| format!("generated quest {slug} has no top-level block"))?;
+        let block_end = chapter[id_offset..]
+            .find("\n  }\n")
+            .map(|offset| id_offset + offset)
+            .ok_or_else(|| format!("generated quest {slug} has no closing block"))?;
+        let block = &chapter[block_start..block_end];
+        let task_section = block
+            .split("    rewards: [")
+            .next()
+            .ok_or_else(|| format!("generated quest {slug} has no rewards section"))?;
+        if !task_section.contains(&format!("id: \"{item}\""))
+            || !task_section.contains(&format!("count: {count}L"))
+        {
+            return Err(format!(
+                "generated quest {slug} does not match canonical task {item} x {count}"
+            )
+            .into());
+        }
+        if !language.contains(&format!("quest.{id}.title: \"{title}\"")) {
+            return Err(format!("quest localization is missing or stale for {slug}").into());
+        }
+    }
+    Ok(CONTRACT.len())
+}
+
 fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
     let manifest: serde_json::Value = serde_json::from_str(&fs::read_to_string(
         repo_root.join("config/bureaucracy/recipes_manifest.json"),
@@ -1841,6 +1938,7 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     check_manifest(repo_root, &registry)?;
     let chapter_one_recipes = check_chapter_one_processing_contract(repo_root)?;
     let chapter_two_agriculture = check_chapter_two_agriculture_contract(repo_root, &markdown)?;
+    let chapter_four_to_six_tasks = check_chapter_four_to_six_key_task_contract(repo_root, &markdown)?;
     check_chapter_three_minting_contract(repo_root)?;
     let late_chapter_recipes = check_late_chapter_processing_contract(repo_root)?;
     check_quest_artifact_coherence(repo_root, &markdown)?;
@@ -1868,15 +1966,15 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let textures = check_png_textures(repo_root)?;
     let schematics = check_schematic_footprints(repo_root)?;
     check_numeric_limits(repo_root)?;
-    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} Chapter 1 recipes, {} Chapter 2 agriculture quest artifacts, Chapter 3 minting/catalyst contract, {} late-chapter/management recipe contracts, 14 Corporate Hierarchy rung/reissue contracts, {} unique SNBT IDs, {} PNG textures <=64x64, {} schematic footprints <=32x32, maxBlocksMoved/maxBogeyCount limits, banned API scan clean.", registry.len(), chapter_one_recipes, chapter_two_agriculture, late_chapter_recipes, ids, textures, schematics);
+    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} Chapter 1 recipes, {} Chapter 2 agriculture quest artifacts, {} Chapter 4–6 milestone quest artifacts, Chapter 3 minting/catalyst contract, {} late-chapter/management recipe contracts, 14 Corporate Hierarchy rung/reissue contracts, {} unique SNBT IDs, {} PNG textures <=64x64, {} schematic footprints <=32x32, maxBlocksMoved/maxBogeyCount limits, banned API scan clean.", registry.len(), chapter_one_recipes, chapter_two_agriculture, chapter_four_to_six_tasks, late_chapter_recipes, ids, textures, schematics);
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::{
-        check_chapter_two_agriculture_contract, check_corporate_quest_contract,
-        check_late_chapter_processing_contract,
+        check_chapter_four_to_six_key_task_contract, check_chapter_two_agriculture_contract,
+        check_corporate_quest_contract, check_late_chapter_processing_contract,
     };
     use std::path::Path;
 
@@ -1889,6 +1987,14 @@ mod tests {
 
     fn canonical_quests() -> &'static str {
         include_str!("../../../config/bureaucracy/Quests.md")
+    }
+
+    #[test]
+    fn chapters_four_to_six_key_tasks_match_generated_quests_and_localization() {
+        assert_eq!(
+            check_chapter_four_to_six_key_task_contract(repo_root(), canonical_quests()).unwrap(),
+            20
+        );
     }
 
     #[test]
