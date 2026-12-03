@@ -342,7 +342,8 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Historical baseline: Full Static Audit #29 passed Clippy, tests, Meta-Chain audit, Biome, and Taplo (pre-cohesion commit `be03e913`).
 - [x] Historical baseline: Meta-Chain Rust QA #42 passed release staging and artifact upload (`47044067306`, pre-cohesion commit `8471718`).
 - [ ] Generate per-manifest-entry physical Create schematics and BOM; current nine assets remain chunk-aligned structural layout templates, not working contraptions.
-- [ ] Implement `/bureaucracy_bench verify_all` only after exact StructureTemplateManager and inventory-inspection APIs are verified against installed KubeJS/Forge; do not fake physics results.
+- [x] Add operator-only `/bureaucracy_bench verify_all` for registered-item, manifest-reference, and generated quest/schematic artifact presence checks.
+- [ ] Extend `verify_all` with live StructureTemplateManager placement and inventory/physics checks only after exact APIs are verified against installed KubeJS/Forge; do not fake physics results.
 - [ ] Verify the FTB Chunks +8 command reward, Create catalyst return, recipe reload, and FTB Quests Group 2 rendering in-game.
 - [ ] Populate a mod lockfile only after a real Forge 1.20.1 mods directory or verified project slugs/IDs are supplied.
 - [ ] Validate FancyMenu v3 syntax in the installed client.
