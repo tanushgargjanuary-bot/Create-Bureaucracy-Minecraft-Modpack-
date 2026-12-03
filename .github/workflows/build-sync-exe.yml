@@ -7,6 +7,11 @@ on:
       - "tools/sync_pack.ps1"
       - "tools/sync_launcher/**"
       - ".github/workflows/build-sync-exe.yml"
+  pull_request:
+    paths:
+      - "tools/sync_pack.ps1"
+      - "tools/sync_launcher/**"
+      - ".github/workflows/build-sync-exe.yml"
   workflow_dispatch:
 
 permissions:
@@ -37,6 +42,7 @@ jobs:
           if (-not (Test-Path "dist\BureaucracySync.exe")) { throw "The EXE was not produced." }
 
       - name: Publish latest Windows executable
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: sync-latest
