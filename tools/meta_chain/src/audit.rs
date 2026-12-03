@@ -482,7 +482,7 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     if !readme.contains("COHESION_MATRIX.md")
         || !readme.contains("COHESION_PROCESS_PROMPT.md")
         || !wip.contains("COHESION_AUDIT_REPORT.md")
-        || !sync.contains("chronological history")
+        || !sync.contains("Historical log note")
         || !matrix.contains("227 canonical entries")
         || !matrix.contains("65 entries")
         || !prompt.contains("Mandatory source-of-truth hierarchy")
