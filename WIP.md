@@ -274,7 +274,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Add FancyMenu v3 dark-slate title layout with centered title, live CPU/GPU telemetry, and hidden branding/splash widgets.
 - [x] Add permission-level-2 /bureaucracy_bench kit 1–9 and Spark profile subcommands.
 - [x] Preserve the existing Governance Shop E-prefixed IDs; they do not collide with Chapters 4 or 9.
-- [ ] Resolve the 25,000 / 50,000 / 100,000 City Coin quest costs: they exceed a single 2,304-coin ordinary inventory batch. FTB Quests can accept repeated submissions, but the current kit supplies only 64 coins and does not make those payments quick to test.
+- [x] Reconcile Corporate Hierarchy City Coin costs with the canonical `Quests.md`: the actual rung tasks are 500, 2,500, 15,000, and 50,000 coins, not the stale 25,000 / 50,000 / 100,000 values. Static contracts now lock costs, prerequisites, promotion items, and the seven repeatable paper reissues; in-game earning rate and progression balance remain open.
 - [ ] Run cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release, then validate the staged package and run the in-game benchmark harness.
 - [ ] Validate Create multi-output Cutting, Track Signal catalyst retention, Sequenced Assembly loop consumption, item IDs, FancyMenu v3 layout parsing, and KubeJS command/tooltip registration on the exact Forge 1.20.1 build.
 - [ ] Retain previously documented Chapter 6 cake-production and digital-storage integration work; do not mark the entire nine-chapter progression as runtime-complete until those gaps are closed.
@@ -409,3 +409,27 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Update adaptive memory option access to the Minecraft 1.20.1 `OptionInstance()` accessors.
 - [ ] Run Meta-Chain, offline validator, Biome, Taplo, and Windows PowerShell CI on the new head.
 - [ ] Run `/bureaucracy_bench verify_all` in a Forge 1.20.1 instance after generating/copying schematic NBT outputs; then verify actual quest progression and schematic physics in-game.
+
+
+## Latest implementation batch — 2026-12-03 (continued): late-game contracts
+
+- [x] Lock Chapter 4 andesite-alloy pressing to one iron sheet in the canonical manifest.
+- [x] Lock Chapter 4 gravel splashing to one flint in the canonical manifest.
+- [x] Lock Chapter 5 track sequenced assembly to smooth-stone-slab and iron-nugget inputs with eight tracks as output.
+- [x] Lock Chapter 6 ore-crate packing to 64 raw iron per sealed crate.
+- [x] Lock Chapter 6 ore-crate unpacking to exactly 64 raw iron.
+- [x] Lock Chapter 6 ration-crate packing to 64 bread per sealed crate.
+- [x] Lock Chapter 6 ration-crate unpacking to exactly 64 bread.
+- [x] Lock Chapter 6 book assembly to two leather/paper Deploying steps followed by Pressing, yielding two books.
+- [x] Lock Chapter 7 alloy-pallet packing to 32 brass ingots plus 32 sturdy sheets.
+- [x] Lock Chapter 7 alloy-pallet unpacking to the exact 32 + 32 component return.
+- [x] Lock Chapter 8 fuel-pallet packing to 32 coal blocks plus 32 dried-kelp blocks.
+- [x] Lock Chapter 8 fuel-pallet unpacking to the exact 32 + 32 component return.
+- [x] Lock Chapter 9 Monument Core inputs, output, transitional railway casing, and four-loop count.
+- [x] Lock the Monument Core's four ordered Deploying/Pressing sequence stages and exact inputs.
+- [x] Lock Crew Boss ration Mixing to return the Crew Boss Badge catalyst.
+- [x] Lock Department Manager ration Mixing to return the Department Manager Seal catalyst.
+- [x] Lock Regional Governor imports to consume 16 City Coins and return the Governor Commission catalyst.
+- [x] Lock VP tribute conversion to return the VP Council Charter catalyst and produce the defined coin/pallet output.
+- [x] Lock Sovereign CEO fuel assembly to deploy the CEO Decree and City Coin inputs, then return the decree catalyst.
+- [x] Lock the seven Corporate Hierarchy rungs, their canonical prerequisites/costs/rewards, command permission, and seven repeatable paper reissues.
