@@ -24,8 +24,8 @@ Players can physically mine and build for decoration, but manual labor is not in
 ## 2. Hardcoded System Mechanics & Failsafes
 
 BANNED MOD: MineColonies. STRICT REQUIREMENT: Villager Workers. The food-strike AI is native to the Villager Workers mod and must not be scripted via KubeJS.
-* **Starter Kit:** First login grants a Create Wrench, Hand Crank, Mechanical Saw, 32 Oak Planks, 16 Andesite Alloy, 16 Bread, 2 Villager Spawn Eggs, and 2 Emerald Blocks. This is the implemented first-login starter kit.
-* **Battery Mode:** Villager Workers' native food-strike AI handles starvation: workers strike ("Zzz") and factories halt until food is restored. Do not reimplement this behavior in KubeJS.
+* **Starter Kit:** The first-login script grants a Create Wrench, Hand Crank, Mechanical Saw, 32 Oak Planks, 16 Andesite Alloy, 16 Bread, 2 Villager Spawn Eggs, and 2 Emerald Blocks. Fresh-world delivery, repeat-login idempotency, and inventory-full handling still require Forge runtime validation.
+* **Battery Mode:** The design relies on Villager Workers' native food-strike AI: workers should strike ("Zzz") and factories should halt until food is restored. Verify this behavior in the exact installed mod build; do not reimplement it in KubeJS.
 * **Smart Halt (No Spills) design standard:** Factory blueprints are intended to use a Stockpile Switch (95% stop / 75% resume) wired to a Clutch, plus a Display Board showing "!! OUTPUT FULL !!". Current NBT files are structural templates; the working block-entity filters and redstone wiring still require in-game setup and validation.
 * **Chunk Grid:** Blueprints are strict 16x16 or 32x32 grids to align with FTB Chunks force-loading.
 
