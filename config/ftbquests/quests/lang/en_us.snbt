@@ -2,46 +2,15 @@
   chapter_group.0000000000000001.title: "Main Progression"
   chapter_group.0000000000000002.title: "Governance & Edicts"
 
-  quest.1000000000000001.quest_subtitle: "Manual crafting is economically dead. Inspect your starting tools."
-  quest.1000000000000002.quest_subtitle: "Power the Mechanical Saw with a Hand Crank to cut logs into 6 planks."
-  quest.1000000000000003.quest_subtitle: "Furnaces cannot smelt raw ores. Crush raw iron in a Millstone and wash it with an Encased Fan."
-  quest.1000000000000004.quest_subtitle: "Hire Villager Workers. Remember: if bread runs out, they go on strike—they never die."
-  quest.1000000000000005.quest_subtitle: "Submit your initial industrial surplus to receive your Stamped Outpost Charter."
-
-  quest.2000000000000001.quest_subtitle: "Retire the hand crank. Upgrade to automated Water Wheels."
-  quest.2000000000000002.quest_subtitle: "Use your Stamped Charter to craft the Schematicannon and automate building."
-  quest.2000000000000003.quest_subtitle: "Mill wheat into flour, wash into dough, and bulk-smoke into 2x bread."
-  quest.2000000000000004.quest_subtitle: "Every 16x16 blueprint must cut its Clutch at 95% storage and display '!! OUTPUT FULL !!'."
-  quest.2000000000000005.quest_subtitle: "Prove sustained food and casing production to authorize town minting."
-
-  quest.3000000000000001.quest_subtitle: "Automate sugar cane and ink to produce Blank Scrips."
-  quest.3000000000000002.quest_subtitle: "Build a Sequenced Assembly line deploying gold nuggets onto Blank Scrips and pressing them into City Coins."
-  quest.3000000000000003.quest_subtitle: "Pay 1,000 City Coins to acquire the Brass Permit (acts as a non-consumed basin catalyst)."
-  quest.3000000000000004.quest_subtitle: "Heat-mix Copper, Zinc, and your Brass Permit to enter true industrial automation."
 
 
-  quest.4000000000000001.quest_subtitle: "Water wheels cannot power a true factory. Purchase a Boiler License to legally construct Steam Engines."
-  quest.4000000000000002.quest_subtitle: "Build a Level 9 Steam Engine. You will need water pumps, fluid tanks, and a steady supply of combustible fuel."
-  quest.4000000000000003.quest_subtitle: "Set up a Sequenced Assembly line. Deploy a cogwheel, deploy a large cogwheel, and press an iron nugget onto a gold sheet."
-  quest.4000000000000004.quest_subtitle: "Mass-produce precision components to secure your Railway Construction Charter."
-
-  quest.5000000000000001.quest_subtitle: "Long-distance belts cause server lag and border disputes. Purchase a Railway Charter to authorize regional rail."
-  quest.5000000000000002.quest_subtitle: "Crush Obsidian, spout with Lava, and press into Sturdy Sheets for heavy locomotive casings."
-  quest.5000000000000003.quest_subtitle: "Automate Sequenced Assembly of Train Tracks and assemble your first locomotive."
-  quest.5000000000000004.quest_subtitle: "Automate a scheduled cargo train between an outpost and your Factory District. Reminder: keep maxBogeyCount <= 12."
-  quest.5000000000000005.quest_subtitle: "Deliver bulk regional freight to unlock Chapter 6: Bureaucracy & Mass Storage."
-
-  quest.6000000000000001.quest_subtitle: "Loose items on long belts kill server TPS. Compact 64x Raw Iron and 64x Bread into Sealed Freight Crates."
-  quest.6000000000000002.quest_subtitle: "High-tier Villager Workers and municipal clerks demand Books and Cakes to keep the bureaucracy running."
-  quest.6000000000000003.quest_subtitle: "Pay 10,000 City Coins to authorize centralized Item Vaults and Inventory Terminals."
-  quest.6000000000000004.quest_subtitle: "Replace chest walls with Create Item Vaults and Smart Halt Stockpile Switches (95% upper / 75% lower)."
-  quest.6000000000000005.quest_subtitle: "Submit compressed freight and municipal reserves to unlock Chapter 7: The Metropolis."
 
 
-  quest.8000000000000002.quest_subtitle: "Wire Stockpile Switches (95%/75%) to Redstone Links so full remote depots halt ticks until drained."
 
-  quest.9000000000000001.quest_subtitle: "Feed compressed solid-fuel pallets into massive Blaze Burner arrays driving Level 9 Steam Engines."
-  quest.9000000000000004.quest_subtitle: "Submit the complete industrial output of your civilization to achieve total automation sovereignty."
+
+
+
+
   chapter.1000000000000000.title: "Chapter 1 — The Outpost"
   chapter.2000000000000000.title: "Chapter 2 — The Hamlet"
   chapter.3000000000000000.title: "Chapter 3 — The Town"
