@@ -79,7 +79,12 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Validate recipe serialization and 64-item input/output counts in the installed Create + KubeJS Create builds.
 - [ ] Validate `Client.options` OptionInstance access and all three RAM tiers in a Forge 1.20.1 client.
 - [x] Run `tools/validator` formatting, tests, and repository validation in the Full Static Audit CI/local runner.
-- [ ] Add focused validator fixtures for asset warnings, config-limit failures, malformed SNBT strings, and dependency errors.
+- [x] Validator fixture: SNBT bracket-like characters inside quoted text are ignored.
+- [x] Validator fixture: unterminated SNBT strings are reported.
+- [x] Validator fixture: duplicate structural IDs across separate files are reported.
+- [x] Validator fixture: dependencies that do not resolve to a structural ID are reported.
+- [x] Validator fixture: Create maxBlocksMoved=256 is accepted and 257 is rejected.
+- [x] Validator fixture: a PNG larger than 65,536 bytes emits a VRAM warning.
 - [ ] Confirm GraalVM Shenandoah/AppCDS support and compatibility of Radium Reforged, Smooth Chunk Save, Chunk Sending, and Spark with the packaged Forge 1.20.1 mod list.
 
 
@@ -117,7 +122,15 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Run on a copy of the complete pack first; inspect image/model diffs because the squasher and culler overwrite source assets in place.
 - [ ] Confirm the generated LUT's fixed entries match the live progression recipes and integrate `getO1Recipe` into an actual recipe consumer only after validating the KubeJS runtime/API.
 - [ ] Validate culled block models in Minecraft; interior-face removal is a geometry heuristic and may alter intentional internal surfaces.
-- [ ] Add representative fixture tests for aspect-ratio preservation, nearest-neighbor resizing, all six face directions, border preservation, and malformed model JSON.
+- [x] VRAM fixture: landscape textures retain aspect ratio when reduced to the 64px bound.
+- [x] VRAM fixture: portrait textures retain aspect ratio when reduced to the 64px bound.
+- [x] VRAM fixture: nearest-neighbor resizing does not blend source colors.
+- [x] VRAM fixture: textures already within the bound are not rewritten.
+- [x] VRAM fixture: extreme landscape and portrait ratios retain a minimum one-pixel dimension and never exceed 64px.
+- [x] Mesh fixture: all six interior face directions are eligible for culling and removed in a model fixture.
+- [x] Mesh fixture: configured interior faces with both texture and cullface metadata are preserved.
+- [x] Mesh fixture: unconfigured faces touching the outer block boundary are preserved.
+- [x] Mesh fixture: malformed JSON is rejected without overwriting the original model.
 
 
 
