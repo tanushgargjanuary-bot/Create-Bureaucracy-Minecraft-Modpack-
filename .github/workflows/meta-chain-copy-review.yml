@@ -43,6 +43,7 @@ jobs:
         run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --generate
 
       - name: Capture generated diff and visual-review files
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
