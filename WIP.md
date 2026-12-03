@@ -253,13 +253,13 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Add GitHub commit-SHA fast path, optional GITHUB_TOKEN / secure masked prompt persistence, -Force and -Rollback.
 - [x] Snapshot config/kubejs/resourcepacks/schematics, retain the newest three snapshots, and automatically restore on extraction, copy, or integrity failure; snapshots retain the previous branch/SHA and rollback restores that state to avoid stale fast-path skips.
 - [x] Restrict archive overlay to config/kubejs/resourcepacks/schematics; preserve saves, options.txt, servers.dat, and mod binaries.
-- [x] Add reversible Nvidium GPU guard filename state, SNBT ordered-bracket audit, and LevelEvents.tick policy audit outside entity_sweeper.js.
+- [x] Add reversible Nvidium GPU guard filename state, SNBT ordered-bracket audit, and a LevelEvents.tick policy audit across every gameplay script; no entity_sweeper.js exception.
 - [x] Add javaw.exe detection and clipboard /reload helper.
 - [x] Document Quick Local Sync (No Git Clone), auto-discovery, -Force, -Rollback, token handling, and protected directories in README.
 - [ ] Run the script under Windows PowerShell 5.1; test saved path, each launcher root, ambiguous picker, public/private GitHub access, same-SHA fast path, and -Force.
 - [ ] Test successful deployment, injected copy failure auto-rollback, manual -Rollback without network, three-snapshot pruning, and absent-before-sync directories.
 - [ ] Test NVIDIA / non-NVIDIA / CIM-query-failure paths and rollback of active and pre-disabled Nvidium filenames.
-- [ ] Test malformed/mismatched SNBT brackets, comment/string false positives, unauthorized LevelEvents.tick detection, and entity_sweeper.js exclusion.
+- [ ] Test malformed/mismatched SNBT brackets, comment/string false positives, unauthorized tick-hook detection, and rejection of a tick hook even if a file is named entity_sweeper.js.
 
 
 ## One-Click Sync Executable
