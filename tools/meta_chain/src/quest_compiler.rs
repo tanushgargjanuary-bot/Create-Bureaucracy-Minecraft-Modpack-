@@ -349,6 +349,12 @@ mod tests {
         assert_eq!(quests.iter().filter(|quest| quest.chapter <= 9).count(), 198);
         assert_eq!(quests.iter().filter(|quest| quest.chapter == 10).count(), 15);
         assert_eq!(quests.iter().filter(|quest| quest.chapter == 11).count(), 14);
+        let crew_boss = quests.iter().find(|quest| quest.slug == "@corp:rung_2_crew_boss").unwrap();
+        assert_eq!(crew_boss.tasks.len(), 2);
+        let emergency = quests.iter().find(|quest| quest.slug == "@gov:emergency_starter_kit").unwrap();
+        assert_eq!(emergency.rewards.len(), 4);
+        let governor = quests.iter().find(|quest| quest.slug == "@corp:rung_5_regional_governor").unwrap();
+        assert!(governor.command.is_some() && governor.elevate_perms);
         audit_and_layout(&mut quests).unwrap();
     }
 }
