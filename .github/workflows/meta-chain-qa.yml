@@ -36,9 +36,19 @@ jobs:
         run: cargo fmt --manifest-path tools/meta_chain/Cargo.toml
       - name: Unit tests
         run: cargo test --manifest-path tools/meta_chain/Cargo.toml
-      - name: Build and stage release layouts
-        run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release
+      - name: Build and stage release layouts when installed mods are supplied
+        id: release
+        shell: bash
+        run: |
+          if [ -d mods ] && find mods -maxdepth 1 -type f -iname '*.jar' -print -quit | grep -q .; then
+            cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release --mods-dir mods
+            echo "staged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "staged=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release staging skipped: this checkout has no installed mods/*.jar directory."
+          fi
       - name: Upload generated release layouts
+        if: steps.release.outputs.staged == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: bureaucracy-release-layouts
