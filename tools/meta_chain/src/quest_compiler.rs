@@ -14,8 +14,9 @@ struct Quest {
     requires: Vec<String>,
     task_item: String,
     task_count: u64,
-    reward_item: String,
-    reward_count: u64,
+    rewards: Vec<(String, u64)>,
+    command: Option<String>,
+    elevate_perms: bool,
     repeatable: bool,
     id: u64,
     depth: usize,
@@ -69,7 +70,7 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
     let mut current_line = 0usize;
     let flush = |current: &mut Option<Quest>, quests: &mut Vec<Quest>| -> ToolResult<()> {
         if let Some(quest) = current.take() {
-            if quest.task_item.is_empty() || quest.reward_item.is_empty() {
+            if quest.task_item.is_empty() || quest.rewards.is_empty() {
                 return Err(format!("{} is missing task or reward", quest.slug).into());
             }
             quests.push(quest);
@@ -94,7 +95,7 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
             }
             let title = rest[close + 1..].trim().to_owned();
             if title.is_empty() { return Err(format!("line {line_no}: quest title is empty").into()); }
-            let chapter = if slug.starts_with("@gov:") { 10 } else {
+            let chapter = if slug.starts_with("@gov:") { 10 } else if slug.starts_with("@corp:") { 11 } else {
                 let suffix = slug.strip_prefix("@ch").ok_or_else(|| format!("line {line_no}: expected @chN:slug"))?;
                 let number = suffix.split(':').next().ok_or("missing chapter number")?.parse::<usize>()?;
                 if !(1..=9).contains(&number) { return Err(format!("line {line_no}: chapter must be 1..9").into()); }
@@ -103,8 +104,8 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
             current_line = line_no;
             current = Some(Quest {
                 slug, chapter, kind, title, requires: Vec::new(),
-                task_item: String::new(), task_count: 0, reward_item: String::new(),
-                reward_count: 0, repeatable: false, id: 0, depth: 0, x: 0.0, y: 0.0,
+                task_item: String::new(), task_count: 0, rewards: Vec::new(), command: None,
+                elevate_perms: false, repeatable: false, id: 0, depth: 0, x: 0.0, y: 0.0,
             });
         } else if let Some(quest) = current.as_mut() {
             if let Some(value) = line.strip_prefix("requires:") {
@@ -114,7 +115,11 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
                 quest.task_item = item; quest.task_count = count;
             } else if let Some(value) = line.strip_prefix("reward:") {
                 let (item, count) = parse_item_count(value.trim(), line_no)?;
-                quest.reward_item = item; quest.reward_count = count;
+                quest.rewards.push((item, count));
+            } else if let Some(value) = line.strip_prefix("command:") {
+                quest.command = Some(value.trim().to_owned());
+            } else if line == "elevate_perms: true" {
+                quest.elevate_perms = true;
             } else if line == "repeatable: true" {
                 quest.repeatable = true;
             }
@@ -136,10 +141,23 @@ fn audit_and_layout(quests: &mut [Quest]) -> ToolResult<()> {
         if let Some(previous) = ids.insert(quest.id, quest.slug.clone()) {
             return Err(format!("FNV-1a quest ID collision: {previous} and {}", quest.slug).into());
         }
-        for (suffix, label) in [("#task", "task"), ("#reward", "reward")] {
+        for (suffix, label) in [("#task", "task")] {
             let id = fnv1a64(&format!("{}{}", quest.slug, suffix));
             if let Some(previous) = ids.insert(id, format!("{} {label}", quest.slug)) {
                 return Err(format!("FNV-1a structural ID collision: {previous} and {} {label}", quest.slug).into());
+            }
+        }
+        for (index, _) in quest.rewards.iter().enumerate() {
+            let suffix = if index == 0 { "#reward".to_owned() } else { format!("#reward#{index}") };
+            let id = fnv1a64(&format!("{}{suffix}", quest.slug));
+            if let Some(previous) = ids.insert(id, format!("{} reward {index}", quest.slug)) {
+                return Err(format!("FNV-1a structural ID collision: {previous} and {} reward {index}", quest.slug).into());
+            }
+        }
+        if quest.command.is_some() {
+            let id = fnv1a64(&format!("{}#command", quest.slug));
+            if let Some(previous) = ids.insert(id, format!("{} command", quest.slug)) {
+                return Err(format!("FNV-1a structural ID collision: {previous} and {} command", quest.slug).into());
             }
         }
     }
@@ -206,10 +224,17 @@ fn render_quest(quest: &Quest, slug_index: &BTreeMap<String, u64>) -> String {
     out.push_str("    tasks: [\n      {\n");
     out.push_str(&format!("        id: \"{:016X}\"\n        type: \"item\"\n        item: {{ count: 1, id: {} }}\n        count: {}L\n        consume_items: {}\n",
         fnv1a64(&format!("{}#task", quest.slug)), snbt_quote(&quest.task_item), quest.task_count, if quest.repeatable { "true" } else { "false" }));
-    out.push_str("      }\n    ]\n    rewards: [\n      {\n");
-    out.push_str(&format!("        id: \"{:016X}\"\n        type: \"item\"\n        item: {{ count: {}, id: {} }}\n",
-        fnv1a64(&format!("{}#reward", quest.slug)), quest.reward_count, snbt_quote(&quest.reward_item)));
-    out.push_str("      }\n    ]\n  }\n");
+    out.push_str("      }\n    ]\n    rewards: [\n");
+    for (index, (item, count)) in quest.rewards.iter().enumerate() {
+        let suffix = if index == 0 { "#reward".to_owned() } else { format!("#reward#{index}") };
+        out.push_str(&format!("      {{\n        id: \"{:016X}\"\n        type: \"item\"\n        item: {{ count: {}, id: {} }}\n      }}\n",
+            fnv1a64(&format!("{}{suffix}", quest.slug)), count, snbt_quote(item)));
+    }
+    if let Some(command) = &quest.command {
+        out.push_str(&format!("      {{\n        id: \"{:016X}\"\n        type: \"command\"\n        command: {}\n        elevate_perms: {}\n      }}\n",
+            fnv1a64(&format!("{}#command", quest.slug)), snbt_quote(command), quest.elevate_perms));
+    }
+    out.push_str("    ]\n  }\n");
     out
 }
 
@@ -217,12 +242,13 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let outline_path = repo_root.join("config/bureaucracy/Quests.md");
     let source = fs::read_to_string(&outline_path)?;
     let mut quests = parse_outline(&source)?;
-    if quests.len() != 210 {
-        return Err(format!("expected exactly 210 quests (198 chapter + 12 governance), found {}", quests.len()).into());
+    if quests.len() != 227 {
+        return Err(format!("expected 227 quests (198 chapter + 15 governance + 14 corporate), found {}", quests.len()).into());
     }
     let main_count = quests.iter().filter(|quest| quest.chapter <= 9).count();
     let governance_count = quests.iter().filter(|quest| quest.chapter == 10).count();
-    if main_count != 198 || governance_count != 12 { return Err("quest chapter distribution must be 198 + 12".into()); }
+    let corporate_count = quests.iter().filter(|quest| quest.chapter == 11).count();
+    if main_count != 198 || governance_count != 15 || corporate_count != 14 { return Err("quest chapter distribution must be 198 + 15 + 14".into()); }
     audit_and_layout(&mut quests)?;
 
     let mut slug_ids = BTreeMap::new();
@@ -247,8 +273,15 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     for quest in quests.iter().filter(|quest| quest.chapter == 10) {
         governance.push_str(&render_quest(quest, &slug_ids));
     }
-    governance.push_str("  ]\\n}\\n");
+    governance.push_str("  ]\n}\n");
     fs::write(repo_root.join("config/ftbquests/quests/chapters/governance_shop.snbt"), governance)?;
+
+    let mut corporate = String::from("{\n  default_hide_dependency_lines: false\n  filename: \"corporate_hierarchy\"\n  group: \"0000000000000002\"\n  icon: { id: \"kubejs:sovereign_ceo_decree\" }\n  id: \"C000000000000000\"\n  images: [ ]\n  order_index: 4\n  quest_links: [ ]\n  quests: [\n");
+    for quest in quests.iter().filter(|quest| quest.chapter == 11) {
+        corporate.push_str(&render_quest(quest, &slug_ids));
+    }
+    corporate.push_str("  ]\n}\n");
+    fs::write(repo_root.join("config/ftbquests/quests/chapters/corporate_hierarchy.snbt"), corporate)?;
 
     // FTB Quests titles are localized in en_us.snbt, not embedded in quest compounds.
     let lang_path = repo_root.join("config/ftbquests/quests/lang/en_us.snbt");
@@ -260,6 +293,7 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let body = retained.trim().trim_end_matches('}').trim_end();
     let mut lang = String::from(body);
     lang.push_str("\n  chapter.E000000000000000.title: \"Governance & Lost-Permit Recovery\"\n");
+    lang.push_str("  chapter.C000000000000000.title: \"Corporate Hierarchy — Founder to CEO\"\n");
 
     let chapter_titles = [
         "Chapter 1 — The Outpost", "Chapter 2 — The Hamlet", "Chapter 3 — The Town",
@@ -281,8 +315,8 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
         unique.insert(fnv1a64(&format!("{}#task", quest.slug)));
         unique.insert(fnv1a64(&format!("{}#reward", quest.slug)));
     }
-    println!("[Quest Compiler] Compiled {} quests ({} main + {} governance), {} unique FNV-1a IDs; DAG validated.",
-        quests.len(), main_count, governance_count, unique.len());
+    println!("[Quest Compiler] Compiled {} quests ({} chapter + {} governance + {} corporate), {} unique FNV-1a IDs; DAG validated.",
+        quests.len(), main_count, governance_count, corporate_count, unique.len());
     Ok(())
 }
 
@@ -295,12 +329,13 @@ mod tests {
     }
 
     #[test]
-    fn canonical_markdown_contains_210_collision_free_dag_quests() {
+    fn canonical_markdown_contains_227_collision_free_dag_quests() {
         let source = include_str!("../../../config/bureaucracy/Quests.md");
         let mut quests = parse_outline(source).unwrap();
-        assert_eq!(quests.len(), 210);
+        assert_eq!(quests.len(), 227);
         assert_eq!(quests.iter().filter(|quest| quest.chapter <= 9).count(), 198);
-        assert_eq!(quests.iter().filter(|quest| quest.chapter == 10).count(), 12);
+        assert_eq!(quests.iter().filter(|quest| quest.chapter == 10).count(), 15);
+        assert_eq!(quests.iter().filter(|quest| quest.chapter == 11).count(), 14);
         audit_and_layout(&mut quests).unwrap();
     }
 }
