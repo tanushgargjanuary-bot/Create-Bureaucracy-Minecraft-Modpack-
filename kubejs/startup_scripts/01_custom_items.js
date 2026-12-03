@@ -50,6 +50,28 @@ StartupEvents.registry('item', event => {
   event.create('sovereign_edict')
     .maxStackSize(16)
     .glow(true)
+  // Corporate management hierarchy — stateless, NBT-free promotion credentials.
+  event.create('crew_boss_badge')
+    .displayName('Tier 2 Promotion: Crew Boss Badge')
+
+  event.create('dept_manager_seal')
+    .displayName('Tier 3 Promotion: Department Manager Seal')
+
+  event.create('plant_director_warrant')
+    .displayName('Tier 4 Promotion: Plant Director Warrant')
+
+  event.create('regional_governor_commission')
+    .displayName('Tier 5 Promotion: Regional Governor Commission')
+
+  event.create('vp_council_charter')
+    .displayName('Tier 6 Promotion: VP Council Charter')
+
+  event.create('sovereign_ceo_decree')
+    .displayName('Tier 7 Promotion: Sovereign CEO Decree')
+    .glow(true)
+
+  event.create('provincial_tribute')
+    .displayName('Provincial Tax Tribute')
 })
 
-// TODO: AI_RESUME - Next step: Validate Chapter 7–9 item registration, pallet recipes, and sovereign edict in Forge 1.20.1.
+ // TODO: AI_RESUME - Next step: Validate Chapter 7–9 item registration, pallet recipes, and sovereign edict in Forge 1.20.1.
