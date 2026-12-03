@@ -335,6 +335,108 @@ fn check_schematic_footprints(repo_root: &Path) -> ToolResult<usize> {
     Ok(checked)
 }
 
+fn quest_ids_from_snbt(source: &str) -> BTreeSet<String> {
+    let lines = source.lines().collect::<Vec<_>>();
+    let mut ids = BTreeSet::new();
+    for (index, line) in lines.iter().enumerate() {
+        let trimmed = line.trim();
+        let Some(id) = trimmed.strip_prefix("id: \"").and_then(|value| value.strip_suffix('"')) else { continue; };
+        let is_quest = lines.iter().skip(index + 1).take(2)
+            .any(|next| next.trim_start().starts_with("shape:"));
+        if is_quest { ids.insert(id.to_owned()); }
+    }
+    ids
+}
+
+fn check_quest_artifact_coherence(repo_root: &Path, markdown: &str) -> ToolResult<()> {
+    const CHAPTER_FILES: [&str; 9] = [
+        "chapter_1_the_outpost", "chapter_2_the_hamlet", "chapter_3_the_town",
+        "chapter_4_factory_district", "chapter_5_railway_boom", "chapter_6_bureaucracy",
+        "chapter_7_metropolis", "chapter_8_megalopolis", "chapter_9_capital",
+    ];
+    let chapter_dir = repo_root.join("config/ftbquests/quests/chapters");
+    let mut current_ids = BTreeSet::new();
+    for (index, filename) in CHAPTER_FILES.iter().enumerate() {
+        let prefix = format!("### @ch{}:", index + 1);
+        let expected = markdown.lines().filter(|line| line.starts_with(&prefix)).count();
+        let source = fs::read_to_string(chapter_dir.join(format!("{filename}.snbt")))?;
+        let actual = source.lines().filter(|line| line.trim_start().starts_with("shape:")).count();
+        if expected != actual {
+            return Err(format!("{filename}: generated {actual} quests but canonical Markdown defines {expected}").into());
+        }
+        if !source.contains("group: \"0000000000000001\"") {
+            return Err(format!("{filename}: main progression chapter must belong to Group 1").into());
+        }
+        current_ids.extend(quest_ids_from_snbt(&source));
+    }
+
+    for (filename, prefix, expected_group) in [
+        ("governance_shop", "### @gov:", "0000000000000002"),
+        ("corporate_hierarchy", "### @corp:", "0000000000000002"),
+    ] {
+        let expected = markdown.lines().filter(|line| line.starts_with(prefix)).count();
+        let source = fs::read_to_string(chapter_dir.join(format!("{filename}.snbt")))?;
+        let actual = source.lines().filter(|line| line.trim_start().starts_with("shape:")).count();
+        if expected != actual {
+            return Err(format!("{filename}: generated {actual} quests but canonical Markdown defines {expected}").into());
+        }
+        if !source.contains(&format!("group: \"{expected_group}\"")) {
+            return Err(format!("{filename}: expected chapter group {expected_group}").into());
+        }
+        current_ids.extend(quest_ids_from_snbt(&source));
+    }
+
+    if current_ids.len() != 227 {
+        return Err(format!("generated chapter files contain {} unique quest IDs; expected 227", current_ids.len()).into());
+    }
+    let groups = fs::read_to_string(repo_root.join("config/ftbquests/quests/chapter_groups.snbt"))?;
+    if !groups.contains("0000000000000001") || !groups.contains("0000000000000002") {
+        return Err("chapter_groups.snbt is missing Main Progression or Governance/Corporate Group IDs".into());
+    }
+
+    let language = fs::read_to_string(repo_root.join("config/ftbquests/quests/lang/en_us.snbt"))?;
+    let mut title_ids = BTreeSet::new();
+    let mut subtitle_ids = BTreeSet::new();
+    for line in language.lines() {
+        let key = line.trim_start().split(':').next().unwrap_or_default();
+        if let Some(id) = key.strip_prefix("quest.").and_then(|value| value.strip_suffix(".title")) {
+            title_ids.insert(id.to_owned());
+        }
+        if let Some(id) = key.strip_prefix("quest.").and_then(|value| value.strip_suffix(".quest_subtitle")) {
+            subtitle_ids.insert(id.to_owned());
+        }
+    }
+    if title_ids != current_ids {
+        return Err(format!("FTB Quests title localization IDs do not match generated quest IDs ({} titles vs {} quests)", title_ids.len(), current_ids.len()).into());
+    }
+    if !subtitle_ids.is_subset(&current_ids) {
+        return Err("FTB Quests localization contains subtitles for retired/nonexistent quest IDs".into());
+    }
+    for group_id in ["0000000000000001", "0000000000000002"] {
+        if !language.contains(&format!("chapter_group.{group_id}.title:")) {
+            return Err(format!("FTB Quests localization is missing chapter group title {group_id}").into());
+        }
+    }
+    Ok(())
+}
+
+fn check_custom_item_localization(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()> {
+    let language: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(repo_root.join("kubejs/assets/kubejs/lang/en_us.json"))?
+    )?;
+    let tooltip = fs::read_to_string(repo_root.join("kubejs/client_scripts/ui_tooltips.js"))?;
+    for item in registry {
+        let key = format!("item.{}", item.replace(':', "."));
+        if language.get(&key).and_then(|value| value.as_str()).is_none() {
+            return Err(format!("{item}: registered custom item is missing {key} in en_us.json").into());
+        }
+        if !tooltip.contains(item) {
+            return Err(format!("{item}: registered custom item is missing tooltip coverage").into());
+        }
+    }
+    Ok(())
+}
+
 fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     let readme = fs::read_to_string(repo_root.join("README.md"))?;
     let wip = fs::read_to_string(repo_root.join("WIP.md"))?;
