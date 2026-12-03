@@ -945,6 +945,109 @@
         }
       ],
       "transitional_item": "create:railway_casing"
+    },
+    {
+      "id": "mgmt_crew_ration_unpack",
+      "chapter": 2,
+      "machine": "mixing",
+      "inputs": [
+        "kubejs:sealed_ration_crate",
+        "kubejs:crew_boss_badge"
+      ],
+      "outputs": [
+        "64x minecraft:bread",
+        "8x minecraft:cooked_beef",
+        "kubejs:crew_boss_badge"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "mgmt_department_ration_unpack",
+      "chapter": 3,
+      "machine": "mixing",
+      "inputs": [
+        "kubejs:sealed_ration_crate",
+        "kubejs:dept_manager_seal"
+      ],
+      "outputs": [
+        "64x minecraft:bread",
+        "8x minecraft:cooked_beef",
+        "kubejs:dept_manager_seal"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "mgmt_provincial_imports",
+      "chapter": 5,
+      "machine": "mixing",
+      "inputs": [
+        "kubejs:sealed_ration_crate",
+        "16x kubejs:city_coin",
+        "kubejs:plant_director_warrant",
+        "kubejs:regional_governor_commission"
+      ],
+      "outputs": [
+        "2x kubejs:sealed_ore_crate",
+        "kubejs:provincial_tribute",
+        "kubejs:plant_director_warrant",
+        "kubejs:regional_governor_commission"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "mgmt_vp_executive_tribute",
+      "chapter": 7,
+      "machine": "compacting",
+      "inputs": [
+        "4x kubejs:provincial_tribute",
+        "kubejs:vp_council_charter"
+      ],
+      "outputs": [
+        "kubejs:industrial_alloy_pallet",
+        "128x kubejs:city_coin",
+        "kubejs:vp_council_charter"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false
+    },
+    {
+      "id": "mgmt_sovereign_fuel_assembly",
+      "chapter": 9,
+      "machine": "sequenced_assembly",
+      "inputs": [
+        "kubejs:provincial_tribute",
+        "kubejs:sovereign_ceo_decree"
+      ],
+      "outputs": [
+        "kubejs:solid_fuel_pallet",
+        "kubejs:sovereign_ceo_decree"
+      ],
+      "heated": false,
+      "loops": 1,
+      "build_schematic": false,
+      "transitional_item": "kubejs:provincial_tribute",
+      "sequence": [
+        {
+          "machine": "deploying",
+          "inputs": [
+            "kubejs:provincial_tribute",
+            "kubejs:sovereign_ceo_decree"
+          ]
+        },
+        {
+          "machine": "pressing",
+          "inputs": [
+            "kubejs:provincial_tribute"
+          ]
+        }
+      ]
     }
   ]
 }
