@@ -1097,7 +1097,11 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
         recipes,
         "mgmt_sovereign_fuel_assembly",
         9,
-        &["kubejs:provincial_tribute"],
+        &[
+            "kubejs:provincial_tribute",
+            "kubejs:sovereign_ceo_decree",
+            "kubejs:city_coin",
+        ],
         &["kubejs:solid_fuel_pallet", "kubejs:sovereign_ceo_decree"],
         1,
         "kubejs:provincial_tribute",
