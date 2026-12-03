@@ -356,6 +356,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 ## Latest implementation batch — 2026-12-03
 - [x] Consolidate first-join kit delivery into `auto_setup.js`; retain `starter_kit.js` as a non-executing compatibility placeholder to prevent duplicate grants.
 - [x] Add operator-only `/bureaucracy_bench verify_all` checks for the 21 core custom items, manifest-referenced custom items, nine generated schematic files, eleven generated quest files, and FTB Quests mod presence.
+- [x] Add timestamped world-save ZIP backups (10 newest retained) and `latest.log` error scanning to `tools/sync_pack.ps1`.
 - [x] Update adaptive memory option access to the Minecraft 1.20.1 `OptionInstance()` accessors.
 - [ ] Run Meta-Chain, offline validator, Biome, Taplo, and Windows PowerShell CI on the new head.
 - [ ] Run `/bureaucracy_bench verify_all` in a Forge 1.20.1 instance after generating/copying schematic NBT outputs; then verify actual quest progression and schematic physics in-game.
