@@ -546,7 +546,7 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
         || !offline_validator.contains("PlayerEvents.tick")
         || !offline_validator.contains("ServerEvents.tick")
         || !readme.contains("adds no NPCs or pathfinding entities")
-        || !matrix.contains("No custom pathfinding NPCs")
+        || !matrix.contains("no custom pathfinding NPCs")
         || !offline_validator.contains("PathNavigation")
         || !offline_validator.contains("PathfinderMob")
         || !offline_validator.contains("MoveControl")
