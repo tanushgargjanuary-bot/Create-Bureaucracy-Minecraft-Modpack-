@@ -2,7 +2,7 @@
 
 Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for the current cross-system status and canonical file ownership. Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for future full-repository passes. This checklist retains chronological implementation sections; old entries are not proof of current runtime acceptance.
 
-This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and passing cohesion CI on commit `16bebb38`. Full Static Audit #109, Meta-Chain QA #106, and Windows sync build #35 passed. These are static/build checks only; Create/KubeJS/FTB Quests/FancyMenu runtime acceptance remains open. Current ownership/status is in `COHESION_MATRIX.md`; findings and evidence are in `COHESION_AUDIT_REPORT.md`.
+This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and passing cohesion CI on validated head `74472227`. Full Static Audit #119, Meta-Chain QA #116, and Windows sync build #45 passed. These are static/build checks only; Create/KubeJS/FTB Quests/FancyMenu runtime acceptance remains open. Current ownership/status is in `COHESION_MATRIX.md`; findings and evidence are in `COHESION_AUDIT_REPORT.md`.
 
 ## Chapter 1 — Outpost
 
@@ -223,8 +223,8 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Set FTB Quests defaults to rounded-square nodes, 0.5d grid scale, and flexible progression.
 - [x] Style Chapter 1–6 gates as 1.5d octagons and Charter/Permit purchases as 1.25d hexagons; Chapter 3 shared-ID conflict resolved in favor of Gate styling.
 - [x] Add Slate & Brass resource-pack metadata, localized item names, and client lore tooltips for all 12 custom civic items.
-- [x] Add meta_chain --release staging and release manifest generation after all pre-flight stages pass.
-- [x] Run Cargo formatting, unit tests, and release staging in Meta-Chain Rust QA run #42.
+- [x] Add fail-closed `meta_chain --release` staging: requires a supplied installed mods directory with at least one JAR; missing/empty directories are rejected.
+- [x] Run Cargo formatting and unit tests in Meta-Chain Rust QA run #42. Historical release staging in that run had no installed mod JAR inventory and is not a verified distributable package.
 - [ ] Inspect the staged directory/manifest and import-test both launcher formats using a real installed mod set.
 - [ ] Validate FTB Quests shapes, KubeJS client tooltip API, resource-pack metadata, and UI mod compatibility in Forge 1.20.1.
 
@@ -349,4 +349,4 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 
 **Constraint decisions:** Do not implement the global item-drop sweeper because `_RULES.md` prohibits aggressive global item despawn. Keep the repository-mandated 16x16 / 32x32 chunk-aligned blueprint footprints rather than the conflicting 16x6x10 master-spec dimensions. Do not claim `v1.0.0-audited-release-ready` until all remaining static and runtime checks pass.
 
-**Historical CI baseline (pre-cohesion):** Meta-Chain Rust QA #42 (`47044067306`) passed formatting, tests, release staging, and artifact upload. Full Static Audit #29 (`47044284322`) passed formatting, Clippy, tests, Meta-Chain audit, Biome, and Taplo on code commit `be03e913`. These runs predate the current repository-wide cohesion branch and do not validate its changes. See `COHESION_AUDIT_REPORT.md` and the current pull-request checks for current validation. Forge/Create/FTB Quests/FancyMenu runtime acceptance remains outstanding.
+**Historical CI baseline (pre-cohesion):** Meta-Chain Rust QA #42 (`47044067306`) passed formatting and tests. Its release-layout artifact was staged without a supplied installed mods directory; it is not a verified package and must not be treated as one. Full Static Audit #29 (`47044284322`) passed formatting, Clippy, tests, Meta-Chain audit, Biome, and Taplo on code commit `be03e913`. These runs predate the current repository-wide cohesion branch and do not validate its changes. See `COHESION_AUDIT_REPORT.md` and the current pull-request checks for current validation. Forge/Create/FTB Quests/FancyMenu runtime acceptance remains outstanding.
