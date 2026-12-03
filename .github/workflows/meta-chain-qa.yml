@@ -5,9 +5,7 @@ on:
     branches: [main]
     paths:
       - "tools/meta_chain/**"
-      - "config/bureaucracy/Quests.md"
-      - "config/bureaucracy/recipes_manifest.json"
-      - "config/ftbquests/quests/**"
+      - "config/**"
       - "kubejs/**"
       - "schematics/**"
       - "resourcepacks/**"
@@ -15,9 +13,7 @@ on:
   pull_request:
     paths:
       - "tools/meta_chain/**"
-      - "config/bureaucracy/Quests.md"
-      - "config/bureaucracy/recipes_manifest.json"
-      - "config/ftbquests/quests/**"
+      - "config/**"
       - "kubejs/**"
       - "schematics/**"
       - "resourcepacks/**"
