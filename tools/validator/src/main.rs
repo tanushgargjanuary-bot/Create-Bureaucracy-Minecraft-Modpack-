@@ -295,6 +295,13 @@ fn validate_create_config(path: &Path, stats: &mut Stats) {
     }
 }
 
+fn validate_dependencies(
+    ids: &HashMap<String, String>,
+    dependencies: &[(String, String)],
+    stats: &mut Stats,
+) {
+    validate_dependencies(&ids, &dependencies, &mut stats);}
+
 fn main() {
     let root = env::current_dir().unwrap_or_else(|err| {
         eprintln!("ERROR: cannot determine working directory: {err}");
@@ -402,4 +409,129 @@ fn main() {
     }
     eprintln!("FAIL: {} validation error(s)", stats.errors);
     std::process::exit(1);
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static NEXT_FIXTURE: AtomicUsize = AtomicUsize::new(0);
+
+    fn fixture_path(label: &str, extension: &str) -> PathBuf {
+        let id = NEXT_FIXTURE.fetch_add(1, Ordering::Relaxed);
+        std::env::temp_dir().join(format!(
+            "bureaucracy-validator-{label}-{}-{id}.{extension}",
+            std::process::id()
+        ))
+    }
+
+    #[test]
+    fn snbt_brackets_inside_quoted_strings_are_ignored() {
+        let path = Path::new("quoted.snbt");
+        let source = r#"{"id":"0123456789ABCDEF","title":"brackets ] } [ { are text","dependencies":[]}"#;
+        let mut ids = HashMap::new();
+        let mut dependencies = Vec::new();
+        let mut stats = Stats::default();
+
+        validate_snbt(path, source, &mut ids, &mut dependencies, &mut stats);
+
+        assert_eq!(stats.errors, 0);
+        assert_eq!(stats.ids, 1);
+    }
+
+    #[test]
+    fn malformed_unterminated_snbt_string_is_reported() {
+        let mut ids = HashMap::new();
+        let mut dependencies = Vec::new();
+        let mut stats = Stats::default();
+
+        validate_snbt(
+            Path::new("broken.snbt"),
+            r#"{"title":"unterminated}"#,
+            &mut ids,
+            &mut dependencies,
+            &mut stats,
+        );
+
+        assert!(stats.errors > 0);
+    }
+
+    #[test]
+    fn duplicate_structural_ids_are_reported_across_files() {
+        let mut ids = HashMap::new();
+        let mut dependencies = Vec::new();
+        let mut stats = Stats::default();
+        let source = r#"{"id":"0123456789ABCDEF"}"#;
+
+        validate_snbt(
+            Path::new("first.snbt"),
+            source,
+            &mut ids,
+            &mut dependencies,
+            &mut stats,
+        );
+        validate_snbt(
+            Path::new("second.snbt"),
+            source,
+            &mut ids,
+            &mut dependencies,
+            &mut stats,
+        );
+
+        assert_eq!(stats.errors, 1);
+    }
+
+    #[test]
+    fn unresolved_snbt_dependencies_are_reported() {
+        let ids = HashMap::new();
+        let dependencies = vec![(
+            "FFFFFFFFFFFFFFFF".to_owned(),
+            "chapter.snbt".to_owned(),
+        )];
+        let mut stats = Stats::default();
+
+        validate_dependencies(&ids, &dependencies, &mut stats);
+
+        assert_eq!(stats.errors, 1);
+    }
+
+    #[test]
+    fn create_block_limit_accepts_256_and_rejects_257() {
+        let path = fixture_path("create-limit", "toml");
+        let mut stats = Stats::default();
+
+        fs::write(
+            &path,
+            "[kinetics.contraptions]\nmaxBlocksMoved = 256\n",
+        )
+        .unwrap();
+        validate_create_config(&path, &mut stats);
+        assert_eq!(stats.errors, 0);
+
+        fs::write(
+            &path,
+            "[kinetics.contraptions]\nmaxBlocksMoved = 257\n",
+        )
+        .unwrap();
+        validate_create_config(&path, &mut stats);
+        assert_eq!(stats.errors, 1);
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn oversized_png_assets_emit_a_vram_warning() {
+        let root = fixture_path("asset-root", "dir");
+        fs::create_dir_all(&root).unwrap();
+        let image = root.join("oversized.png");
+        fs::write(&image, vec![0u8; 65_537]).unwrap();
+        let mut stats = Stats::default();
+
+        scan_large_assets(&root, &mut stats);
+
+        assert_eq!(stats.vram_warnings, 1);
+        assert_eq!(stats.errors, 0);
+        fs::remove_dir_all(root).unwrap();
+    }
 }
