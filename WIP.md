@@ -281,13 +281,13 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 
 ## v1.0.0 — Data-driven compiler foundation (implementation, not runtime release sign-off)
 
-- [x] Add config/bureaucracy/recipes_manifest.json with 60 manifest entries spanning Chapters 1–9, including migrated custom Create processing recipes and representative schematic-enabled entries.
+- [x] Add config/bureaucracy/recipes_manifest.json with 65 manifest entries spanning Chapters 1–9, including migrated custom Create processing recipes and representative schematic-enabled entries.
 - [x] Add manifest_loader.js; migrate custom Create processing recipe registration out of chapter scripts while retaining vanilla removals and progression/crafting gates in their original files.
 - [x] Preserve the Brass Permit catalyst by including it in both the mixing inputs and outputs.
-- [x] Add the canonical config/bureaucracy/Quests.md outline: 22 quests for each of nine chapters plus 12 repeatable Governance quests (210 total).
+- [x] Add the canonical config/bureaucracy/Quests.md outline: 22 quests for each of nine chapters plus 15 Governance/recovery and 14 Corporate Hierarchy quests (227 total).
 - [x] Add quest_compiler.rs with FNV-1a slug IDs, structural ID collision detection, missing-slug checks, item namespace validation, DAG cycle detection, depth-based X layout, centered sibling Y layout, and FTB Quests localization output.
 - [x] Wire the quest compiler into the Meta-Chain pre-flight.
-- [ ] Run Cargo fmt/test and the full Meta-Chain against the new outline; verify all 210 quests compile and generated SNBT is accepted by FTB Quests Edit Mode.
+- [ ] Run Cargo fmt/test and the full Meta-Chain against the new outline; verify all 227 quests compile and generated SNBT is accepted by FTB Quests Edit Mode.
 - [ ] Verify generated FNV quest IDs preserve permanent slugs and plan migration/backups before replacing IDs in an existing world.
 - [ ] Upgrade schematics.rs to compile each build_schematic: true manifest entry into the three specified physical archetypes with verified Create BlockEntity NBT, orientation, containment, Smart Halt redstone and exact block counts.
 - [ ] Emit schematics/BLUEPRINT_MANIFEST.md from generated structures with dimensions, archetype, and per-block counts.
@@ -312,3 +312,29 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [ ] Confirm all referenced Create/KubeJS item IDs exist in the shipped mod versions.
 
 **Implementation note:** Crew/Department ration delegation uses Create Mixing, not Cutting/Pressing, so the badge can be returned as an output. No NPCs, extra pathfinding entities, or worker AI scripts are added.
+
+## MASTER_SPEC_V1 — implementation and audit status
+
+- [x] Save the consolidated specification as `MASTER_SPEC_V1.md`.
+- [x] Fix adaptive-memory startup timing with a guarded one-shot `ClientEvents.tick` handler.
+- [x] Remove automatic Chunky startup and add explicit operator-only `/bureaucracy_bench pregen`.
+- [x] Add raw ore/log/wheat/bread guidance tooltips and non-blocking furnace hints.
+- [x] Extend canonical `Quests.md` to 227 quests: 198 chapter, 15 governance/recovery, 14 corporate.
+- [x] Extend FNV quest compiler for `@corp:`, multiple item rewards, command rewards, and Group 2 corporate chapter output.
+- [x] Regenerate all nine chapter SNBT files, Governance, Corporate Hierarchy, and FTB Quests localization from canonical slugs.
+- [x] Add Rust static audit for registry parity, all 13 catalyst recovery paths, returned manifest catalysts, banned script patterns, and SNBT ID uniqueness.
+- [x] Add Biome/Taplo configuration, PowerShell audit runner, and Full Static Audit workflow.
+- [x] Normalize management manifest catalysts; provincial imports use Regional Governor Commission only, returned in outputs.
+- [x] Add City Coin as a deployed input in Sovereign CEO sequenced assembly and return the CEO Decree.
+- [x] Align FancyMenu title metadata with the requested v3 `layout_meta` / `renderorder` fields.
+- [ ] Complete current GitHub Actions Full Static Audit run (Clippy/test/audit/Biome/Taplo) on the final commit.
+- [ ] Complete current Meta-Chain release build and verify generated release artifacts.
+- [ ] Generate per-manifest-entry physical Create schematics and BOM; current nine assets remain chunk-aligned structural layout templates, not working contraptions.
+- [ ] Implement `/bureaucracy_bench verify_all` only after exact StructureTemplateManager and inventory-inspection APIs are verified against installed KubeJS/Forge; do not fake physics results.
+- [ ] Verify the FTB Chunks +8 command reward, Create catalyst return, recipe reload, and FTB Quests Group 2 rendering in-game.
+- [ ] Populate a mod lockfile only after a real Forge 1.20.1 mods directory or verified project slugs/IDs are supplied.
+- [ ] Validate FancyMenu v3 syntax in the installed client.
+- [ ] Run the final release packager and import-test both launcher formats.
+
+**Constraint decisions:** Do not implement the global item-drop sweeper because `_RULES.md` prohibits aggressive global item despawn. Keep the repository-mandated 16x16 / 32x32 chunk-aligned blueprint footprints rather than the conflicting 16x6x10 master-spec dimensions. Do not claim `v1.0.0-audited-release-ready` until all remaining static and runtime checks pass.
+
