@@ -2,7 +2,7 @@
 
 Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for the current cross-system status and canonical file ownership. Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for future full-repository passes. This checklist retains chronological implementation sections; old entries are not proof of current runtime acceptance.
 
-This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and a passing prior static CI baseline. The repository-wide cohesion pass is recorded in `COHESION_AUDIT_REPORT.md`; current feature ownership/status is in `COHESION_MATRIX.md`. Create/KubeJS/FTB Quests/FancyMenu runtime checks remain open.
+This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and passing cohesion CI on implementation commit `11bd034`. Full Static Audit #103, Meta-Chain QA #100, and Windows sync build #29 passed. These are static/build checks only; Create/KubeJS/FTB Quests/FancyMenu runtime acceptance remains open. Current ownership/status is in `COHESION_MATRIX.md`; findings and evidence are in `COHESION_AUDIT_REPORT.md`.
 
 ## Chapter 1 — Outpost
 
@@ -100,6 +100,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Update the required optimization stack to include Radium Reforged, Recipe Essentials, and LinearReader; ensure no Canary entry remains.
 - [x] Document the planned DirectByteBuffer/JNI boundary and Windows 11 timer, dynamic-tick, core-parking, and GPU driver overrides.
 - [x] Run `cargo fmt` and `cargo test` for `tools/native_kernel` in Full Static Audit CI.
+- [x] Replace unsupported derived `Default` for the 60-byte padding array with explicit zero initialization and a regression test.
 - [ ] Build and inspect the release cdylib for each target OS/architecture before any JNI integration.
 - [ ] Implement and review the future Forge JNI bridge, including direct-buffer lifetime, pointer bounds, synchronization, native library loading, and failure handling.
 - [ ] Verify availability and compatibility of Radium Reforged, Recipe Essentials, and LinearReader for Minecraft 1.20.1 Forge.
