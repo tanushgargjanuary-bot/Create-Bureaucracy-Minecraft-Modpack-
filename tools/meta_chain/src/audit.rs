@@ -253,17 +253,23 @@ fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<(
                 if matches!(step_machine, "pressing" | "cutting") && step_inputs.len() != 1 {
                     return Err(format!("{id}: {step_machine} sequence step {index} accepts exactly one input in manifest_loader.js").into());
                 }
-                if let Some(catalyst) = recipe.get("catalyst").and_then(|value| value.as_str()) {
-                    if !step_inputs.iter().filter_map(|value| value.as_str()).any(|value| normalize_item(value) == normalize_item(catalyst)) {
-                        return Err(format!("{id}: sequenced catalyst {catalyst} is not used by any sequence step").into());
-                    }
-                }
                 for item in step_inputs {
                     let raw = item.as_str().ok_or_else(|| format!("{id}: sequence step {index} inputs must be strings"))?;
                     let normalized = validate_manifest_item(raw, id, "sequence inputs")?;
                     if normalized.starts_with("kubejs:") && !registry.contains(&normalized) {
                         return Err(format!("{id}: sequence step {index} references unregistered item {normalized}").into());
                     }
+                }
+            }
+            if let Some(catalyst) = recipe.get("catalyst").and_then(|value| value.as_str()) {
+                let catalyst_used = sequence.iter().any(|step| {
+                    step.get("inputs").and_then(|value| value.as_array())
+                        .into_iter().flatten()
+                        .filter_map(|value| value.as_str())
+                        .any(|value| normalize_item(value) == normalize_item(catalyst))
+                });
+                if !catalyst_used {
+                    return Err(format!("{id}: sequenced catalyst {catalyst} is not used by any sequence step").into());
                 }
             }
         } else if recipe.get("sequence").is_some() || recipe.get("transitional_item").is_some() {
