@@ -6,6 +6,9 @@ on:
     paths:
       - "kubejs/**"
       - "config/**"
+      - "README.md"
+      - "WIP.md"
+      - "_AI_SYNC.md"
       - "tools/meta_chain/**"
       - "tools/audit_all.ps1"
       - "biome.json"
