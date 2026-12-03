@@ -328,7 +328,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Add City Coin as a deployed input in Sovereign CEO sequenced assembly and return the CEO Decree.
 - [x] Align FancyMenu title metadata with the requested v3 `layout_meta` / `renderorder` fields.
 - [ ] Complete current GitHub Actions Full Static Audit run (Clippy/test/audit/Biome/Taplo) on the final commit.
-- [ ] Complete current Meta-Chain release build and verify generated release artifacts.
+- [x] Meta-Chain release build and artifact upload passed in GitHub Actions run #42 (`47044067306`, commit `8471718`).
 - [ ] Generate per-manifest-entry physical Create schematics and BOM; current nine assets remain chunk-aligned structural layout templates, not working contraptions.
 - [ ] Implement `/bureaucracy_bench verify_all` only after exact StructureTemplateManager and inventory-inspection APIs are verified against installed KubeJS/Forge; do not fake physics results.
 - [ ] Verify the FTB Chunks +8 command reward, Create catalyst return, recipe reload, and FTB Quests Group 2 rendering in-game.
@@ -337,4 +337,6 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [ ] Run the final release packager and import-test both launcher formats.
 
 **Constraint decisions:** Do not implement the global item-drop sweeper because `_RULES.md` prohibits aggressive global item despawn. Keep the repository-mandated 16x16 / 32x32 chunk-aligned blueprint footprints rather than the conflicting 16x6x10 master-spec dimensions. Do not claim `v1.0.0-audited-release-ready` until all remaining static and runtime checks pass.
+
+**CI evidence (latest completed release build):** GitHub Actions Meta-Chain Rust QA run #42 passed Rust formatting, unit tests, release staging, and release artifact upload. Full Static Audit run #28 passed formatting, Clippy, unit tests, Meta-Chain audit, and Biome; Taplo installation/check is still pending. A newer Full Static Audit run #29 is validating the final tooltip/docs commit.
 
