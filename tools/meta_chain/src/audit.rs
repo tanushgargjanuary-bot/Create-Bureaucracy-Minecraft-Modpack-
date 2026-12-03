@@ -545,8 +545,14 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
         || !offline_validator.contains("LevelEvents.tick")
         || !offline_validator.contains("PlayerEvents.tick")
         || !offline_validator.contains("ServerEvents.tick")
+        || !readme.contains("adds no NPCs or pathfinding entities")
+        || !matrix.contains("No custom pathfinding NPCs")
+        || !offline_validator.contains("PathNavigation")
+        || !offline_validator.contains("PathfinderMob")
+        || !offline_validator.contains("MoveControl")
+        || !offline_validator.contains("navigation.moveTo")
     {
-        return Err("sync and offline validators must enforce the same no-sweeper/no-gameplay-tick policy".into());
+        return Err("cross-tool policy must enforce no sweepers, no gameplay tick polling, and no custom pathfinding NPCs".into());
     }
 
     let starter_items = [
