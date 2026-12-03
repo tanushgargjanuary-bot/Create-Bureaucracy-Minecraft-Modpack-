@@ -951,8 +951,7 @@
       "chapter": 2,
       "machine": "mixing",
       "inputs": [
-        "kubejs:sealed_ration_crate",
-        "kubejs:crew_boss_badge"
+        "kubejs:sealed_ration_crate"
       ],
       "outputs": [
         "64x minecraft:bread",
@@ -961,15 +960,15 @@
       ],
       "heated": false,
       "loops": 1,
-      "build_schematic": false
+      "build_schematic": false,
+      "catalyst": "kubejs:crew_boss_badge"
     },
     {
       "id": "mgmt_department_ration_unpack",
       "chapter": 3,
       "machine": "mixing",
       "inputs": [
-        "kubejs:sealed_ration_crate",
-        "kubejs:dept_manager_seal"
+        "kubejs:sealed_ration_crate"
       ],
       "outputs": [
         "64x minecraft:bread",
@@ -978,7 +977,8 @@
       ],
       "heated": false,
       "loops": 1,
-      "build_schematic": false
+      "build_schematic": false,
+      "catalyst": "kubejs:dept_manager_seal"
     },
     {
       "id": "mgmt_provincial_imports",
@@ -986,27 +986,24 @@
       "machine": "mixing",
       "inputs": [
         "kubejs:sealed_ration_crate",
-        "16x kubejs:city_coin",
-        "kubejs:plant_director_warrant",
-        "kubejs:regional_governor_commission"
+        "16x kubejs:city_coin"
       ],
       "outputs": [
         "2x kubejs:sealed_ore_crate",
         "kubejs:provincial_tribute",
-        "kubejs:plant_director_warrant",
         "kubejs:regional_governor_commission"
       ],
       "heated": false,
       "loops": 1,
-      "build_schematic": false
+      "build_schematic": false,
+      "catalyst": "kubejs:regional_governor_commission"
     },
     {
       "id": "mgmt_vp_executive_tribute",
       "chapter": 7,
       "machine": "compacting",
       "inputs": [
-        "4x kubejs:provincial_tribute",
-        "kubejs:vp_council_charter"
+        "4x kubejs:provincial_tribute"
       ],
       "outputs": [
         "kubejs:industrial_alloy_pallet",
@@ -1015,7 +1012,8 @@
       ],
       "heated": false,
       "loops": 1,
-      "build_schematic": false
+      "build_schematic": false,
+      "catalyst": "kubejs:vp_council_charter"
     },
     {
       "id": "mgmt_sovereign_fuel_assembly",
