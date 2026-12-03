@@ -462,3 +462,11 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Reject malformed boolean values for quest flags.
 - [x] Reject repeated `repeatable:` fields.
 - [x] Enforce FTB Quests task consumption semantics: repeatable tasks do not consume items; one-shot tasks do.
+
+
+## Implementation batch — 2026-12-03: next 25 backlog entries triaged
+
+- Chapter 1 plank recipe removal now targets only vanilla-namespace shaped crafting. A broad output-only selector is rejected by the Meta-Chain static audit. Inspection of third-party recipes/datapacks remains open.
+- Chapter 1 five-worker food/upkeep design is documented in `CHAPTER1_WORKER_FOOD_LOOP.md`. It uses Villager Workers/Recruits native Crop Farm and Storage Area upkeep; it adds no KubeJS worker AI. Exact installed mod versions, consumption rates, food-strike/resume behaviour and five-worker throughput remain unverified.
+- Chapter 2 water-wheel/agriculture baseline is documented in `CHAPTER2_AGRICULTURE_BASELINE.md`. Nine canonical quest item tasks, generated Chapter 2 SNBT tasks and the changed Plough objective localization are synchronized. Meta-Chain statically checks source/generated/localization parity.
+- The 25 original unchecked acceptance entries were reviewed. Runtime-, JAR-, FTB Quests Edit Mode-, multiplayer-, schematic- and target-host-dependent entries remain unchecked. Do not close them using source edits or CI status.
