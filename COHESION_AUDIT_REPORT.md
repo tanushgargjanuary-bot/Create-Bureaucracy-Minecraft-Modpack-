@@ -3,7 +3,7 @@
 **Audit procedure:** `COHESION_PROCESS_PROMPT.md`  
 **Branch:** `cohesion/full-repository-audit`  
 **Baseline commit:** `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
-**Audit status:** Static cohesion complete. On current cohesion head `146ceb9022d133e7fdf60abd8ecffc30bca7feb8`, Full Static Audit #123, Meta-Chain QA #120, and Windows sync executable build #49 passed. Release staging was skipped because no installed mod JARs were supplied; Forge runtime acceptance remains open.
+**Audit status:** Static cohesion complete. On CI-validated cohesion commit `146ceb9022d133e7fdf60abd8ecffc30bca7feb8`, Full Static Audit #123, Meta-Chain QA #120, and Windows sync executable build #49 passed. Release staging was skipped because no installed mod JARs were supplied; Forge runtime acceptance remains open.
 
 ## Findings from baseline inspection
 
