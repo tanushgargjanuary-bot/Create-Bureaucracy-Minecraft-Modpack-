@@ -80,7 +80,7 @@ fn check_recovery_quests(markdown: &str) -> ToolResult<()> {
     Ok(())
 }
 
-fn scan_scripts(repo_root: &Path) -> ToolResult<()> {
+fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()> {
     for entry in WalkDir::new(repo_root.join("kubejs")).into_iter().filter_map(Result::ok) {
         let path = entry.path();
         if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()) != Some("js") { continue; }
@@ -94,7 +94,7 @@ fn scan_scripts(repo_root: &Path) -> ToolResult<()> {
         let lower = source.to_lowercase();
         if display != "kubejs/server_scripts/00_syntax_reference.js" {
             for item in item_tokens(&source) {
-                if !registered_items(&fs::read_to_string(repo_root.join("kubejs/startup_scripts/01_custom_items.js"))?).contains(&item) {
+                if !registry.contains(&item) {
                     return Err(format!("{display}: {item} is referenced but not registered in 01_custom_items.js").into());
                 }
             }
@@ -541,7 +541,7 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
         }
     }
 
-    scan_scripts(repo_root)?;
+    scan_scripts(repo_root, &registry)?;
     let ids = check_quest_ids(repo_root)?;
     let textures = check_png_textures(repo_root)?;
     let schematics = check_schematic_footprints(repo_root)?;
