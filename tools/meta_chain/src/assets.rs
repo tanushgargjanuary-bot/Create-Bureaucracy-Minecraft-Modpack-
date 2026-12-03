@@ -6,7 +6,7 @@ use std::path::Path;
 type ToolResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 
 fn registered_item_ids(source: &str) -> Vec<String> {
-    let mut ids = Vec::new();
+    let mut ids: Vec<String> = Vec::new();
     let mut rest = source;
     let needle = "event.create('";
     while let Some(index) = rest.find(needle) {
