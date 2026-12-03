@@ -511,4 +511,62 @@ mod tests {
         assert!(generated.contains("const LUT_VALUES"));
         assert!(!generated.contains("inputKey +"));
     }
+
+    #[test]
+    fn does_not_append_a_catalyst_twice_when_it_is_already_an_input() {
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_lut_catalyst_dedup_{}",
+            std::process::id()
+        ));
+        let manifest_dir = root.join("config/bureaucracy");
+        std::fs::create_dir_all(&manifest_dir).unwrap();
+        let manifest = r#"{
+            "schema_version": 1,
+            "recipes": [{
+                "id": "executive_fuel",
+                "inputs": [
+                    "kubejs:provincial_tribute",
+                    "kubejs:sovereign_ceo_decree",
+                    "kubejs:city_coin"
+                ],
+                "catalyst": "kubejs:sovereign_ceo_decree",
+                "outputs": ["kubejs:solid_fuel_pallet"]
+            }]
+        }"#;
+        std::fs::write(manifest_dir.join("recipes_manifest.json"), manifest).unwrap();
+
+        let generated = super::build_lut_from_manifest(&root).unwrap();
+        assert!(generated.contains("kubejs:provincial_tribute"));
+        assert!(generated.contains("kubejs:sovereign_ceo_decree"));
+        assert!(generated.contains("kubejs:city_coin"));
+        assert!(generated.contains("kubejs:solid_fuel_pallet"));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn appends_a_distinct_catalyst_to_the_lut_inputs() {
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_lut_catalyst_append_{}",
+            std::process::id()
+        ));
+        let manifest_dir = root.join("config/bureaucracy");
+        std::fs::create_dir_all(&manifest_dir).unwrap();
+        let manifest = r#"{
+            "schema_version": 1,
+            "recipes": [{
+                "id": "permitted_brass",
+                "inputs": ["minecraft:copper_ingot", "create:zinc_ingot"],
+                "catalyst": "kubejs:brass_permit",
+                "outputs": ["2x create:brass_ingot", "kubejs:brass_permit"]
+            }]
+        }"#;
+        std::fs::write(manifest_dir.join("recipes_manifest.json"), manifest).unwrap();
+
+        let generated = super::build_lut_from_manifest(&root).unwrap();
+        assert!(generated.contains("minecraft:copper_ingot"));
+        assert!(generated.contains("create:zinc_ingot"));
+        assert!(generated.contains("kubejs:brass_permit"));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
 }
