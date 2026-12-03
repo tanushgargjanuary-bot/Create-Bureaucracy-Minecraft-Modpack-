@@ -77,7 +77,8 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Document advanced JVM/GC profiles, split-process mode, freight compression, additional performance tooling, and adaptive G1GC flags in `_RULES.md`.
 - [ ] Validate recipe serialization and 64-item input/output counts in the installed Create + KubeJS Create builds.
 - [ ] Validate `Client.options` OptionInstance access and all three RAM tiers in a Forge 1.20.1 client.
-- [x] Run `tools/validator` formatting, tests, and repository validation in the Full Static Audit CI/local runner.\n- [ ] Add focused validator fixtures for asset warnings, config-limit failures, malformed SNBT strings, and dependency errors.
+- [x] Run `tools/validator` formatting, tests, and repository validation in the Full Static Audit CI/local runner.
+- [ ] Add focused validator fixtures for asset warnings, config-limit failures, malformed SNBT strings, and dependency errors.
 - [ ] Confirm GraalVM Shenandoah/AppCDS support and compatibility of Radium Reforged, Smooth Chunk Save, Chunk Sending, and Spark with the packaged Forge 1.20.1 mod list.
 
 
@@ -98,7 +99,8 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Add null/zero-length pointer guards and unit tests for null safety and in-place scaling.
 - [x] Update the required optimization stack to include Radium Reforged, Recipe Essentials, and LinearReader; ensure no Canary entry remains.
 - [x] Document the planned DirectByteBuffer/JNI boundary and Windows 11 timer, dynamic-tick, core-parking, and GPU driver overrides.
-- [x] Run `cargo fmt` and `cargo test` for `tools/native_kernel` in Full Static Audit CI.\n- [ ] Build and inspect the release cdylib for each target OS/architecture before any JNI integration.
+- [x] Run `cargo fmt` and `cargo test` for `tools/native_kernel` in Full Static Audit CI.
+- [ ] Build and inspect the release cdylib for each target OS/architecture before any JNI integration.
 - [ ] Implement and review the future Forge JNI bridge, including direct-buffer lifetime, pointer bounds, synchronization, native library loading, and failure handling.
 - [ ] Verify availability and compatibility of Radium Reforged, Recipe Essentials, and LinearReader for Minecraft 1.20.1 Forge.
 - [ ] Benchmark Windows timer resolution, dynamic tick, CPMINCORES, and javaw.exe GPU settings individually; record rollback values and reject regressions.## Meta-Chain Rust Pre-Flight Toolchain
@@ -204,7 +206,8 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Document mandatory cross-vendor rendering and expanded Forge 1.20.1 performance stack, optional Nvidium policy, and performance verification thresholds.
 - [x] Add README hardware/GPU compatibility instructions.
 - [x] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml in CI.
-- [x] Run native-kernel formatting and unit tests in Full Static Audit CI.\n- [ ] Build the cdylib for supported target architectures and review the ABI before JNI integration.
+- [x] Run native-kernel formatting and unit tests in Full Static Audit CI.
+- [ ] Build the cdylib for supported target architectures and review the ABI before JNI integration.
 - [ ] Run Meta-Chain on a disposable pack copy; review generated integer LUT, minified SNBT previews, texture changes, and model changes.
 - [ ] Verify the LUT's item-ID contract with a real KubeJS recipe consumer before wiring it into runtime lookups.
 - [ ] Validate every expanded performance mod against exact Forge 1.20.1 versions, side requirements, dependencies, and mixin conflicts.
