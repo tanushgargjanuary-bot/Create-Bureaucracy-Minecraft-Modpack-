@@ -442,6 +442,9 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     let wip = fs::read_to_string(repo_root.join("WIP.md"))?;
     let sync = fs::read_to_string(repo_root.join("_AI_SYNC.md"))?;
     let rules = fs::read_to_string(repo_root.join("_RULES.md"))?;
+    let matrix = fs::read_to_string(repo_root.join("COHESION_MATRIX.md"))?;
+    let prompt = fs::read_to_string(repo_root.join("COHESION_PROCESS_PROMPT.md"))?;
+    let report = fs::read_to_string(repo_root.join("COHESION_AUDIT_REPORT.md"))?;
     let starter = fs::read_to_string(repo_root.join("kubejs/server_scripts/starter_kit.js"))?;
     let manifest: serde_json::Value = serde_json::from_str(
         &fs::read_to_string(repo_root.join("config/bureaucracy/recipes_manifest.json"))?
@@ -472,6 +475,20 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     }
     if readme.contains("210-quest") || wip.contains("chapter1_outpost.snbt") {
         return Err("stale quest count or generated SNBT path found in project documentation".into());
+    }
+    if readme.contains("3-hour QoL Edicts") || !readme.contains("60-minute timed QoL Edicts") {
+        return Err("README.md Edict duration must match the implemented 60-minute timed effects".into());
+    }
+    if !readme.contains("COHESION_MATRIX.md")
+        || !readme.contains("COHESION_PROCESS_PROMPT.md")
+        || !wip.contains("COHESION_AUDIT_REPORT.md")
+        || !sync.contains("chronological history")
+        || !matrix.contains("227 canonical entries")
+        || !matrix.contains("65 entries")
+        || !prompt.contains("Mandatory source-of-truth hierarchy")
+        || !report.contains("Remaining runtime acceptance")
+    {
+        return Err("cohesion prompt, matrix, report, and current documentation links are incomplete".into());
     }
 
     let starter_items = [
@@ -507,6 +524,8 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let markdown = fs::read_to_string(repo_root.join("config/bureaucracy/Quests.md"))?;
     check_recovery_quests(&markdown)?;
     check_manifest(repo_root, &registry)?;
+    check_quest_artifact_coherence(repo_root, &markdown)?;
+    check_custom_item_localization(repo_root, &registry)?;
     check_documentation_coherence(repo_root)?;
 
     for relative in [
