@@ -171,8 +171,7 @@ mod tests {
         fs::write(&path, serde_json::to_vec(&model).unwrap()).unwrap();
 
         assert_eq!(cull_model(&path).unwrap(), 6);
-        let result: serde_json::Value =
-            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        let result: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         assert_eq!(result["elements"][0]["faces"].as_object().unwrap().len(), 0);
         fs::remove_file(path).unwrap();
     }
@@ -231,5 +230,4 @@ mod tests {
         assert_eq!(fs::read(&path).unwrap(), source);
         fs::remove_file(path).unwrap();
     }
-
 }
