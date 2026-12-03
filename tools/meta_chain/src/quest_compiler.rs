@@ -15,8 +15,12 @@ struct Quest {
     tasks: Vec<(String, u64)>,
     rewards: Vec<(String, u64)>,
     command: Option<String>,
+    command_seen: bool,
     elevate_perms: bool,
+    elevate_perms_seen: bool,
     repeatable: bool,
+    repeatable_seen: bool,
+    requires_seen: bool,
     id: u64,
     depth: usize,
     x: f64,
@@ -107,6 +111,9 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
             if quest.tasks.is_empty() || quest.rewards.is_empty() {
                 return Err(format!("{} is missing task or reward", quest.slug).into());
             }
+            if quest.elevate_perms && quest.command.is_none() {
+                return Err(format!("{} enables elevated permissions without a command reward", quest.slug).into());
+            }
             quests.push(quest);
         }
         Ok(())
@@ -124,35 +131,34 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
                 .find('[')
                 .ok_or_else(|| format!("line {line_no}: quest header missing [kind]"))?;
             let slug = rest[..open].trim().to_owned();
-            if !slug.starts_with('@') || !slug.contains(':') {
-                return Err(format!("line {line_no}: malformed permanent slug '{slug}'").into());
-            }
+            let (namespace, local) = slug
+                .strip_prefix('@')
+                .and_then(|value| value.split_once(':'))
+                .ok_or_else(|| format!("line {line_no}: malformed permanent slug '{slug}'"))?;
+            let local_valid = !local.is_empty()
+                && local
+                    .chars()
+                    .all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || character == '_');
+            let chapter = match namespace {
+                "gov" if local_valid => 10,
+                "corp" if local_valid => 11,
+                value if value.len() == 3
+                    && value.starts_with("ch")
+                    && matches!(value.as_bytes()[2], b'1'..=b'9')
+                    && local_valid =>
+                {
+                    usize::from(value.as_bytes()[2] - b'0')
+                }
+                _ => return Err(format!("line {line_no}: malformed permanent slug '{slug}'").into()),
+            };
             let kind = rest[open + 1..close].trim().to_lowercase();
             if !["gate", "permit", "standard"].contains(&kind.as_str()) {
                 return Err(format!("line {line_no}: unknown quest kind '{kind}'").into());
             }
             let title = rest[close + 1..].trim().to_owned();
-            if title.is_empty() {
-                return Err(format!("line {line_no}: quest title is empty").into());
+            if title.is_empty() || title.chars().any(char::is_control) {
+                return Err(format!("line {line_no}: quest title is empty or contains control characters").into());
             }
-            let chapter = if slug.starts_with("@gov:") {
-                10
-            } else if slug.starts_with("@corp:") {
-                11
-            } else {
-                let suffix = slug
-                    .strip_prefix("@ch")
-                    .ok_or_else(|| format!("line {line_no}: expected @chN:slug"))?;
-                let number = suffix
-                    .split(':')
-                    .next()
-                    .ok_or("missing chapter number")?
-                    .parse::<usize>()?;
-                if !(1..=9).contains(&number) {
-                    return Err(format!("line {line_no}: chapter must be 1..9").into());
-                }
-                number
-            };
             current_line = line_no;
             current = Some(Quest {
                 slug,
@@ -163,8 +169,12 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
                 tasks: Vec::new(),
                 rewards: Vec::new(),
                 command: None,
+                command_seen: false,
                 elevate_perms: false,
+                elevate_perms_seen: false,
                 repeatable: false,
+                repeatable_seen: false,
+                requires_seen: false,
                 id: 0,
                 depth: 0,
                 x: 0.0,
@@ -172,12 +182,21 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
             });
         } else if let Some(quest) = current.as_mut() {
             if let Some(value) = line.strip_prefix("requires:") {
-                quest.requires = value
-                    .split(',')
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_owned)
-                    .collect();
+                if quest.requires_seen {
+                    return Err(format!("line {line_no}: {} repeats requires:", quest.slug).into());
+                }
+                quest.requires_seen = true;
+                let dependencies = value.split(',').map(str::trim).collect::<Vec<_>>();
+                if dependencies.is_empty() || dependencies.iter().any(|dependency| dependency.is_empty()) {
+                    return Err(format!("line {line_no}: {} has an empty dependency", quest.slug).into());
+                }
+                let mut unique = BTreeSet::new();
+                for dependency in dependencies {
+                    if !unique.insert(dependency.to_owned()) {
+                        return Err(format!("line {line_no}: {} repeats dependency {dependency}", quest.slug).into());
+                    }
+                    quest.requires.push(dependency.to_owned());
+                }
             } else if let Some(value) = line.strip_prefix("task:") {
                 let (item, count) = parse_item_count(value.trim(), line_no)?;
                 quest.tasks.push((item, count));
@@ -185,11 +204,33 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
                 let (item, count) = parse_item_count(value.trim(), line_no)?;
                 quest.rewards.push((item, count));
             } else if let Some(value) = line.strip_prefix("command:") {
-                quest.command = Some(value.trim().to_owned());
-            } else if line == "elevate_perms: true" {
-                quest.elevate_perms = true;
-            } else if line == "repeatable: true" {
-                quest.repeatable = true;
+                if quest.command_seen {
+                    return Err(format!("line {line_no}: {} repeats command:", quest.slug).into());
+                }
+                quest.command_seen = true;
+                let command = value.trim();
+                if command.is_empty() || !command.starts_with('/') || command.chars().any(char::is_control) {
+                    return Err(format!("line {line_no}: {} has an empty, malformed, or non-slash command reward", quest.slug).into());
+                }
+                quest.command = Some(command.to_owned());
+            } else if let Some(value) = line.strip_prefix("elevate_perms:") {
+                if quest.elevate_perms_seen {
+                    return Err(format!("line {line_no}: {} repeats elevate_perms:", quest.slug).into());
+                }
+                quest.elevate_perms_seen = true;
+                quest.elevate_perms = value
+                    .trim()
+                    .parse::<bool>()
+                    .map_err(|_| format!("line {line_no}: elevate_perms must be true or false"))?;
+            } else if let Some(value) = line.strip_prefix("repeatable:") {
+                if quest.repeatable_seen {
+                    return Err(format!("line {line_no}: {} repeats repeatable:", quest.slug).into());
+                }
+                quest.repeatable_seen = true;
+                quest.repeatable = value
+                    .trim()
+                    .parse::<bool>()
+                    .map_err(|_| format!("line {line_no}: repeatable must be true or false"))?;
             }
         }
         let _ = current_line;
@@ -251,7 +292,14 @@ fn audit_and_layout(quests: &mut [Quest]) -> ToolResult<()> {
         }
     }
     for quest in quests.iter() {
+        let mut unique_dependencies = BTreeSet::new();
         for dependency in &quest.requires {
+            if dependency == &quest.slug {
+                return Err(format!("{} cannot depend on itself", quest.slug).into());
+            }
+            if !unique_dependencies.insert(dependency) {
+                return Err(format!("{} repeats dependency {}", quest.slug, dependency).into());
+            }
             if !slug_index.contains_key(dependency) {
                 return Err(format!("{} requires missing slug {}", quest.slug, dependency).into());
             }
