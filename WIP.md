@@ -1,6 +1,6 @@
 # WIP — Implementation and Validation Backlog
 
-This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and a passing prior static CI baseline. The expanded cross-file coherence audit is being revalidated; Create/KubeJS/FTB Quests/FancyMenu runtime checks remain open.
+Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for the current cross-system status and canonical file ownership. Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for future full-repository passes. This checklist retains chronological implementation sections; old entries are not proof of current runtime acceptance.\n\nThis file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and a passing prior static CI baseline. The repository-wide cohesion pass is recorded in `COHESION_AUDIT_REPORT.md`; current feature ownership/status is in `COHESION_MATRIX.md`. Create/KubeJS/FTB Quests/FancyMenu runtime checks remain open.
 
 ## Chapter 1 — Outpost
 
