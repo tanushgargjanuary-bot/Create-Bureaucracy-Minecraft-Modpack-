@@ -123,3 +123,16 @@ Constraints and deferred work:
 Do not label this release `v1.0.0-audited-release-ready` until Full Static Audit, release staging with a real installed mods directory, Create/FTB Quests reload tests, FTB Chunks command tests, and in-game schematic physics tests pass.
 
 Historical CI checkpoint (pre-cohesion): Meta-Chain Rust QA #42 (`47044067306`, code commit `8471718`) passed formatting and tests; its layout artifact was generated without installed mod JARs and is not a verified package. Full Static Audit #29 (`47044284322`, code commit `be03e913`) passed its then-current checks. They are not evidence for the current cohesion branch; see `COHESION_AUDIT_REPORT.md` for current-branch CI. Runtime Forge/Create/FTB Quests/FancyMenu tests remain unperformed.
+## 2026-12-03 — Security and audit correctness pass
+
+This entry supersedes earlier notes that described `verify_all` as absent and adaptive memory as property-style access. Current source now has an operator-only artifact-presence `verify_all`; it does not verify live quest progression or schematic physics. Adaptive memory uses method-style `OptionInstance()` accessors.
+
+- Meta-Chain `--audit` is read-only; `--generate` / default mode run generators, and `--release` generates, audits, then packages.
+- CI/local audit formatting checks are read-only. Rustfmt is applied separately, and Clippy now runs on Meta-Chain, offline validator, and native kernel.
+- `solve_supply_grid` is `unsafe extern "C"` for Rust callers because it accepts and dereferences a raw pointer; the exported C symbol/ABI is unchanged.
+- Semgrep CE scan on `fd745b0` reported zero findings after all third-party GitHub Actions were pinned to immutable commit SHAs. CodeQL Actions and JavaScript/TypeScript passed on that snapshot; Rust analysis is pending on the latest head.
+- Windows sync CI now includes PSScriptAnalyzer 1.25.0. It has no analyzer errors; console-output, ShouldProcess, and naming warnings remain. `sync_pack.ps1` now has a UTF-8 BOM for Windows PowerShell 5.1.
+- Save backups use a temporary ZIP and publish only after compression succeeds; active Java processes trigger a warning that the backup may not be a consistent save snapshot.
+- Alibaba Open Code Review was inspected but its `ocr` CLI was not executed in this environment. Semgrep, CodeQL, Rustfmt, Clippy, Biome, PSScriptAnalyzer, and manual review were used instead.
+
+Static checks do not replace Forge 1.20.1 runtime acceptance. Do not call the pack release-ready until recipes, quests, FTB Chunks, Villager Workers, schematic physics, sync rollback, and launcher behavior are validated in the target instance.
