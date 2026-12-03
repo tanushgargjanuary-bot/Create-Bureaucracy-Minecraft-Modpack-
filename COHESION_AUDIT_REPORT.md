@@ -132,3 +132,15 @@ The repository and its delegated-review workflow were inspected. **The `ocr` CLI
 - PSScriptAnalyzer's remaining console-output, `ShouldProcess`, and noun-style warnings are not treated as correctness errors. They should be reviewed before turning all warnings into CI failures.
 - The save backup is more resistant to interrupted ZIP creation, but running Java can still mutate save files during archive creation. Close Minecraft/server before relying on the archive as a recovery point.
 - `--audit` static validation is not a clean Forge launch. Recipe serializer compatibility, FTB Chunks commands, FTB Quests progression, Villager Workers behavior, schematic placement/physics, FancyMenu parsing, and sync rollback remain runtime acceptance gates.
+
+
+## Follow-up implementation batch — 2026-12-03: next 25 backlog entries triaged
+
+| ID | Severity | Finding | Correction / remaining acceptance |
+|---|---|---|---|
+| C-024 | High | Chapter 1 removed all recipes producing planks using an unrestricted output-only filter. | Scope removal to vanilla namespace and shaped crafting; static audit rejects the original broad filter. Third-party bypass inspection remains open. |
+| C-025 | Medium | Several Chapter 2 objective titles did not match their item tasks. | Synchronize nine task requirements in canonical quest Markdown and generated SNBT; rename the plough objective and update localization. Add Rust source/generated parity regression coverage. |
+| C-026 | Medium | Five-worker food replenishment had no explicit native integration design. | Document Crop Farm/Storage Area → Create milling/washing/smoking → bread buffer → assigned native upkeep storage. No KubeJS worker behaviour is introduced. |
+| C-027 | Medium | Chapter 2's Create item IDs and actor constraints were not connected to progression documentation. | Pin the Create 6.0.8/MC 1.20.1 source baseline for Water Wheel, Large Water Wheel, Harvester and Plough; retain runtime verification requirement. |
+
+The first 25 open WIP entries were reviewed in their current order. These changes resolve source-level gaps only; they do not close the runtime acceptance tasks. The repository session has no verified installed `mods/*.jar` inventory, live Forge world/server, FTB Quests Edit Mode instance or target Windows host.
