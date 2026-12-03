@@ -267,7 +267,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Add a Windows GitHub Actions build workflow and publish the executable as the `sync-latest` prerelease asset.
 - [x] Replace manual PowerShell setup instructions with double-click EXE usage and advanced command-line switches.
 - [ ] Verify the GitHub Actions build and release asset; download and test on Windows 10/11.
-- [ ] Test double-click console visibility, automatic instance discovery, folder picker, token prompt, sync fast path, Force, rollback, and nonzero error exit behavior.
+- [x] Compile the sync executable in Windows CI for pull requests; main-branch builds publish the prerelease asset.\n- [ ] Test double-click console visibility, automatic instance discovery, folder picker, token prompt, sync fast path, Force, rollback, and nonzero error exit behavior.
 
 
 ## v1.0.0-rc2 — Starting Territory, Structural Templates & Modrinth Resolution
