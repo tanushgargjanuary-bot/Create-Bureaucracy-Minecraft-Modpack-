@@ -51,7 +51,7 @@
 
 | System | Canonical owner | Status | Remaining work |
 |---|---|---|---|
-| NPC/pathfinding policy | `_RULES.md`, KubeJS audit | No custom pathfinding NPCs; MineColonies is banned | Intentionally constrained; Meta-Chain and offline validator reject pathfinding API patterns | Keep Villager Workers behavior native; verify exact installed mod build |
+| NPC/pathfinding policy | `_RULES.md`, KubeJS audit | Intentionally constrained: no custom pathfinding NPCs; MineColonies is banned. Meta-Chain and offline validator reject pathfinding API patterns. | Keep Villager Workers behavior native; verify exact installed mod build |
 | Villager Workers Battery Mode | Installed Villager Workers mod + `_RULES.md` | Blocked by installed-mod evidence | Verify native food strike/resume and no progress loss in exact mod version; do not script it in KubeJS |
 | Raw ore economic barrier | `chapter1_2_gates.js`, Create defaults, `_RULES.md` | Partially implemented | Validate crushing/washing and audit all recipe/datapack bypasses |
 | Smart Halt | `_RULES.md`, structural templates | Partially implemented | Configure and test switch filter, 95% stop/75% resume, clutch, Display Link/Board and redstone |
