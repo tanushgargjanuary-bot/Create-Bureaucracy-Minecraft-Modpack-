@@ -1084,3 +1084,109 @@ requires: @ch6:bureaucracy_22
 task: minecraft:paper x 1
 reward: kubejs:storage_charter x 1
 repeatable: true
+
+// Corporate Hierarchy — canonical FNV-1a quest source
+
+### @corp:rung_1_solo_founder [standard] Rung 1 — Solo Founder
+task: minecraft:bread x 16
+reward: minecraft:emerald x 8
+reward: minecraft:bread x 16
+
+### @corp:rung_2_crew_boss [permit] Rung 2 — Crew Boss
+requires: @corp:rung_1_solo_founder, @ch2:hamlet_22
+task: minecraft:bread x 128
+reward: kubejs:crew_boss_badge x 1
+reward: create:brass_funnel x 2
+
+### @corp:rung_3_department_manager [permit] Rung 3 — Department Manager
+requires: @corp:rung_2_crew_boss, @ch3:town_22
+task: kubejs:city_coin x 500
+reward: kubejs:dept_manager_seal x 1
+reward: kubejs:overtime_edict x 1
+
+### @corp:rung_4_plant_director [permit] Rung 4 — Plant Director
+requires: @corp:rung_3_department_manager, @ch4:factory_22
+task: create:precision_mechanism x 32
+reward: kubejs:plant_director_warrant x 1
+reward: create:item_vault x 2
+
+### @corp:rung_5_regional_governor [permit] Rung 5 — Regional Governor
+requires: @corp:rung_4_plant_director, @ch5:railway_22
+task: kubejs:city_coin x 2500
+reward: kubejs:regional_governor_commission x 1
+command: /ftbchunks admin extra_force_load_chunks @p add 8
+elevate_perms: true
+
+### @corp:rung_6_vp_council [permit] Rung 6 — Chief Executive / VP Council
+requires: @corp:rung_5_regional_governor, @ch7:metropolis_22
+task: kubejs:city_coin x 15000
+reward: kubejs:vp_council_charter x 1
+reward: kubejs:sovereign_edict x 2
+
+### @corp:rung_7_sovereign_ceo [gate] Rung 7 — Sovereign CEO / Emperor
+requires: @corp:rung_6_vp_council, @ch9:capital_22
+task: kubejs:city_coin x 50000
+reward: kubejs:sovereign_ceo_decree x 1
+reward: kubejs:sovereign_edict x 16
+
+### @corp:reissue_crew_boss [standard] Lost Promotion Reissue — Crew Boss Badge
+requires: @corp:rung_2_crew_boss
+task: minecraft:paper x 1
+reward: kubejs:crew_boss_badge x 1
+repeatable: true
+
+### @corp:reissue_department_manager [standard] Lost Promotion Reissue — Department Manager Seal
+requires: @corp:rung_3_department_manager
+task: minecraft:paper x 1
+reward: kubejs:dept_manager_seal x 1
+repeatable: true
+
+### @corp:reissue_plant_director [standard] Lost Promotion Reissue — Plant Director Warrant
+requires: @corp:rung_4_plant_director
+task: minecraft:paper x 1
+reward: kubejs:plant_director_warrant x 1
+repeatable: true
+
+### @corp:reissue_regional_governor [standard] Lost Promotion Reissue — Regional Governor Commission
+requires: @corp:rung_5_regional_governor
+task: minecraft:paper x 1
+reward: kubejs:regional_governor_commission x 1
+repeatable: true
+
+### @corp:reissue_vp_council [standard] Lost Promotion Reissue — VP Council Charter
+requires: @corp:rung_6_vp_council
+task: minecraft:paper x 1
+reward: kubejs:vp_council_charter x 1
+repeatable: true
+
+### @corp:reissue_sovereign_ceo [standard] Lost Promotion Reissue — Sovereign CEO Decree
+requires: @corp:rung_7_sovereign_ceo
+task: minecraft:paper x 1
+reward: kubejs:sovereign_ceo_decree x 1
+repeatable: true
+
+### @corp:reissue_founder_charter [standard] Lost Promotion Reissue — Founder Charter
+requires: @corp:rung_1_solo_founder
+task: minecraft:paper x 1
+reward: kubejs:stamped_charter x 1
+repeatable: true
+
+### @gov:lost_metropolis_charter [permit] Recover the Metropolis Charter
+requires: @ch7:metropolis_22
+task: minecraft:paper x 1
+reward: kubejs:metropolis_charter x 1
+repeatable: true
+
+### @gov:lost_megalopolis_mandate [permit] Recover the Megalopolis Mandate
+requires: @ch8:megalopolis_22
+task: minecraft:paper x 1
+reward: kubejs:megalopolis_mandate x 1
+repeatable: true
+
+### @gov:emergency_starter_kit [standard] Emergency Starter Kit — First-Spawn Recovery
+task: minecraft:dirt x 1
+reward: create:mechanical_saw x 1
+reward: create:hand_crank x 1
+reward: minecraft:oak_planks x 16
+reward: minecraft:bread x 16
+repeatable: true
