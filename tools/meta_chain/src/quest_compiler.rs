@@ -313,7 +313,13 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     for quest in &quests {
         unique.insert(quest.id);
         unique.insert(fnv1a64(&format!("{}#task", quest.slug)));
-        unique.insert(fnv1a64(&format!("{}#reward", quest.slug)));
+        for (index, _) in quest.rewards.iter().enumerate() {
+            let suffix = if index == 0 { "#reward".to_owned() } else { format!("#reward#{index}") };
+            unique.insert(fnv1a64(&format!("{}{suffix}", quest.slug)));
+        }
+        if quest.command.is_some() {
+            unique.insert(fnv1a64(&format!("{}#command", quest.slug)));
+        }
     }
     println!("[Quest Compiler] Compiled {} quests ({} chapter + {} governance + {} corporate), {} unique FNV-1a IDs; DAG validated.",
         quests.len(), main_count, governance_count, corporate_count, unique.len());
