@@ -171,15 +171,6 @@ fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Va
 }
 
 pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
-    let dist_root = repo_root.join("dist");
-    fs::create_dir_all(&dist_root)?;
-    for directory in RELEASE_DIRS {
-        let source = repo_root.join(directory);
-        if !source.is_dir() {
-            return Err(format!("required release directory is missing: {}", source.display()).into());
-        }
-    }
-
     let mods_path = mods_dir.ok_or(
         "release staging requires an explicit installed mods directory containing at least one JAR",
     )?;
@@ -194,6 +185,15 @@ pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
         ).into());
     }
     println!("[Release] Found {} local mod JAR(s) for Modrinth resolution.", mods.len());
+
+    let dist_root = repo_root.join("dist");
+    fs::create_dir_all(&dist_root)?;
+    for directory in RELEASE_DIRS {
+        let source = repo_root.join(directory);
+        if !source.is_dir() {
+            return Err(format!("required release directory is missing: {}", source.display()).into());
+        }
+    }
 
     for (name, platform) in [("curseforge", "curseforge"), ("modrinth", "modrinth")] {
         let final_path = dist_root.join(name);
