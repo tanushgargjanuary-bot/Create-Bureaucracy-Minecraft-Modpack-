@@ -605,29 +605,29 @@ requires: @ch6:bureaucracy_07
 task: minecraft:book x 2
 reward: create:brown_toolbox x 1
 
-### @ch6:bureaucracy_09 [standard] Build the Item Vault network
-requires: @ch6:bureaucracy_08
+### @ch6:bureaucracy_09 [standard] Supply Item Vault modules
+requires: @ch6:bureaucracy_10
 task: create:item_vault x 8
 reward: kubejs:overtime_edict x 2
 
 ### @ch6:bureaucracy_10 [permit] Unlock the storage charter
-requires: @ch6:bureaucracy_09
-task: create:wheat_flour x 16
-reward: kubejs:logistics_edict x 2
+requires: @ch6:bureaucracy_08
+task: minecraft:paper x 16
+reward: kubejs:storage_charter x 1
 
-### @ch6:bureaucracy_11 [standard] Install digital storage terminal
+### @ch6:bureaucracy_11 [standard] Supply a Precision Mechanism for the optional digital-storage terminal
 requires: @ch6:bureaucracy_10, @ch6:bureaucracy_09
-task: create:dough x 24
+task: create:precision_mechanism x 1
 reward: kubejs:audit_edict x 2
 
-### @ch6:bureaucracy_12 [standard] Build the citizen cake supply
+### @ch6:bureaucracy_12 [standard] Stock the citizen cake buffer
 requires: @ch6:bureaucracy_11
-task: minecraft:bread x 32
+task: minecraft:cake x 32
 reward: kubejs:sovereign_edict x 1
 
-### @ch6:bureaucracy_13 [standard] Route luxury goods to citizens
+### @ch6:bureaucracy_13 [standard] Stock citizen cake delivery orders
 requires: @ch6:bureaucracy_12
-task: minecraft:bread x 8
+task: minecraft:cake x 8
 reward: minecraft:emerald x 8
 
 ### @ch6:bureaucracy_14 [standard] Buffer worker rations
