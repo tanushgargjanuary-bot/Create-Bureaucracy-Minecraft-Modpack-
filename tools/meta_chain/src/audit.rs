@@ -257,6 +257,7 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     let readme = fs::read_to_string(repo_root.join("README.md"))?;
     let wip = fs::read_to_string(repo_root.join("WIP.md"))?;
     let sync = fs::read_to_string(repo_root.join("_AI_SYNC.md"))?;
+    let rules = fs::read_to_string(repo_root.join("_RULES.md"))?;
     let starter = fs::read_to_string(repo_root.join("kubejs/server_scripts/starter_kit.js"))?;
     let manifest: serde_json::Value = serde_json::from_str(
         &fs::read_to_string(repo_root.join("config/bureaucracy/recipes_manifest.json"))?
@@ -278,6 +279,9 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
         || !sync.contains("227-quest Markdown source")
     {
         return Err(format!("quest-count documentation drift: canonical source has {quest_count}; update README.md and quest summaries").into());
+    }
+    if !rules.contains("comment-only immutable reference file `kubejs/server_scripts/00_syntax_reference.js` is exempt") {
+        return Err("_RULES.md TODO-marker policy does not match the active-script audit exception".into());
     }
     if readme.contains("210-quest") || wip.contains("chapter1_outpost.snbt") {
         return Err("stale quest count or generated SNBT path found in project documentation".into());
