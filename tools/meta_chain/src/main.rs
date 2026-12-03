@@ -61,6 +61,33 @@ fn parse_mode(args: &[String]) -> Result<Mode, String> {
     }
 }
 
+#[cfg(test)]
+mod mode_tests {
+    use super::{parse_mode, Mode};
+
+    #[test]
+    fn audit_mode_is_selected_without_generation() {
+        assert_eq!(parse_mode(&["--audit".to_owned()]).unwrap(), Mode::Audit);
+    }
+
+    #[test]
+    fn generation_remains_the_default_mode() {
+        assert_eq!(parse_mode(&[]).unwrap(), Mode::Generate);
+        assert_eq!(parse_mode(&["--generate".to_owned()]).unwrap(), Mode::Generate);
+    }
+
+    #[test]
+    fn release_mode_runs_generation_before_packaging() {
+        assert_eq!(parse_mode(&["--release".to_owned()]).unwrap(), Mode::Release);
+    }
+
+    #[test]
+    fn audit_cannot_be_combined_with_mutating_modes() {
+        assert!(parse_mode(&["--audit".to_owned(), "--generate".to_owned()]).is_err());
+        assert!(parse_mode(&["--audit".to_owned(), "--release".to_owned()]).is_err());
+    }
+}
+
 fn main() {
     let started = Instant::now();
     let args: Vec<String> = std::env::args().skip(1).collect();
