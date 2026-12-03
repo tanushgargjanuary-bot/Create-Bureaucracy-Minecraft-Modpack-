@@ -283,6 +283,9 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     if !rules.contains("comment-only immutable reference file `kubejs/server_scripts/00_syntax_reference.js` is exempt") {
         return Err("_RULES.md TODO-marker policy does not match the active-script audit exception".into());
     }
+    if !wip.contains("- [x] Enforce a final `// TODO: AI_RESUME` marker on every active gameplay KubeJS script") {
+        return Err("WIP.md does not reflect the active-script TODO-marker audit".into());
+    }
     if readme.contains("210-quest") || wip.contains("chapter1_outpost.snbt") {
         return Err("stale quest count or generated SNBT path found in project documentation".into());
     }
