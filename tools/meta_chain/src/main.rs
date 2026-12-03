@@ -7,10 +7,10 @@ mod schematics;
 mod snbt;
 mod vram;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-fn parse_mods_dir(args: &[String], repo_root: &PathBuf) -> Result<Option<PathBuf>, String> {
+fn parse_mods_dir(args: &[String], repo_root: &Path) -> Result<Option<PathBuf>, String> {
     let mut explicit = None;
     let mut index = 0usize;
     while index < args.len() {
