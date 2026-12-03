@@ -1,10 +1,13 @@
 // Create: Bureaucracy — client adaptive memory profile
 // Target: Minecraft 1.20.1 / Forge / KubeJS 6
-//
-// Reads the configured maximum heap once at client startup. Existing settings
-// are preserved when they already match the selected RAM tier.
+// Tune options once after Client.options becomes available; never access it during init.
 
-ClientEvents.init(event => {
+let memoryTuned = false
+
+ClientEvents.tick(event => {
+  if (memoryTuned || !Client.options) return
+  memoryTuned = true
+
   const maxMemMB = Math.round(Java.loadClass('java.lang.Runtime').getRuntime().maxMemory() / (1024 * 1024))
   const options = Client.options
 
@@ -37,4 +40,4 @@ ClientEvents.init(event => {
   console.info(profile)
 })
 
-// TODO: AI_RESUME - Next step: Validate adaptive option access and RAM-tier behavior in the Forge 1.20.1 client.
+// TODO: AI_RESUME - Verify ClientEvents.tick option readiness and RAM-tier behavior in the Forge 1.20.1 client.
