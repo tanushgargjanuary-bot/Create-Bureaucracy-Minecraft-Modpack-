@@ -556,7 +556,7 @@ mod tests {
 
     #[test]
     fn flags_multiline_item_construction_with_inline_nbt() {
-        let source = "Item.of(\\n    'kubejs:city_coin',\\n    {\\n        serial: 42\\n    }\\n)";
+        let source = "Item.of(\n    'kubejs:city_coin',\n    {\n        serial: 42\n    }\n)";
         let findings = audit_source(source);
         assert_eq!(findings.len(), 1);
         assert_eq!(findings[0].1, "kubejs:city_coin");
@@ -579,7 +579,7 @@ mod tests {
     #[test]
     fn flags_multiline_with_nbt_helper_chain() {
         let source =
-            "Item.of('kubejs:sealed_ration_crate')\\n    .withNBT(\\n        { batch: 7 }\\n    )";
+            "Item.of('kubejs:sealed_ration_crate')\n    .withNBT(\n        { batch: 7 }\n    )";
         let findings = audit_source(source);
         assert_eq!(findings.len(), 1);
         assert_eq!(findings[0].1, "kubejs:sealed_ration_crate");
