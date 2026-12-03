@@ -106,7 +106,7 @@ BureaucracySync.exe -InstanceDir "D:\Games\MyInstance"
 BureaucracySync.exe -Branch "release-candidate"
 ```
 
-The build workflow republishes the latest executable whenever the sync engine or launcher changes. Windows PowerShell 5.1 runtime and launcher/GPU integration tests are still required; the executable wrapper does not convert static review into runtime validation.
+The Windows build workflow compiles the executable on pull requests and republishes the latest prerelease on main-branch changes to the sync engine or launcher. Windows PowerShell 5.1 runtime and launcher/GPU integration tests are still required; the executable wrapper does not convert static review into runtime validation.
 
 ## Data-Driven Compiler Pipeline — v1.0.0 implementation milestone
 
