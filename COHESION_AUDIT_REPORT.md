@@ -21,6 +21,7 @@
 | C-010 | Medium | The full audit workflow exercised Meta-Chain but did not run the standalone offline validator or the experimental native-kernel tests. | Add validator format/test/run and native-kernel format/test steps to both CI and the local PowerShell audit runner. |
 
 | C-011 | High | Meta-Chain and sync tooling exempted `entity_sweeper.js` from tick-polling checks even though `_RULES.md` prohibits gameplay tick polling and global entity sweeping. | Remove the filename exception from Meta-Chain, the offline validator, and sync integrity checks; reject tick polling in all gameplay scripts. |
+| C-012 | Medium | Audit triggers did not cover all packaged/operational source paths, including resource packs and the Windows sync engine; sync executable builds were not run on pull requests. | Expand Full Static Audit triggers and build the sync executable on PRs, publishing only on main pushes. |
 
 ## Canonical architecture confirmed
 
