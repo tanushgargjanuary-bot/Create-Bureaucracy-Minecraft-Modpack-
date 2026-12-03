@@ -119,3 +119,4 @@ Constraints and deferred work:
 
 Do not label this release `v1.0.0-audited-release-ready` until Full Static Audit, Meta-Chain release staging, Create/FTB Quests reload tests, FTB Chunks command tests, and in-game schematic physics tests pass.
 
+CI checkpoint: Meta-Chain Rust QA run #42 (commit `8471718`) completed successfully, including Rust formatting, unit tests, release staging, and artifact upload. Full Static Audit run #28 passed Rust formatting, Clippy, unit tests, Meta-Chain audit, and Biome; Taplo install/check was still running at the time of this note. Full Static Audit run #29 is validating the subsequent tooltip and documentation correction. Runtime Forge/Create/FTB Quests tests remain unperformed.
