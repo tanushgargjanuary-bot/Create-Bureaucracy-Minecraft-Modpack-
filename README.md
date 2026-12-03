@@ -21,6 +21,12 @@
 ## 1. Core Philosophy: The Economic Barrier
 Players can physically mine and build for decoration, but manual labor is not intended to bypass progression. KubeJS gates selected progression-critical vanilla recipes, while the complete recipe/bypass audit across installed mods and datapacks remains open. The design requires raw materials to enter Create machinery or Villager Workers production chains; not every chapter's processing chain is implemented or runtime-verified yet.
 
+## Chapter 1 Recipe Baseline
+
+Chapter 1's raw iron/copper crushing and washing stages are supplied by Create's built-in recipes; `chapter1_2_gates.js` removes only vanilla furnace smelting/blasting bypasses. The wheat-to-flour stage uses Create's built-in Millstone recipe. The Bureaucracy manifest owns flour washing and dough smoking. The smoking handler uses KubeJS 1.20.1's `event.smoking(result, ingredient)` method, not a Create-addon smoking method.
+
+The expected upstream Create 6.0.8 recipe inputs, outputs, wood-family coverage, version caveat and source links are documented in [`CHAPTER1_CREATE_RECIPE_BASELINE.md`](CHAPTER1_CREATE_RECIPE_BASELINE.md). This reference is not proof that the local installation contains Create 6.0.8; exact installed mod versions and clean-server reload still require runtime validation.
+
 ## 2. Hardcoded System Mechanics & Failsafes
 
 BANNED MOD: MineColonies. STRICT REQUIREMENT: Villager Workers. The food-strike AI is native to the Villager Workers mod and must not be scripted via KubeJS.
