@@ -495,7 +495,188 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     for quest in quests.iter().filter(|quest| quest.chapter == 11) {
         corporate.push_str(&render_quest(quest, &slug_ids));
     }
-    corporate.push_str("  ]\n}\n");
+    corporate.push_str("  ]
+
+    #[test]
+    fn accepts_all_three_canonical_slug_namespaces() {
+        for (slug, chapter) in [
+            ("@ch9:capital_22", 9),
+            ("@gov:lost_charter", 10),
+            ("@corp:rung_7_sovereign_ceo", 11),
+        ] {
+            let parsed = parse_outline(&outline(slug, "Valid quest", minimal_fields())).unwrap();
+            assert_eq!(parsed[0].chapter, chapter);
+        }
+    }
+
+    #[test]
+    fn rejects_unknown_slug_namespace() {
+        assert!(parse_outline(&outline("@other:quest", "Bad", minimal_fields())).is_err());
+    }
+
+    #[test]
+    fn rejects_chapter_ten_slug() {
+        assert!(parse_outline(&outline("@ch10:wrong_chapter", "Bad", minimal_fields())).is_err());
+    }
+
+    #[test]
+    fn rejects_uppercase_slug_segments() {
+        assert!(parse_outline(&outline("@ch1:BadSlug", "Bad", minimal_fields())).is_err());
+    }
+
+    #[test]
+    fn rejects_non_identifier_slug_characters() {
+        assert!(parse_outline(&outline("@ch1:bad-slug", "Bad", minimal_fields())).is_err());
+    }
+
+    #[test]
+    fn rejects_blank_quest_titles() {
+        let source = format!("### @ch1:test [standard] \\n{}\\n", minimal_fields());
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_control_characters_in_titles() {
+        let source = outline("@ch1:test", "Bad\u{0007}Title", minimal_fields());
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_quests_without_tasks() {
+        assert!(parse_outline(&outline("@ch1:test", "No task", "reward: minecraft:bread x 1")).is_err());
+    }
+
+    #[test]
+    fn rejects_quests_without_rewards() {
+        assert!(parse_outline(&outline("@ch1:test", "No reward", "task: minecraft:paper x 1")).is_err());
+    }
+
+    #[test]
+    fn rejects_empty_dependency_lists() {
+        let source = outline("@ch1:test", "Empty dependency", "requires:\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1");
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_repeated_requires_fields() {
+        let source = outline("@ch1:test", "Repeated dependency field", "requires: @ch1:base\nrequires: @ch1:other\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1");
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_duplicate_dependencies_in_one_field() {
+        let source = outline("@ch1:test", "Duplicate dependency", "requires: @ch1:base, @ch1:base\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1");
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_self_dependencies() {
+        let source = outline("@ch1:test", "Self dependency", "requires: @ch1:test\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1");
+        let mut quests = parse_outline(&source).unwrap();
+        assert!(audit_and_layout(&mut quests).is_err());
+    }
+
+    #[test]
+    fn rejects_unresolved_dependencies() {
+        let source = outline("@ch1:test", "Missing dependency", "requires: @ch1:missing\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1");
+        let mut quests = parse_outline(&source).unwrap();
+        assert!(audit_and_layout(&mut quests).is_err());
+    }
+
+    #[test]
+    fn rejects_dependency_cycles() {
+        let source = format!(
+            "{}{}",
+            outline("@ch1:first", "First", "requires: @ch1:second\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1"),
+            outline("@ch1:second", "Second", "requires: @ch1:first\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1")
+        );
+        let mut quests = parse_outline(&source).unwrap();
+        assert!(audit_and_layout(&mut quests).is_err());
+    }
+
+    #[test]
+    fn accepts_valid_slash_command_rewards() {
+        let source = outline("@corp:command_quest", "Command", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\ncommand: /say accepted\nelevate_perms: true");
+        let parsed = parse_outline(&source).unwrap();
+        assert_eq!(parsed[0].command.as_deref(), Some("/say accepted"));
+        assert!(parsed[0].elevate_perms);
+    }
+
+    #[test]
+    fn rejects_empty_command_rewards() {
+        let source = outline("@corp:command_quest", "Command", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\ncommand:");
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_commands_without_a_leading_slash() {
+        let source = outline("@corp:command_quest", "Command", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\ncommand: say no_slash");
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_repeated_command_fields() {
+        let source = outline("@corp:command_quest", "Command", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\ncommand: /say first\ncommand: /say second");
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn elevated_permissions_require_a_command_reward() {
+        let source = outline("@corp:bad_permissions", "Bad permissions", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nelevate_perms: true");
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_repeated_elevated_permission_fields() {
+        let source = outline("@corp:command_quest", "Command", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\ncommand: /say allowed\nelevate_perms: true\nelevate_perms: false");
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_invalid_repeatable_boolean_values() {
+        let source = outline("@ch1:test", "Bad repeatable", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nrepeatable: yes");
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn rejects_repeated_repeatable_fields() {
+        let source = outline("@ch1:test", "Repeated repeatable", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nrepeatable: true\nrepeatable: false");
+        assert!(parse_outline(&source).is_err());
+    }
+
+    #[test]
+    fn explicit_false_flags_are_parsed_as_false() {
+        let source = outline("@ch1:test", "Explicit false", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nrepeatable: false\nelevate_perms: false");
+        let parsed = parse_outline(&source).unwrap();
+        assert!(!parsed[0].repeatable);
+        assert!(!parsed[0].elevate_perms);
+    }
+
+    #[test]
+    fn parses_only_positive_nonzero_item_counts() {
+        assert_eq!(parse_item_count("minecraft:paper x 2", 1).unwrap(), ("minecraft:paper".to_owned(), 2));
+        for value in ["minecraft:paper", "minecraft:paper x 0", "minecraft: x 1", "other:paper x 1"] {
+            assert!(parse_item_count(value, 1).is_err(), "unexpectedly accepted {value}");
+        }
+    }
+
+    #[test]
+    fn repeatable_item_tasks_are_rendered_without_consumption() {
+        let mut quest = parse_outline(&outline("@gov:repeatable", "Repeatable", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nrepeatable: true")).unwrap().remove(0);
+        audit_and_layout(std::slice::from_mut(&mut quest)).unwrap();
+        let rendered = render_quest(&quest, &BTreeMap::from([(quest.slug.clone(), quest.id)]));
+        assert!(rendered.contains("can_repeat: true"));
+        assert!(rendered.contains("consume_items: false"));
+    }
+
+    #[test]
+    fn nonrepeatable_item_tasks_are_rendered_with_consumption() {
+        let mut quest = parse_outline(&outline("@ch1:once", "One time", minimal_fields())).unwrap().remove(0);
+        audit_and_layout(std::slice::from_mut(&mut quest)).unwrap();
+        let rendered = render_quest(&quest, &BTreeMap::from([(quest.slug.clone(), quest.id)]));
+        assert!(rendered.contains("consume_items: true"));
+    }
+\n}\n");
     fs::write(
         repo_root.join("config/ftbquests/quests/chapters/corporate_hierarchy.snbt"),
         corporate,
@@ -572,7 +753,16 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{audit_and_layout, fnv1a64, parse_outline};
+    use super::{audit_and_layout, fnv1a64, parse_item_count, parse_outline, render_quest};
+    use std::collections::BTreeMap;
+
+    fn outline(slug: &str, title: &str, fields: &str) -> String {
+        format!("### {slug} [standard] {title}\n{fields}\n")
+    }
+
+    fn minimal_fields() -> &'static str {
+        "task: minecraft:paper x 1\nreward: minecraft:bread x 1"
+    }
     #[test]
     fn removes_obsolete_quest_subtitles_but_keeps_current_ones() {
         use std::collections::BTreeSet;
