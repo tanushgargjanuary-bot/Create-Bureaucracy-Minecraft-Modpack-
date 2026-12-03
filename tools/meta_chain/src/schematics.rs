@@ -475,8 +475,10 @@ mod tests {
             .parent()
             .and_then(|path| path.parent())
             .unwrap();
-        let dir =
-            std::env::temp_dir().join(format!("bureaucracy_blueprint_manifest_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "bureaucracy_blueprint_manifest_{}",
+            std::process::id()
+        ));
         fs::create_dir_all(&dir).unwrap();
 
         write_blueprint_manifest(repo_root, &dir).unwrap();
@@ -488,7 +490,10 @@ mod tests {
             "redstone connections",
             "manual commissioning",
         ] {
-            assert!(document.contains(required), "manifest is missing {required}");
+            assert!(
+                document.contains(required),
+                "manifest is missing {required}"
+            );
         }
         fs::remove_dir_all(dir).unwrap();
     }
