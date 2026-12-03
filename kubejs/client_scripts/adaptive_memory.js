@@ -4,7 +4,7 @@
 
 let memoryTuned = false
 
-ClientEvents.tick(event => {
+ClientEvents.tick(_event => {
   if (memoryTuned || !Client.options) return
   memoryTuned = true
 
