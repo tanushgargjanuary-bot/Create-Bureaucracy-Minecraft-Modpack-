@@ -45,7 +45,7 @@ cargo test --manifest-path tools/native_kernel/Cargo.toml
 if ($LASTEXITCODE -ne 0) { throw "Native kernel tests failed" }
 
 if (Get-Command npx -ErrorAction SilentlyContinue) {
-  npx --yes @biomejs/biome check kubejs/ config/
+  npx --yes @biomejs/biome@2.6.10 check kubejs/ config/
   if ($LASTEXITCODE -ne 0) { throw "Biome check failed" }
 } else {
   Write-Warning "npx unavailable; Biome skipped locally"
