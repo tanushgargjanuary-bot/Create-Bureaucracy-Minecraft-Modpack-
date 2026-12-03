@@ -109,7 +109,7 @@ Run, in order:
 5. `cargo run --manifest-path tools/validator/Cargo.toml`.
 6. `npx --yes @biomejs/biome check kubejs/ config/`.
 7. `taplo check`.
-7. Release staging only when a real installed mods directory is supplied; inspect generated outputs and package metadata.
+7. Release staging only when a real installed mods directory containing at least one JAR is supplied. The release command must fail closed for a missing or empty mods directory; CI must skip staging and artifact upload when no installed mod JARs are available. Test both rejection paths. When a real directory is supplied, inspect generated outputs and package metadata.
 8. In-game Forge acceptance is a separate gate and must remain marked pending until actually performed.
 
 Do not report completion while any deterministic static check fails. Do not claim runtime validation without a real Minecraft 1.20.1 Forge instance and the exact mod versions. Record exact commit, workflow run, job results, and any environment blockers.
