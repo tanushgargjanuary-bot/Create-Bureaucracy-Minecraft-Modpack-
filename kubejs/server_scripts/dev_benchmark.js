@@ -1,6 +1,6 @@
 // Create: Bureaucracy — synthetic progression QA and Spark benchmark commands
 // Target: Minecraft 1.20.1 / Forge / KubeJS 6
-// Admin-only test tooling. No tick handlers or persistent gameplay state.
+// Admin-only test tooling. No tick handlers or persistent gameplay state. Chunk pre-generation is explicit.
 
 const BUREAUCRACY_BENCH_KITS = {
   1: [
@@ -117,6 +117,28 @@ ServerEvents.commandRegistry(event => {
                 return 1
               })
           )
+      )
+      .then(
+        Commands.literal('pregen')
+          .executes(ctx => {
+            const player = ctx.source.getPlayerOrException()
+            const server = ctx.source.getServer()
+            if (!Platform.isLoaded('chunky')) {
+              player.tell(Text.red('Chunky is not installed; pre-generation was not started.'))
+              return 0
+            }
+            server.runCommandSilent('chunky shape circle')
+            server.runCommandSilent('chunky center 0 0')
+            server.runCommandSilent('chunky radius 1000')
+            server.runCommandSilent('chunky quiet 1')
+            const started = server.runCommandSilent('chunky start')
+            if (started > 0) {
+              player.tell(Text.gold('Chunky 1000-block circular pre-generation started. This is a substantial disk/CPU workload.'))
+              return 1
+            }
+            player.tell(Text.red('Chunky did not start; inspect its command output and configuration.'))
+            return 0
+          })
       )
       .then(
         Commands.literal('profile')
