@@ -43,6 +43,28 @@ ItemEvents.tooltip(event => {
 
   event.add('kubejs:sovereign_edict', Text.gold('60-minute Sovereign Overdrive'))
   event.add('kubejs:sovereign_edict', Text.aqua('Consumes one edict; grants Speed III, Haste III, Night Vision, and an instant Saturation pulse'))
+
+  // Corporate management credentials and virtualized workforce delegation.
+  event.add('kubejs:crew_boss_badge', Text.gold('Tier 2 — Crew Boss'))
+  event.add('kubejs:crew_boss_badge', Text.aqua('Unlocks crew-level ration delegation; reusable promotion catalyst for the off-screen worker cell.'))
+
+  event.add('kubejs:dept_manager_seal', Text.gold('Tier 3 — Department Manager'))
+  event.add('kubejs:dept_manager_seal', Text.aqua('Unlocks department-scale food logistics; reusable credential for automated worker-cell provisioning.'))
+
+  event.add('kubejs:plant_director_warrant', Text.gold('Tier 4 — Plant Director'))
+  event.add('kubejs:plant_director_warrant', Text.aqua('Authorizes factory-wide production delegation; reusable catalyst for provincial import processing.'))
+
+  event.add('kubejs:regional_governor_commission', Text.gold('Tier 5 — Regional Governor'))
+  event.add('kubejs:regional_governor_commission', Text.aqua('Unlocks off-screen provincial workforce imports; returned by the recipe as a reusable catalyst.'))
+
+  event.add('kubejs:vp_council_charter', Text.gold('Tier 6 — Chief Executive / VP Council'))
+  event.add('kubejs:vp_council_charter', Text.aqua('Authorizes executive tribute conversion; reusable catalyst for alloy-pallet and city-coin taxation.'))
+
+  event.add('kubejs:sovereign_ceo_decree', Text.gold('Tier 7 — Sovereign CEO / Emperor'))
+  event.add('kubejs:sovereign_ceo_decree', Text.aqua('Unlocks sovereign fuel-pallet assembly; reusable executive authority for delegated production.'))
+
+  event.add('kubejs:provincial_tribute', Text.gold('Provincial Tax Tribute'))
+  event.add('kubejs:provincial_tribute', Text.aqua('Stateless bulk tribute from virtualized regional workforces; executive input for national production.'))
 })
 
 // TODO: AI_RESUME - Next step: Validate client tooltip rendering and localized names in Forge 1.20.1.
