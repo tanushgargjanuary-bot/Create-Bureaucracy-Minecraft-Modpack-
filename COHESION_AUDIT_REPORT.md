@@ -26,6 +26,7 @@
 | C-015 | Medium | README wording implied first-login kit delivery and Villager Workers' food-strike behavior were runtime-confirmed. | Qualify both as source/design behavior awaiting exact Forge and installed-mod validation. |
 | C-016 | Medium | WIP's latest-looking CI evidence referred to pre-cohesion runs and a main head that was no longer current. | Label those runs as historical baseline evidence and point to the current cohesion PR checks. |
 | C-017 | High | Adding native-kernel tests exposed an unsupported derived `Default` implementation for a struct containing a 60-byte array. | Replace the derive with an explicit zero-initialized `Default` implementation and add a regression test. |
+| C-018 | High | Release staging and CI could produce/upload platform layout packages with zero installed mod JARs, making an empty dependency manifest look like a release artifact. | Require an existing installed mods directory with at least one JAR, test missing/empty rejection, and skip CI staging/upload when no JARs are present. |
 
 ## Canonical architecture confirmed
 
@@ -56,12 +57,13 @@
 - Global entity/item sweepers, gameplay tick polling, and custom pathfinding NPC APIs are rejected by the applicable static/offline checks.
 - CI triggers cover canonical data, docs/rules, KubeJS, configs, resourcepacks, schematics, Rust crates, sync tooling, and workflow definitions. The Windows sync script is parsed with PowerShell 5.1 on PRs.
 - The native kernel's unsupported array `Default` derive was replaced with an explicit implementation and regression test.
+- Release staging now fails closed unless an installed mods directory contains at least one JAR; regression tests cover missing and empty directories. CI skips release staging and artifact upload when no installed mod JARs are supplied.
 
 ### Current-branch CI evidence
-- **Full Static Audit #109** (`47065587368`) passed on `16bebb38`: Rust formatting, Meta-Chain Clippy/tests/audit, offline validator formatting/tests/repository scan, native-kernel formatting/tests, Biome, and Taplo.
-- **Meta-Chain Rust QA #106** (`47065587249`) passed on `16bebb38`: Rust tests, release staging, and generated artifact upload.
-- **Build Bureaucracy Sync EXE #35** (`47065587177`) passed on `16bebb38`: Windows PowerShell 5.1 parser check and C# launcher build. Publishing was correctly skipped for the pull request.
-- These runs verify static/build coherence only. They do not establish Minecraft runtime behavior or release readiness.
+- **Full Static Audit #119** (`47069097867`) passed on `74472227`: Rust formatting, Meta-Chain Clippy/tests/audit, offline validator formatting/tests/repository scan, native-kernel formatting/tests, Biome, and Taplo.
+- **Meta-Chain Rust QA #116** (`47069097872`) passed on `74472227`: Rust unit tests passed. Release staging and artifact upload were correctly skipped because this repository checkout has no installed `mods/*.jar` directory.
+- **Build Bureaucracy Sync EXE #45** (`47069097951`) passed on `74472227`: Windows PowerShell 5.1 parser check and C# launcher build. Publishing was correctly skipped for the pull request.
+- These runs verify static/build coherence only. They do not establish Minecraft runtime behavior or release readiness. No distributable modpack was produced.
 
 ## Remaining runtime acceptance
 
