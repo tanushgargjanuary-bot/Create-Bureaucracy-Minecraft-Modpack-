@@ -1095,24 +1095,28 @@ reward: minecraft:bread x 16
 ### @corp:rung_2_crew_boss [permit] Rung 2 — Crew Boss
 requires: @corp:rung_1_solo_founder, @ch2:hamlet_22
 task: minecraft:bread x 128
+task: minecraft:oak_planks x 64
 reward: kubejs:crew_boss_badge x 1
 reward: create:brass_funnel x 2
 
 ### @corp:rung_3_department_manager [permit] Rung 3 — Department Manager
 requires: @corp:rung_2_crew_boss, @ch3:town_22
 task: kubejs:city_coin x 500
+task: minecraft:bread x 256
 reward: kubejs:dept_manager_seal x 1
 reward: kubejs:overtime_edict x 1
 
 ### @corp:rung_4_plant_director [permit] Rung 4 — Plant Director
 requires: @corp:rung_3_department_manager, @ch4:factory_22
 task: create:precision_mechanism x 32
+task: create:stockpile_switch x 4
 reward: kubejs:plant_director_warrant x 1
 reward: create:item_vault x 2
 
 ### @corp:rung_5_regional_governor [permit] Rung 5 — Regional Governor
 requires: @corp:rung_4_plant_director, @ch5:railway_22
 task: kubejs:city_coin x 2500
+task: kubejs:sealed_ration_crate x 16
 reward: kubejs:regional_governor_commission x 1
 command: /ftbchunks admin extra_force_load_chunks @p add 8
 elevate_perms: true
@@ -1120,12 +1124,14 @@ elevate_perms: true
 ### @corp:rung_6_vp_council [permit] Rung 6 — Chief Executive / VP Council
 requires: @corp:rung_5_regional_governor, @ch7:metropolis_22
 task: kubejs:city_coin x 15000
+task: kubejs:provincial_tribute x 32
 reward: kubejs:vp_council_charter x 1
 reward: kubejs:sovereign_edict x 2
 
 ### @corp:rung_7_sovereign_ceo [gate] Rung 7 — Sovereign CEO / Emperor
 requires: @corp:rung_6_vp_council, @ch9:capital_22
 task: kubejs:city_coin x 50000
+task: kubejs:provincial_tribute x 64
 reward: kubejs:sovereign_ceo_decree x 1
 reward: kubejs:sovereign_edict x 16
 
