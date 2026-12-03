@@ -666,6 +666,31 @@ fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
     {
         return Err("ch3_city_coin must be a Blank Scrip Sequenced Assembly that outputs City Coin".into());
     }
+    let coin_sequence = coin
+        .get("sequence")
+        .and_then(|value| value.as_array())
+        .ok_or("ch3_city_coin has no sequence")?;
+    let expected_steps = [
+        ("deploying", vec!["kubejs:blank_scrip", "minecraft:gold_nugget"]),
+        ("pressing", vec!["kubejs:blank_scrip"]),
+    ];
+    if coin_sequence.len() != expected_steps.len() {
+        return Err("ch3_city_coin must have exactly two Deploying/Pressing steps".into());
+    }
+    for (index, (machine, expected_inputs)) in expected_steps.iter().enumerate() {
+        let step = &coin_sequence[index];
+        let actual_machine = step.get("machine").and_then(|value| value.as_str());
+        let actual_inputs = step
+            .get("inputs")
+            .and_then(|value| value.as_array())
+            .map(|items| items.iter().filter_map(|item| item.as_str()).collect::<Vec<_>>())
+            .unwrap_or_default();
+        if actual_machine != Some(*machine)
+            || actual_inputs != expected_inputs.iter().copied().collect::<Vec<_>>()
+        {
+            return Err(format!("ch3_city_coin sequence step {index} does not match the approved Deploying/Pressing contract").into());
+        }
+    }
 
     let brass = recipe_by_id(recipes, "ch3_brass")?;
     let brass_outputs = brass
@@ -675,11 +700,23 @@ fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
     let permit_returned = brass_outputs
         .iter()
         .any(|value| value.as_str() == Some("kubejs:brass_permit"));
+    let brass_inputs = brass
+        .get("inputs")
+        .and_then(|value| value.as_array())
+        .map(|items| items.iter().filter_map(|item| item.as_str()).collect::<Vec<_>>())
+        .unwrap_or_default();
+    let brass_heated = brass.get("heated").and_then(|value| value.as_bool()) == Some(true);
+    let brass_ingot_returned = brass_outputs
+        .iter()
+        .any(|value| value.as_str() == Some("2x create:brass_ingot"));
     if brass.get("machine").and_then(|value| value.as_str()) != Some("mixing")
         || brass.get("catalyst").and_then(|value| value.as_str()) != Some("kubejs:brass_permit")
         || !permit_returned
+        || !brass_ingot_returned
+        || !brass_heated
+        || brass_inputs != ["minecraft:copper_ingot", "create:zinc_ingot"]
     {
-        return Err("ch3_brass must use and return the Brass Permit catalyst".into());
+        return Err("ch3_brass must heat copper/zinc mixing, return two brass ingots, and return the Brass Permit catalyst".into());
     }
     Ok(())
 }
