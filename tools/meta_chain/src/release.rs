@@ -282,7 +282,7 @@ mod tests {
 
     #[test]
     fn release_staging_requires_an_explicit_mods_directory() {
-        let error = require_installed_mods(None).unwrap_err().to_string();
+        let error = require_installed_mods(None).err().expect("missing mods directory must be rejected").to_string();
         assert!(error.contains("requires an explicit installed mods directory"));
     }
 
@@ -294,7 +294,7 @@ mod tests {
         ));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
-        let error = require_installed_mods(Some(&directory)).unwrap_err().to_string();
+        let error = require_installed_mods(Some(&directory)).err().expect("empty mods directory must be rejected").to_string();
         assert!(error.contains("no installed mod JARs found"));
         fs::remove_dir_all(directory).unwrap();
     }
