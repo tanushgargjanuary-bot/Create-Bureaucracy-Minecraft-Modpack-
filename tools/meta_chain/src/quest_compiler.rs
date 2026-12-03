@@ -141,11 +141,9 @@ fn audit_and_layout(quests: &mut [Quest]) -> ToolResult<()> {
         if let Some(previous) = ids.insert(quest.id, quest.slug.clone()) {
             return Err(format!("FNV-1a quest ID collision: {previous} and {}", quest.slug).into());
         }
-        for (suffix, label) in [("#task", "task")] {
-            let id = fnv1a64(&format!("{}{}", quest.slug, suffix));
-            if let Some(previous) = ids.insert(id, format!("{} {label}", quest.slug)) {
-                return Err(format!("FNV-1a structural ID collision: {previous} and {} {label}", quest.slug).into());
-            }
+        let task_id = fnv1a64(&format!("{}#task", quest.slug));
+        if let Some(previous) = ids.insert(task_id, format!("{} task", quest.slug)) {
+            return Err(format!("FNV-1a structural ID collision: {previous} and {} task", quest.slug).into());
         }
         for (index, _) in quest.rewards.iter().enumerate() {
             let suffix = if index == 0 { "#reward".to_owned() } else { format!("#reward#{index}") };
