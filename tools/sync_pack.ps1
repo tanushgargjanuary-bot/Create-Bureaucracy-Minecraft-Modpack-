@@ -302,6 +302,53 @@ function New-Snapshot {
     if ($all.Count -gt 3) { $all | Select-Object -Skip 3 | Remove-Item -Recurse -Force }
     return $snapshot
 }
+function New-SaveBackup {
+    param([string]$InstancePath)
+    $saves = Join-Path $InstancePath "saves"
+    if (-not (Test-Path -LiteralPath $saves -PathType Container)) {
+        Write-Host "No saves directory found; skipping world-save backup."
+        return
+    }
+
+    $backupRoot = Join-Path $InstancePath "backups"
+    if (-not (Test-Path -LiteralPath $backupRoot -PathType Container)) {
+        New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+    }
+    $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $archive = Join-Path $backupRoot "saves_$stamp.zip"
+    if (Test-Path -LiteralPath $archive) {
+        $stamp = Get-Date -Format "yyyyMMdd_HHmmss_fff"
+        $archive = Join-Path $backupRoot "saves_$stamp.zip"
+    }
+
+    [System.IO.Compression.ZipFile]::CreateFromDirectory($saves, $archive)
+    $archives = @(Get-ChildItem -LiteralPath $backupRoot -File -Filter "saves_*.zip" | Sort-Object LastWriteTimeUtc -Descending)
+    if ($archives.Count -gt 10) {
+        $archives | Select-Object -Skip 10 | Remove-Item -Force
+    }
+    Write-Host "World-save backup created: $archive"
+}
+function Show-LatestLogScan {
+    param([string]$InstancePath)
+    $log = Join-Path $InstancePath "logs\latest.log"
+    if (-not (Test-Path -LiteralPath $log -PathType Leaf)) {
+        Write-Host "[INFO] No latest.log found; runtime error scan skipped."
+        return
+    }
+    $pattern = '\[KubeJS/ERR\]|Error loading|SyntaxError|NullPointerException|missing (recipe|quest)'
+    $matches = @(Select-String -LiteralPath $log -Pattern $pattern -CaseSensitive:$false)
+    if ($matches.Count -eq 0) {
+        Write-Host "[OK] Zero script/quest errors matched in latest.log."
+        return
+    }
+    Write-Host "[WARN] $($matches.Count) possible script/quest error line(s) in latest.log:" -ForegroundColor Red
+    foreach ($match in ($matches | Select-Object -Last 30)) {
+        Write-Host ("  " + $match.Line) -ForegroundColor Red
+    }
+    if ($matches.Count -gt 30) {
+        Write-Host "  (showing the last 30 matches; inspect latest.log for the complete list)" -ForegroundColor Red
+    }
+}
 function Test-SnbtBalance {
     param([string]$FilePath)
     $text = [System.IO.File]::ReadAllText($FilePath)
@@ -408,6 +455,7 @@ function Invoke-Deployment {
         foreach ($name in $DeployRoots) {
             if (-not (Test-Path -LiteralPath (Join-Path $repoRoot.FullName $name) -PathType Container)) { throw "Archive missing required directory: $name" }
         }
+        New-SaveBackup $InstancePath
         $snapshot=New-Snapshot $InstancePath
         try {
             foreach ($name in $DeployRoots) {
@@ -454,6 +502,7 @@ try {
         exit 0
     }
     Invoke-Deployment -InstancePath $target -TargetBranch $Branch -CommitSha ([string]$latest.sha)
+    Show-LatestLogScan -InstancePath $target
     if (Get-Process -Name javaw -ErrorAction SilentlyContinue) {
         try { Set-Clipboard -Value "/reload"; Write-Host "Minecraft is running. Copied /reload to clipboard; paste it in chat to reload KubeJS." }
         catch { Write-Warning "Minecraft is running, but clipboard access failed. Enter /reload manually." }
