@@ -62,7 +62,13 @@ fn check_recovery_quests(markdown: &str) -> ToolResult<()> {
         let reward = format!("reward: kubejs:{catalyst} x ");
         let mut covered = false;
         for block in markdown.split("### @").skip(1) {
-            if block.contains(&reward) && block.lines().any(|line| line.trim() == "repeatable: true") {
+            let paper_task = block.lines().any(|line| line.trim() == "task: minecraft:paper x 1");
+            let gated = block.lines().any(|line| line.trim_start().starts_with("requires: @"));
+            if block.contains(&reward)
+                && block.lines().any(|line| line.trim() == "repeatable: true")
+                && paper_task
+                && gated
+            {
                 covered = true;
                 break;
             }
@@ -86,6 +92,16 @@ fn scan_scripts(repo_root: &Path) -> ToolResult<()> {
             return Err(format!("{display}: active KubeJS file must end with a // TODO: AI_RESUME marker").into());
         }
         let lower = source.to_lowercase();
+        if display != "kubejs/server_scripts/00_syntax_reference.js" {
+            for item in item_tokens(&source) {
+                if !registered_items(&fs::read_to_string(repo_root.join("kubejs/startup_scripts/01_custom_items.js"))?).contains(&item) {
+                    return Err(format!("{display}: {item} is referenced but not registered in 01_custom_items.js").into());
+                }
+            }
+            if source.contains("event.recipes.create.") && display != "kubejs/server_scripts/manifest_loader.js" {
+                return Err(format!("{display}: custom Create processing recipes must be owned by manifest_loader.js").into());
+            }
+        }
         if lower.contains("minecolonies") { return Err(format!("{display}: banned MineColonies reference").into()); }
         if source.contains("ClientEvents.loggedIn") { return Err(format!("{display}: unsupported ClientEvents.loggedIn API").into()); }
         if source.contains("Age:600s") { return Err(format!("{display}: exact-age NBT sweeper predicate is forbidden").into()); }
