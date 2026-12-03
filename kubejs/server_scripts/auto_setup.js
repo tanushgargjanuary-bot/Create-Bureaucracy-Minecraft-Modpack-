@@ -6,22 +6,7 @@ ServerEvents.loaded(event => {
   if (!data.getBoolean('bureaucracy_world_init')) {
     event.server.runCommandSilent('gamerule spawnRadius 4')
 
-    // Chunky is optional; never dispatch its commands when the mod is absent.
-    if (Platform.isLoaded('chunky')) {
-      event.server.runCommandSilent('chunky shape circle')
-      event.server.runCommandSilent('chunky center 0 0')
-      event.server.runCommandSilent('chunky radius 1000')
-      event.server.runCommandSilent('chunky quiet 1')
-      const started = event.server.runCommandSilent('chunky start')
-      if (started > 0) {
-        event.server.runCommandSilent('tellraw @a {"text":"[Create: Bureaucracy] World initialized; 1000-block background terrain pre-generation started.","color":"gold"}')
-      } else {
-        console.warn('[Create: Bureaucracy] Chunky is loaded but pre-generation did not start; check its command configuration.')
-      }
-    } else {
-      console.warn('[Create: Bureaucracy] Chunky is not installed; skipping optional terrain pre-generation.')
-    }
-
+    // Terrain pre-generation is an explicit operator action via /bureaucracy_bench pregen.
     data.putBoolean('bureaucracy_world_init', true)
   }
 })
