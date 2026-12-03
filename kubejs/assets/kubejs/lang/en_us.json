@@ -16,5 +16,12 @@
   "item.kubejs.solid_fuel_pallet": "§bCompressed Solid-Fuel Pallet (64x)",
   "item.kubejs.megalopolis_mandate": "§6Megalopolis Sovereign Mandate",
   "item.kubejs.capital_monument_core": "§6Sovereign Capital Core",
-  "item.kubejs.sovereign_edict": "§dEdict: Sovereign Overdrive"
+  "item.kubejs.sovereign_edict": "§dEdict: Sovereign Overdrive",
+  "item.kubejs.crew_boss_badge": "§6Tier 2 Promotion: Crew Boss Badge",
+  "item.kubejs.dept_manager_seal": "§6Tier 3 Promotion: Department Manager Seal",
+  "item.kubejs.plant_director_warrant": "§6Tier 4 Promotion: Plant Director Warrant",
+  "item.kubejs.regional_governor_commission": "§6Tier 5 Promotion: Regional Governor Commission",
+  "item.kubejs.vp_council_charter": "§6Tier 6 Promotion: VP Council Charter",
+  "item.kubejs.sovereign_ceo_decree": "§6Tier 7 Promotion: Sovereign CEO Decree",
+  "item.kubejs.provincial_tribute": "§bProvincial Tax Tribute"
 }
