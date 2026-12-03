@@ -2,14 +2,15 @@
 
 Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for the current cross-system status and canonical file ownership. Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for future full-repository passes. This checklist retains chronological implementation sections; old entries are not proof of current runtime acceptance.
 
-This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, and generated quest SNBT. On CI-validated cohesion commit `146ceb9022d133e7fdf60abd8ecffc30bca7feb8`, Full Static Audit #123, Meta-Chain QA #120, and Windows sync build #49 passed. Release staging was skipped because no installed mod JARs were supplied. These are static/build checks only; Create/KubeJS/FTB Quests/FancyMenu runtime acceptance remains open. Current ownership/status is in `COHESION_MATRIX.md`; findings and evidence are in `COHESION_AUDIT_REPORT.md`.
+This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, and generated quest SNBT. The latest onboarding/verification batch consolidates first-join delivery in `auto_setup.js`, adds `/bureaucracy_bench verify_all`, and corrects Minecraft 1.20.1 `OptionInstance` accessors. CI for these latest commits is pending; earlier CI on `146ceb9022d133e7fdf60abd8ecffc30bca7feb8` is historical evidence only. Release staging was skipped because no installed mod JARs were supplied. These are static/build checks only; Create/KubeJS/FTB Quests/FancyMenu runtime acceptance remains open. Current ownership/status is in `COHESION_MATRIX.md`; findings and evidence are in `COHESION_AUDIT_REPORT.md`.
 
 ## Chapter 1 — Outpost
 
 ### Progression gates and onboarding
-- [x] Implement the one-time first-login starter kit in `kubejs/server_scripts/starter_kit.js`.
-  - [x] Use `persistentData.getBoolean('bureaucracy_started')` and `putBoolean('bureaucracy_started', true)`.
-  - [x] Grant Create Wrench, Hand Crank, Mechanical Saw, 32 Oak Planks, 16 Andesite Alloy, 16 Bread, 2 Villager Spawn Eggs, and 2 Emerald Blocks.
+- [x] Implement the one-time first-login cold-open kit in `kubejs/server_scripts/auto_setup.js`.
+  - [x] Use `persistentData.getBoolean('bureaucracy_starter_given')` and set the flag after delivery.
+  - [x] Grant 1 FTB Quests book, 1 Create Wrench, 2 Emeralds, and 16 Bread.
+  - [ ] Verify clean-world delivery, repeat-login idempotency, and inventory-full behavior in Forge runtime.
 - [x] Separate Chapter 1 wood recipe gates from Create processing registration.
   - [x] `chapter1_2_gates.js` removes manual plank output recipes and the vanilla shaped stick recipe.
   - [x] `recipes_manifest.json` owns Create cutting recipes for the eight Overworld wood families, Nether stems/hyphae, bamboo blocks, and sticks; `manifest_loader.js` registers them.
@@ -58,7 +59,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Complete fresh-world and multiplayer login tests.
 - [ ] Verify recipe removals do not unintentionally remove required recipes from unrelated mods.
 - [x] Enforce a final `// TODO: AI_RESUME` marker on every active gameplay KubeJS script (the immutable syntax reference is exempt); the Meta-Chain audit checks this.
-- [x] Reconcile the README starter-kit description with `kubejs/server_scripts/starter_kit.js`.
+- [x] Reconcile the README starter-kit description with the canonical `kubejs/server_scripts/auto_setup.js` onboarding path.
 
 
 ## Shared system and engine optimization
@@ -350,3 +351,11 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 **Constraint decisions:** Do not implement the global item-drop sweeper because `_RULES.md` prohibits aggressive global item despawn. Keep the repository-mandated 16x16 / 32x32 chunk-aligned blueprint footprints rather than the conflicting 16x6x10 master-spec dimensions. Do not claim `v1.0.0-audited-release-ready` until all remaining static and runtime checks pass.
 
 **Historical CI baseline (pre-cohesion):** Meta-Chain Rust QA #42 (`47044067306`) passed formatting and tests. Its release-layout artifact was staged without a supplied installed mods directory; it is not a verified package and must not be treated as one. Full Static Audit #29 (`47044284322`) passed formatting, Clippy, tests, Meta-Chain audit, Biome, and Taplo on code commit `be03e913`. These runs predate the current repository-wide cohesion branch and do not validate its changes. See `COHESION_AUDIT_REPORT.md` and the current pull-request checks for current validation. Forge/Create/FTB Quests/FancyMenu runtime acceptance remains outstanding.
+
+
+## Latest implementation batch — 2026-12-03
+- [x] Consolidate first-join kit delivery into `auto_setup.js`; retain `starter_kit.js` as a non-executing compatibility placeholder to prevent duplicate grants.
+- [x] Add operator-only `/bureaucracy_bench verify_all` checks for the 21 core custom items, manifest-referenced custom items, nine generated schematic files, eleven generated quest files, and FTB Quests mod presence.
+- [x] Update adaptive memory option access to the Minecraft 1.20.1 `OptionInstance()` accessors.
+- [ ] Run Meta-Chain, offline validator, Biome, Taplo, and Windows PowerShell CI on the new head.
+- [ ] Run `/bureaucracy_bench verify_all` in a Forge 1.20.1 instance after generating/copying schematic NBT outputs; then verify actual quest progression and schematic physics in-game.
