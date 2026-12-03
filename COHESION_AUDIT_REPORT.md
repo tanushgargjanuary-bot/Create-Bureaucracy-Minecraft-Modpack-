@@ -45,6 +45,19 @@
 - Do not fabricate mod lockfile or CurseForge identifiers.
 - Treat 72,000 ticks as the intended one-hour timed effect; Saturation remains instantaneous.
 
+## Additional uploaded-prompt reconciliation
+
+The uploaded v1.0.0 implementation prompt is broader than the current repository baseline. Its unimplemented items and API/evidence blockers are now tracked in `COHESION_MATRIX.md`. In particular:
+
+- The requested global entity sweeper conflicts with `_RULES.md`'s explicit prohibition on gameplay `ServerEvents.tick` polling and global item deletion; it is intentionally excluded.
+- Ferium/Modrinth/CurseForge lockfile generation is blocked until actual installed JARs and verified project/file identifiers are available. Do not fabricate mod metadata.
+- Distant Horizons, LinearReader, Java 21 ZGC, EMI resource overrides, procedural icon generation and promotion celebrations are not present in the tracked source tree; each requires its own implementation and validation task.
+- `/bureaucracy_bench kit` and `pregen` are present; `verify_all` is not, and remains blocked pending verified runtime APIs.
+- The current starter kit differs from the uploaded prompt's proposed kit. FTB Chunks setup is separate and still has a runtime TODO; do not change the kit or claim a verified 2x2 claim without testing.
+- `adaptive_memory.js` uses the currently committed property-style option access. Reconcile that with the uploaded prompt's method-style example against the exact installed API before editing.
+
+These are scope/status findings, not claims that the features have been completed.
+
 ## Corrections and validation
 
 ### Corrections committed
