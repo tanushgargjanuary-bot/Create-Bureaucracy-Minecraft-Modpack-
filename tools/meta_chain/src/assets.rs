@@ -89,8 +89,8 @@ fn draw_icon(id: &str) -> RgbaImage {
         rect(&mut image, 7, 10, 8, 12, dark);
         rect(&mut image, 11, 10, 12, 12, dark);
     } else if lower.contains("badge") || lower.contains("seal") || lower.contains("core") {
-        for y in 2..14 {
-            for x in 2..14 {
+        for y in 2i32..14 {
+            for x in 2i32..14 {
                 let distance = (x - 7).abs() + (y - 7).abs();
                 if distance <= 6 {
                     put(&mut image, x, y, if distance == 6 { dark } else { base });
