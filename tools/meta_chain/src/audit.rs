@@ -274,6 +274,8 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
         || !readme.contains("198 chapter quests")
         || !readme.contains("15 Governance/recovery quests")
         || !readme.contains("14 Corporate Hierarchy quests")
+        || !wip.contains("227 canonical quests")
+        || !sync.contains("227-quest Markdown source")
     {
         return Err(format!("quest-count documentation drift: canonical source has {quest_count}; update README.md and quest summaries").into());
     }
@@ -282,18 +284,18 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     }
 
     let starter_items = [
-        ("create:wrench", "Create Wrench"),
-        ("create:hand_crank", "Hand Crank"),
-        ("create:mechanical_saw", "Mechanical Saw"),
-        ("minecraft:oak_planks", "32 Oak Planks"),
-        ("create:andesite_alloy", "16 Andesite Alloy"),
-        ("minecraft:bread", "16 Bread"),
-        ("minecraft:villager_spawn_egg", "2 Villager Spawn Eggs"),
-        ("minecraft:emerald_block", "2 Emerald Blocks"),
+        ("Item.of('create:wrench')", "Create Wrench"),
+        ("Item.of('create:hand_crank')", "Hand Crank"),
+        ("Item.of('create:mechanical_saw')", "Mechanical Saw"),
+        ("Item.of('minecraft:oak_planks', 32)", "32 Oak Planks"),
+        ("Item.of('create:andesite_alloy', 16)", "16 Andesite Alloy"),
+        ("Item.of('minecraft:bread', 16)", "16 Bread"),
+        ("Item.of('minecraft:villager_spawn_egg', 2)", "2 Villager Spawn Eggs"),
+        ("Item.of('minecraft:emerald_block', 2)", "2 Emerald Blocks"),
     ];
-    for (id, label) in starter_items {
-        if !starter.contains(id) || !readme.contains(label) {
-            return Err(format!("starter-kit documentation drift: {label} ({id}) is not reflected in README.md").into());
+    for (grant, label) in starter_items {
+        if !starter.contains(grant) || !readme.contains(label) {
+            return Err(format!("starter-kit documentation drift: {label} ({grant}) is not reflected in README.md").into());
         }
     }
     if readme.contains("Foreman's Clipboard") || readme.contains("Worker Spawn Egg") {
