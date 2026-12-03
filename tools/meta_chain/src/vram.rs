@@ -13,7 +13,10 @@ fn collect_pngs(root: &Path, files: &mut Vec<PathBuf>) -> ToolResult<()> {
     for entry in WalkDir::new(root) {
         let entry = entry?;
         if entry.file_type().is_file()
-            && entry.path().extension().and_then(|ext| ext.to_str())
+            && entry
+                .path()
+                .extension()
+                .and_then(|ext| ext.to_str())
                 .map(|ext| ext.eq_ignore_ascii_case("png"))
                 .unwrap_or(false)
         {

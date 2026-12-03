@@ -84,11 +84,11 @@ fn key_at(bytes: &[u8], index: usize, key: &[u8]) -> bool {
     if index + key.len() > bytes.len() || &bytes[index..index + key.len()] != key {
         return false;
     }
-    let before_ok = index == 0
-        || !(bytes[index - 1].is_ascii_alphanumeric() || bytes[index - 1] == b'_');
+    let before_ok =
+        index == 0 || !(bytes[index - 1].is_ascii_alphanumeric() || bytes[index - 1] == b'_');
     let after = index + key.len();
-    let after_ok = after == bytes.len()
-        || !(bytes[after].is_ascii_alphanumeric() || bytes[after] == b'_');
+    let after_ok =
+        after == bytes.len() || !(bytes[after].is_ascii_alphanumeric() || bytes[after] == b'_');
     before_ok && after_ok
 }
 
@@ -111,7 +111,11 @@ fn validate_snbt(
                 index = next;
                 continue;
             }
-            report_error(stats, path, format!("unterminated string literal near byte {index}"));
+            report_error(
+                stats,
+                path,
+                format!("unterminated string literal near byte {index}"),
+            );
             break;
         }
         match bytes[index] {
@@ -121,12 +125,20 @@ fn validate_snbt(
                 match stack.pop() {
                     Some((open, _)) if open == expected => {}
                     Some((open, at)) => report_error(
-                        stats, path,
-                        format!("mismatched bracket at byte {index}; opener '{}' at byte {at}", open as char),
+                        stats,
+                        path,
+                        format!(
+                            "mismatched bracket at byte {index}; opener '{}' at byte {at}",
+                            open as char
+                        ),
                     ),
                     None => report_error(
-                        stats, path,
-                        format!("unmatched closing bracket '{}' at byte {index}", bytes[index] as char),
+                        stats,
+                        path,
+                        format!(
+                            "unmatched closing bracket '{}' at byte {index}",
+                            bytes[index] as char
+                        ),
                     ),
                 }
             }
@@ -135,7 +147,11 @@ fn validate_snbt(
         index += 1;
     }
     for (open, at) in stack {
-        report_error(stats, path, format!("unclosed bracket '{}' at byte {at}", open as char));
+        report_error(
+            stats,
+            path,
+            format!("unclosed bracket '{}' at byte {at}", open as char),
+        );
     }
 
     // FTB Quests also uses id for nested registry items. Ignore namespaced
@@ -158,9 +174,9 @@ fn validate_snbt(
                 if let Some((value, next)) = read_string(bytes, value_start) {
                     if !value.contains(':') {
                         if value.len() != 16
-                            || !value.bytes().all(|byte| {
-                                byte.is_ascii_digit() || (b'A'..=b'F').contains(&byte)
-                            })
+                            || !value
+                                .bytes()
+                                .all(|byte| byte.is_ascii_digit() || (b'A'..=b'F').contains(&byte))
                         {
                             report_error(
                                 stats, path,
@@ -168,7 +184,8 @@ fn validate_snbt(
                             );
                         } else if let Some(first_path) = ids.get(&value) {
                             report_error(
-                                stats, path,
+                                stats,
+                                path,
                                 format!("duplicate ID '{value}' (first seen in {first_path})"),
                             );
                         } else {
@@ -206,15 +223,20 @@ fn validate_snbt(
     }
 }
 
-
 fn scan_large_assets(root: &Path, stats: &mut Stats) {
-    if !root.exists() { return; }
+    if !root.exists() {
+        return;
+    }
     let mut png_files = Vec::new();
     collect_files(root, "png", &mut png_files, stats);
     for path in png_files {
         match fs::metadata(&path) {
             Ok(metadata) if metadata.len() > 65_536 => {
-                println!("[VRAM WARNING] {} is {} bytes (> 65536-byte / 64 KiB threshold)", path.display(), metadata.len());
+                println!(
+                    "[VRAM WARNING] {} is {} bytes (> 65536-byte / 64 KiB threshold)",
+                    path.display(),
+                    metadata.len()
+                );
                 stats.vram_warnings += 1;
             }
             Ok(_) => {}
@@ -226,7 +248,14 @@ fn scan_large_assets(root: &Path, stats: &mut Stats) {
 fn validate_create_config(path: &Path, stats: &mut Stats) {
     let content = match fs::read_to_string(path) {
         Ok(content) => content,
-        Err(err) => { report_error(stats, path, format!("cannot read Create server config: {err}")); return; }
+        Err(err) => {
+            report_error(
+                stats,
+                path,
+                format!("cannot read Create server config: {err}"),
+            );
+            return;
+        }
     };
     let mut in_contraptions = false;
     let mut found_limit = false;
@@ -242,14 +271,28 @@ fn validate_create_config(path: &Path, stats: &mut Stats) {
                     found_limit = true;
                     match value.trim().parse::<u64>() {
                         Ok(limit) if limit <= 256 => {}
-                        Ok(limit) => report_error(stats, path, format!("maxBlocksMoved is {limit}; required maximum is 256")),
-                        Err(_) => report_error(stats, path, "maxBlocksMoved must be a non-negative integer"),
+                        Ok(limit) => report_error(
+                            stats,
+                            path,
+                            format!("maxBlocksMoved is {limit}; required maximum is 256"),
+                        ),
+                        Err(_) => report_error(
+                            stats,
+                            path,
+                            "maxBlocksMoved must be a non-negative integer",
+                        ),
                     }
                 }
             }
         }
     }
-    if !found_limit { report_error(stats, path, "missing maxBlocksMoved under [kinetics.contraptions]"); }
+    if !found_limit {
+        report_error(
+            stats,
+            path,
+            "missing maxBlocksMoved under [kinetics.contraptions]",
+        );
+    }
 }
 
 fn main() {
@@ -260,7 +303,12 @@ fn main() {
     let mut stats = Stats::default();
     let mut snbt_files = Vec::new();
     let mut js_files = Vec::new();
-    collect_files(&root.join("config/ftbquests/quests"), "snbt", &mut snbt_files, &mut stats);
+    collect_files(
+        &root.join("config/ftbquests/quests"),
+        "snbt",
+        &mut snbt_files,
+        &mut stats,
+    );
     collect_files(&root.join("kubejs"), "js", &mut js_files, &mut stats);
     scan_large_assets(&root.join("kubejs/assets"), &mut stats);
     validate_create_config(&root.join("config/create-server.toml"), &mut stats);
@@ -277,7 +325,8 @@ fn main() {
     for (dependency, source) in dependencies {
         if !ids.contains_key(&dependency) {
             report_error(
-                &mut stats, Path::new(&source),
+                &mut stats,
+                Path::new(&source),
                 format!("dependency '{dependency}' does not match any collected object ID"),
             );
         }

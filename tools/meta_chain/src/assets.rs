@@ -29,9 +29,15 @@ fn colors(id: &str) -> (Rgba<u8>, Rgba<u8>) {
         [70, 145, 220, 255] // diamond
     } else if lower.contains("regional_governor") || lower.contains("metropolis") {
         [50, 160, 95, 255] // emerald
-    } else if lower.contains("plant_director") || lower.contains("city_coin") || lower.contains("industrial_alloy") {
+    } else if lower.contains("plant_director")
+        || lower.contains("city_coin")
+        || lower.contains("industrial_alloy")
+    {
         [218, 166, 54, 255] // gold
-    } else if lower.contains("dept_manager") || lower.contains("boiler_license") || lower.contains("railway_charter") {
+    } else if lower.contains("dept_manager")
+        || lower.contains("boiler_license")
+        || lower.contains("railway_charter")
+    {
         [166, 174, 184, 255] // iron
     } else {
         [190, 112, 62, 255] // copper
@@ -107,7 +113,9 @@ fn draw_icon(id: &str) -> RgbaImage {
         rect(&mut image, 5, 4, 10, 4, dark);
         rect(&mut image, 5, 6, 10, 6, dark);
         rect(&mut image, 5, 8, 8, 8, dark);
-        let hash = id.bytes().fold(0x9E37_79B9u32, |acc, byte| acc.rotate_left(5) ^ byte as u32);
+        let hash = id
+            .bytes()
+            .fold(0x9E37_79B9u32, |acc, byte| acc.rotate_left(5) ^ byte as u32);
         for y in 0..3 {
             for x in 0..3 {
                 if (hash >> (y * 3 + x)) & 1 == 1 {
@@ -146,7 +154,10 @@ mod tests {
     #[test]
     fn registry_parser_reads_each_item_once() {
         let source = "event.create('city_coin')\nevent.create('badge')\nevent.create('city_coin')";
-        assert_eq!(registered_item_ids(source), vec!["city_coin".to_owned(), "badge".to_owned()]);
+        assert_eq!(
+            registered_item_ids(source),
+            vec!["city_coin".to_owned(), "badge".to_owned()]
+        );
     }
 
     #[test]

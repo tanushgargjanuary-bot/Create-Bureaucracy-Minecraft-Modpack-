@@ -32,7 +32,9 @@ fn copy_tree(source: &Path, destination: &Path) -> ToolResult<()> {
             copy_tree(&entry.path(), &destination.join(entry.file_name()))?;
         }
     } else if metadata.is_file() {
-        if let Some(parent) = destination.parent() { fs::create_dir_all(parent)?; }
+        if let Some(parent) = destination.parent() {
+            fs::create_dir_all(parent)?;
+        }
         fs::copy(source, destination)?;
     } else {
         return Err(format!("unsupported filesystem entry: {}", source.display()).into());
@@ -50,13 +52,21 @@ fn stage_overrides(repo_root: &Path, destination: &Path) -> ToolResult<()> {
 
 fn replace_directory(staging: &Path, final_path: &Path) -> ToolResult<()> {
     let backup = final_path.with_extension("previous");
-    if backup.exists() { fs::remove_dir_all(&backup)?; }
-    if final_path.exists() { fs::rename(final_path, &backup)?; }
+    if backup.exists() {
+        fs::remove_dir_all(&backup)?;
+    }
+    if final_path.exists() {
+        fs::rename(final_path, &backup)?;
+    }
     if let Err(error) = fs::rename(staging, final_path) {
-        if backup.exists() { let _ = fs::rename(&backup, final_path); }
+        if backup.exists() {
+            let _ = fs::rename(&backup, final_path);
+        }
         return Err(error.into());
     }
-    if backup.exists() { fs::remove_dir_all(backup)?; }
+    if backup.exists() {
+        fs::remove_dir_all(backup)?;
+    }
     Ok(())
 }
 
@@ -68,13 +78,18 @@ fn hash_file(path: &Path) -> ToolResult<LocalMod> {
     let mut buffer = [0u8; 64 * 1024];
     loop {
         let read = file.read(&mut buffer)?;
-        if read == 0 { break; }
+        if read == 0 {
+            break;
+        }
         sha1.update(&buffer[..read]);
         sha512.update(&buffer[..read]);
         size = size.checked_add(read as u64).ok_or("JAR size overflow")?;
     }
-    let filename = path.file_name().and_then(|name| name.to_str())
-        .ok_or_else(|| format!("non-UTF8 JAR filename: {}", path.display()))?.to_owned();
+    let filename = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or_else(|| format!("non-UTF8 JAR filename: {}", path.display()))?
+        .to_owned();
     Ok(LocalMod {
         filename,
         sha1: format!("{:x}", sha1.finalize()),
@@ -94,21 +109,31 @@ fn require_installed_mods(mods_dir: Option<&Path>) -> ToolResult<Vec<LocalMod>> 
     if !directory.is_dir() {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
-            format!("installed mods path is not a directory: {}", directory.display()),
-        ).into());
+            format!(
+                "installed mods path is not a directory: {}",
+                directory.display()
+            ),
+        )
+        .into());
     }
     let mods = collect_mods(Some(directory))?;
     if mods.is_empty() {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
-            format!("release staging refused: no installed mod JARs found in {}", directory.display()),
-        ).into());
+            format!(
+                "release staging refused: no installed mod JARs found in {}",
+                directory.display()
+            ),
+        )
+        .into());
     }
     Ok(mods)
 }
 
 fn collect_mods(mods_dir: Option<&Path>) -> ToolResult<Vec<LocalMod>> {
-    let Some(directory) = mods_dir else { return Ok(Vec::new()); };
+    let Some(directory) = mods_dir else {
+        return Ok(Vec::new());
+    };
     if !directory.exists() {
         return Ok(Vec::new());
     }
@@ -118,8 +143,12 @@ fn collect_mods(mods_dir: Option<&Path>) -> ToolResult<Vec<LocalMod>> {
     let mut jars = Vec::new();
     for entry in fs::read_dir(directory)? {
         let path = entry?.path();
-        if path.is_file() && path.extension().and_then(|ext| ext.to_str())
-            .map(|ext| ext.eq_ignore_ascii_case("jar")).unwrap_or(false)
+        if path.is_file()
+            && path
+                .extension()
+                .and_then(|ext| ext.to_str())
+                .map(|ext| ext.eq_ignore_ascii_case("jar"))
+                .unwrap_or(false)
         {
             jars.push(path);
         }
@@ -129,13 +158,18 @@ fn collect_mods(mods_dir: Option<&Path>) -> ToolResult<Vec<LocalMod>> {
 }
 
 fn resolve_modrinth_files(mods: &[LocalMod]) -> ToolResult<HashMap<String, Value>> {
-    if mods.is_empty() { return Ok(HashMap::new()); }
+    if mods.is_empty() {
+        return Ok(HashMap::new());
+    }
 
     let hashes: Vec<String> = mods.iter().map(|item| item.sha512.clone()).collect();
     let request = json!({ "hashes": hashes, "algorithm": "sha512" });
     let response = ureq::post("https://api.modrinth.com/v2/version_files")
         .set("Content-Type", "application/json")
-        .set("User-Agent", "Create-Bureaucracy/1.0.0-rc2 (release-packager)")
+        .set(
+            "User-Agent",
+            "Create-Bureaucracy/1.0.0-rc2 (release-packager)",
+        )
         .send_json(request)
         .map_err(|error| format!("Modrinth hash lookup failed: {error}"))?;
     let payload: Value = response.into_json()?;
@@ -143,13 +177,22 @@ fn resolve_modrinth_files(mods: &[LocalMod]) -> ToolResult<HashMap<String, Value
 }
 
 fn index_remote_files(payload: &Value) -> ToolResult<HashMap<String, Value>> {
-    let versions = payload.as_array()
+    let versions = payload
+        .as_array()
         .ok_or("Modrinth /version_files response was not a JSON array")?;
     let mut by_hash = HashMap::new();
     for version in versions {
-        let Some(files) = version.get("files").and_then(Value::as_array) else { continue; };
+        let Some(files) = version.get("files").and_then(Value::as_array) else {
+            continue;
+        };
         for remote_file in files {
-            let Some(hash) = remote_file.get("hashes").and_then(|v| v.get("sha512")).and_then(Value::as_str) else { continue; };
+            let Some(hash) = remote_file
+                .get("hashes")
+                .and_then(|v| v.get("sha512"))
+                .and_then(Value::as_str)
+            else {
+                continue;
+            };
             by_hash.insert(hash.to_ascii_lowercase(), remote_file.clone());
         }
     }
@@ -164,16 +207,35 @@ fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Va
 
     for local in mods {
         if let Some(remote) = resolved.get(&local.sha512) {
-            let remote_name = remote.get("filename").and_then(Value::as_str).unwrap_or(&local.filename);
-            if remote_name.is_empty() || remote_name.contains('/') || remote_name.contains('\\') || remote_name == "." || remote_name == ".." {
-                return Err(format!("unsafe Modrinth filename returned for {}: {}", local.filename, remote_name).into());
+            let remote_name = remote
+                .get("filename")
+                .and_then(Value::as_str)
+                .unwrap_or(&local.filename);
+            if remote_name.is_empty()
+                || remote_name.contains('/')
+                || remote_name.contains('\\')
+                || remote_name == "."
+                || remote_name == ".."
+            {
+                return Err(format!(
+                    "unsafe Modrinth filename returned for {}: {}",
+                    local.filename, remote_name
+                )
+                .into());
             }
             if !output_names.insert(remote_name.to_ascii_lowercase()) {
                 return Err(format!("duplicate Modrinth output filename: {}", remote_name).into());
             }
-            let url = remote.get("url").and_then(Value::as_str)
-                .ok_or_else(|| format!("Modrinth hash match for {} has no download URL", local.filename))?;
-            let size = remote.get("size").and_then(Value::as_u64).unwrap_or(local.size);
+            let url = remote.get("url").and_then(Value::as_str).ok_or_else(|| {
+                format!(
+                    "Modrinth hash match for {} has no download URL",
+                    local.filename
+                )
+            })?;
+            let size = remote
+                .get("size")
+                .and_then(Value::as_u64)
+                .unwrap_or(local.size);
             index_files.push(json!({
                 "path": format!("mods/{}", remote_name),
                 "hashes": { "sha1": local.sha1, "sha512": local.sha512 },
@@ -187,7 +249,10 @@ fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Va
             }
             fs::create_dir_all(&mods_override)?;
             fs::copy(&local.source, mods_override.join(&local.filename))?;
-            println!("[Modrinth] No hash match; bundled {} in overrides/mods/", local.filename);
+            println!(
+                "[Modrinth] No hash match; bundled {} in overrides/mods/",
+                local.filename
+            );
         }
     }
     Ok(index_files)
@@ -195,21 +260,30 @@ fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Va
 
 pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
     let mods = require_installed_mods(mods_dir)?;
-    println!("[Release] Found {} local mod JAR(s) for Modrinth resolution.", mods.len());
+    println!(
+        "[Release] Found {} local mod JAR(s) for Modrinth resolution.",
+        mods.len()
+    );
 
     let dist_root = repo_root.join("dist");
     fs::create_dir_all(&dist_root)?;
     for directory in RELEASE_DIRS {
         let source = repo_root.join(directory);
         if !source.is_dir() {
-            return Err(format!("required release directory is missing: {}", source.display()).into());
+            return Err(format!(
+                "required release directory is missing: {}",
+                source.display()
+            )
+            .into());
         }
     }
 
     for (name, platform) in [("curseforge", "curseforge"), ("modrinth", "modrinth")] {
         let final_path = dist_root.join(name);
         let staging = dist_root.join(format!(".{name}.tmp"));
-        if staging.exists() { fs::remove_dir_all(&staging)?; }
+        if staging.exists() {
+            fs::remove_dir_all(&staging)?;
+        }
         fs::create_dir_all(&staging)?;
         let overrides = staging.join("overrides");
         stage_overrides(repo_root, &overrides)?;
@@ -231,7 +305,10 @@ pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
                 "files": [],
                 "overrides": "overrides"
             });
-            fs::write(staging.join("manifest.json"), serde_json::to_vec_pretty(&manifest)?)?;
+            fs::write(
+                staging.join("manifest.json"),
+                serde_json::to_vec_pretty(&manifest)?,
+            )?;
         } else {
             let index_files = stage_modrinth_mods(&mods, &overrides)?;
             let index = json!({
@@ -246,14 +323,19 @@ pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
                     "forge": "47.3.0"
                 }
             });
-            fs::write(staging.join("modrinth.index.json"), serde_json::to_vec_pretty(&index)?)?;
+            fs::write(
+                staging.join("modrinth.index.json"),
+                serde_json::to_vec_pretty(&index)?,
+            )?;
         }
         replace_directory(&staging, &final_path)?;
     }
 
     let release_root = dist_root.join("Create-Bureaucracy-release");
     let staging_root = dist_root.join(".Create-Bureaucracy-release.tmp");
-    if staging_root.exists() { fs::remove_dir_all(&staging_root)?; }
+    if staging_root.exists() {
+        fs::remove_dir_all(&staging_root)?;
+    }
     fs::create_dir_all(&staging_root)?;
     stage_overrides(repo_root, &staging_root)?;
     let metadata = json!({
@@ -266,14 +348,22 @@ pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
         "excluded_dev_world_directories": [".git", "build", "dist", "tools", "target", "world", "world_nether", "world_the_end", "saves", "logs", "crash-reports", "screenshots"],
         "packaging_note": "Generic staging contains config, KubeJS scripts/assets, resource packs and generated structural layout templates. Mod binaries are handled by platform-specific export logic."
     });
-    fs::write(staging_root.join("modpack_release_manifest.json"), serde_json::to_vec_pretty(&metadata)?)?;
+    fs::write(
+        staging_root.join("modpack_release_manifest.json"),
+        serde_json::to_vec_pretty(&metadata)?,
+    )?;
     replace_directory(&staging_root, &release_root)?;
 
-    println!("[Release] CurseForge package: {}", dist_root.join("curseforge").display());
-    println!("[Release] Modrinth package: {}", dist_root.join("modrinth").display());
+    println!(
+        "[Release] CurseForge package: {}",
+        dist_root.join("curseforge").display()
+    );
+    println!(
+        "[Release] Modrinth package: {}",
+        dist_root.join("modrinth").display()
+    );
     Ok(dist_root)
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -282,7 +372,10 @@ mod tests {
 
     #[test]
     fn release_staging_requires_an_explicit_mods_directory() {
-        let error = require_installed_mods(None).err().expect("missing mods directory must be rejected").to_string();
+        let error = require_installed_mods(None)
+            .err()
+            .expect("missing mods directory must be rejected")
+            .to_string();
         assert!(error.contains("requires an explicit installed mods directory"));
     }
 
@@ -294,14 +387,18 @@ mod tests {
         ));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
-        let error = require_installed_mods(Some(&directory)).err().expect("empty mods directory must be rejected").to_string();
+        let error = require_installed_mods(Some(&directory))
+            .err()
+            .expect("empty mods directory must be rejected")
+            .to_string();
         assert!(error.contains("no installed mod JARs found"));
         fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]
     fn hashes_local_jar_bytes_with_sha1_and_sha512() {
-        let path = std::env::temp_dir().join(format!("bureaucracy_hash_test_{}.jar", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("bureaucracy_hash_test_{}.jar", std::process::id()));
         fs::write(&path, b"abc").unwrap();
         let hashed = hash_file(&path).unwrap();
         assert_eq!(hashed.sha1, "a9993e364706816aba3e25717850c26c9cd0d89d");

@@ -1,23 +1,34 @@
+use flate2::read::GzDecoder;
 use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fs;
 use std::io::Read;
-use flate2::read::GzDecoder;
 use std::path::Path;
 use walkdir::WalkDir;
 
 type ToolResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 
 const CATALYSTS: [&str; 13] = [
-    "stamped_charter", "brass_permit", "boiler_license", "railway_charter",
-    "storage_charter", "metropolis_charter", "megalopolis_mandate",
-    "crew_boss_badge", "dept_manager_seal", "plant_director_warrant",
-    "regional_governor_commission", "vp_council_charter", "sovereign_ceo_decree",
+    "stamped_charter",
+    "brass_permit",
+    "boiler_license",
+    "railway_charter",
+    "storage_charter",
+    "metropolis_charter",
+    "megalopolis_mandate",
+    "crew_boss_badge",
+    "dept_manager_seal",
+    "plant_director_warrant",
+    "regional_governor_commission",
+    "vp_council_charter",
+    "sovereign_ceo_decree",
 ];
 
 const BULK_ITEMS: [&str; 5] = [
-    "kubejs:sealed_ore_crate", "kubejs:sealed_ration_crate",
-    "kubejs:city_coin", "kubejs:blank_scrip",
+    "kubejs:sealed_ore_crate",
+    "kubejs:sealed_ration_crate",
+    "kubejs:city_coin",
+    "kubejs:blank_scrip",
     "kubejs:industrial_alloy_pallet",
 ];
 
@@ -26,8 +37,10 @@ fn item_tokens(source: &str) -> BTreeSet<String> {
     let mut rest = source;
     while let Some(index) = rest.find("kubejs:") {
         rest = &rest[index..];
-        let token = rest.split(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | ':')))
-            .next().unwrap_or_default();
+        let token = rest
+            .split(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | ':')))
+            .next()
+            .unwrap_or_default();
         if token.len() > "kubejs:".len() {
             found.insert(token.to_owned());
         }
@@ -44,7 +57,9 @@ fn registered_items(source: &str) -> BTreeSet<String> {
         if let Some(end) = rest.find('\'') {
             found.insert(format!("kubejs:{}", &rest[..end]));
             rest = &rest[end + 1..];
-        } else { break; }
+        } else {
+            break;
+        }
     }
     found
 }
@@ -52,7 +67,9 @@ fn registered_items(source: &str) -> BTreeSet<String> {
 fn normalize_item(value: &str) -> &str {
     let value = value.trim();
     if let Some((count, item)) = value.split_once('x') {
-        if count.trim().parse::<u32>().is_ok() { return item.trim(); }
+        if count.trim().parse::<u32>().is_ok() {
+            return item.trim();
+        }
     }
     value
 }
@@ -62,8 +79,12 @@ fn check_recovery_quests(markdown: &str) -> ToolResult<()> {
         let reward = format!("reward: kubejs:{catalyst} x ");
         let mut covered = false;
         for block in markdown.split("### @").skip(1) {
-            let paper_task = block.lines().any(|line| line.trim() == "task: minecraft:paper x 1");
-            let gated = block.lines().any(|line| line.trim_start().starts_with("requires: @"));
+            let paper_task = block
+                .lines()
+                .any(|line| line.trim() == "task: minecraft:paper x 1");
+            let gated = block
+                .lines()
+                .any(|line| line.trim_start().starts_with("requires: @"));
             if block.contains(&reward)
                 && block.lines().any(|line| line.trim() == "repeatable: true")
                 && paper_task
@@ -74,52 +95,102 @@ fn check_recovery_quests(markdown: &str) -> ToolResult<()> {
             }
         }
         if !covered {
-            return Err(format!("catalyst kubejs:{catalyst} has no repeatable paper recovery quest").into());
+            return Err(format!(
+                "catalyst kubejs:{catalyst} has no repeatable paper recovery quest"
+            )
+            .into());
         }
     }
     Ok(())
 }
 
 fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()> {
-    for entry in WalkDir::new(repo_root.join("kubejs")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(repo_root.join("kubejs"))
+        .into_iter()
+        .filter_map(Result::ok)
+    {
         let path = entry.path();
-        if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()) != Some("js") { continue; }
+        if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()) != Some("js") {
+            continue;
+        }
         let source = fs::read_to_string(path)?;
-        let display = path.strip_prefix(repo_root).unwrap_or(path).display().to_string();
+        let display = path
+            .strip_prefix(repo_root)
+            .unwrap_or(path)
+            .display()
+            .to_string();
         if path.file_name().and_then(|name| name.to_str()) == Some("entity_sweeper.js") {
-            return Err(format!("{display}: global entity/item sweeper scripts are prohibited by _RULES.md").into());
+            return Err(format!(
+                "{display}: global entity/item sweeper scripts are prohibited by _RULES.md"
+            )
+            .into());
         }
         if display != "kubejs/server_scripts/00_syntax_reference.js"
-            && !source.lines().last().unwrap_or_default().trim_start().starts_with("// TODO: AI_RESUME")
+            && !source
+                .lines()
+                .last()
+                .unwrap_or_default()
+                .trim_start()
+                .starts_with("// TODO: AI_RESUME")
         {
-            return Err(format!("{display}: active KubeJS file must end with a // TODO: AI_RESUME marker").into());
+            return Err(format!(
+                "{display}: active KubeJS file must end with a // TODO: AI_RESUME marker"
+            )
+            .into());
         }
         let lower = source.to_lowercase();
         if display != "kubejs/server_scripts/00_syntax_reference.js" {
             for item in item_tokens(&source) {
                 if !registry.contains(&item) {
-                    return Err(format!("{display}: {item} is referenced but not registered in 01_custom_items.js").into());
+                    return Err(format!(
+                        "{display}: {item} is referenced but not registered in 01_custom_items.js"
+                    )
+                    .into());
                 }
             }
-            if source.contains("event.recipes.create.") && display != "kubejs/server_scripts/manifest_loader.js" {
+            if source.contains("event.recipes.create.")
+                && display != "kubejs/server_scripts/manifest_loader.js"
+            {
                 return Err(format!("{display}: custom Create processing recipes must be owned by manifest_loader.js").into());
             }
         }
-        if lower.contains("minecolonies") { return Err(format!("{display}: banned MineColonies reference").into()); }
-        if source.contains("ClientEvents.loggedIn") { return Err(format!("{display}: unsupported ClientEvents.loggedIn API").into()); }
-        if source.contains("Age:600s") { return Err(format!("{display}: exact-age NBT sweeper predicate is forbidden").into()); }
+        if lower.contains("minecolonies") {
+            return Err(format!("{display}: banned MineColonies reference").into());
+        }
+        if source.contains("ClientEvents.loggedIn") {
+            return Err(format!("{display}: unsupported ClientEvents.loggedIn API").into());
+        }
+        if source.contains("Age:600s") {
+            return Err(format!("{display}: exact-age NBT sweeper predicate is forbidden").into());
+        }
         if source.contains(".withNBT(") && BULK_ITEMS.iter().any(|item| source.contains(item)) {
             return Err(format!("{display}: NBT attached to a stateless bulk item").into());
         }
         if display != "kubejs/server_scripts/00_syntax_reference.js" {
-            for pattern in ["LevelEvents.tick", "PlayerEvents.tick", "ServerEvents.tick", "TickEvents"] {
+            for pattern in [
+                "LevelEvents.tick",
+                "PlayerEvents.tick",
+                "ServerEvents.tick",
+                "TickEvents",
+            ] {
                 if source.contains(pattern) {
-                    return Err(format!("{display}: banned gameplay tick-polling pattern '{pattern}'").into());
+                    return Err(format!(
+                        "{display}: banned gameplay tick-polling pattern '{pattern}'"
+                    )
+                    .into());
                 }
             }
-            for pattern in ["PathNavigation", "PathfinderMob", "MoveControl", "navigation.moveTo"] {
+            for pattern in [
+                "PathNavigation",
+                "PathfinderMob",
+                "MoveControl",
+                "navigation.moveTo",
+            ] {
                 if source.contains(pattern) {
-                    return Err(format!("{display}: custom pathfinding NPC logic is prohibited ('{pattern}')").into());
+                    return Err(format!(
+                        "{display}: custom pathfinding NPC logic is prohibited ('{pattern}')"
+                    )
+                    .into());
                 }
             }
         }
@@ -128,7 +199,9 @@ fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()>
             let absolute = offset + index;
             let start = absolute.saturating_sub(600);
             if source[start..absolute].contains("recipes.create") {
-                return Err(format!("{display}: .keepIngredient() used in a Create recipe chain").into());
+                return Err(
+                    format!("{display}: .keepIngredient() used in a Create recipe chain").into(),
+                );
             }
             offset = absolute + ".keepIngredient(".len();
         }
@@ -160,125 +233,224 @@ fn validate_manifest_item(value: &str, recipe_id: &str, field: &str) -> ToolResu
 
 fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()> {
     const MACHINES: [&str; 7] = [
-        "cutting", "splashing", "smoking", "pressing", "mixing", "compacting", "sequenced_assembly",
+        "cutting",
+        "splashing",
+        "smoking",
+        "pressing",
+        "mixing",
+        "compacting",
+        "sequenced_assembly",
     ];
     const SEQUENCE_MACHINES: [&str; 3] = ["deploying", "pressing", "cutting"];
     let loader = fs::read_to_string(repo_root.join("kubejs/server_scripts/manifest_loader.js"))?;
     for machine in MACHINES {
         if !loader.contains(&format!("'{machine}'")) {
-            return Err(format!("manifest_loader.js does not declare supported machine {machine}").into());
+            return Err(
+                format!("manifest_loader.js does not declare supported machine {machine}").into(),
+            );
         }
     }
     for machine in SEQUENCE_MACHINES {
         if !loader.contains(&format!("case '{machine}'")) {
-            return Err(format!("manifest_loader.js does not implement sequence machine {machine}").into());
+            return Err(format!(
+                "manifest_loader.js does not implement sequence machine {machine}"
+            )
+            .into());
         }
     }
     let path = repo_root.join("config/bureaucracy/recipes_manifest.json");
     let value: serde_json::Value = serde_json::from_str(&fs::read_to_string(path)?)?;
-    let recipes = value.get("recipes").and_then(|v| v.as_array()).ok_or("manifest has no recipes array")?;
+    let recipes = value
+        .get("recipes")
+        .and_then(|v| v.as_array())
+        .ok_or("manifest has no recipes array")?;
     let mut ids = BTreeSet::new();
     for recipe in recipes {
-        let id = recipe.get("id").and_then(|v| v.as_str()).ok_or("manifest recipe is missing id")?;
-        if id.trim().is_empty() { return Err("manifest recipe has an empty id".into()); }
-        if !ids.insert(id.to_owned()) { return Err(format!("duplicate manifest recipe ID {id}").into()); }
-        let chapter = recipe.get("chapter").and_then(|v| v.as_u64()).ok_or_else(|| format!("{id}: missing numeric chapter"))?;
-        if !(1..=9).contains(&chapter) { return Err(format!("{id}: chapter {chapter} is outside 1..=9").into()); }
-        let machine = recipe.get("machine").and_then(|v| v.as_str()).ok_or_else(|| format!("{id}: missing machine"))?;
-        if !MACHINES.contains(&machine) { return Err(format!("{id}: unsupported machine {machine}").into()); }
+        let id = recipe
+            .get("id")
+            .and_then(|v| v.as_str())
+            .ok_or("manifest recipe is missing id")?;
+        if id.trim().is_empty() {
+            return Err("manifest recipe has an empty id".into());
+        }
+        if !ids.insert(id.to_owned()) {
+            return Err(format!("duplicate manifest recipe ID {id}").into());
+        }
+        let chapter = recipe
+            .get("chapter")
+            .and_then(|v| v.as_u64())
+            .ok_or_else(|| format!("{id}: missing numeric chapter"))?;
+        if !(1..=9).contains(&chapter) {
+            return Err(format!("{id}: chapter {chapter} is outside 1..=9").into());
+        }
+        let machine = recipe
+            .get("machine")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| format!("{id}: missing machine"))?;
+        if !MACHINES.contains(&machine) {
+            return Err(format!("{id}: unsupported machine {machine}").into());
+        }
 
-        let inputs = recipe.get("inputs").and_then(|v| v.as_array()).ok_or_else(|| format!("{id}: inputs must be an array"))?;
-        let outputs = recipe.get("outputs").and_then(|v| v.as_array()).ok_or_else(|| format!("{id}: outputs must be an array"))?;
+        let inputs = recipe
+            .get("inputs")
+            .and_then(|v| v.as_array())
+            .ok_or_else(|| format!("{id}: inputs must be an array"))?;
+        let outputs = recipe
+            .get("outputs")
+            .and_then(|v| v.as_array())
+            .ok_or_else(|| format!("{id}: outputs must be an array"))?;
         if inputs.is_empty() || outputs.is_empty() {
             return Err(format!("{id}: inputs and outputs must both be non-empty").into());
         }
         for (field, items) in [("inputs", inputs), ("outputs", outputs)] {
             for item in items {
-                let raw = item.as_str().ok_or_else(|| format!("{id}: {field} entries must be strings"))?;
+                let raw = item
+                    .as_str()
+                    .ok_or_else(|| format!("{id}: {field} entries must be strings"))?;
                 let normalized = validate_manifest_item(raw, id, field)?;
                 if normalized.starts_with("kubejs:") && !registry.contains(&normalized) {
-                    return Err(format!("{id}: {field} references unregistered item {normalized}").into());
+                    return Err(
+                        format!("{id}: {field} references unregistered item {normalized}").into(),
+                    );
                 }
             }
         }
         if let Some(catalyst) = recipe.get("catalyst") {
-            let catalyst = catalyst.as_str().ok_or_else(|| format!("{id}: catalyst must be a string"))?;
+            let catalyst = catalyst
+                .as_str()
+                .ok_or_else(|| format!("{id}: catalyst must be a string"))?;
             let catalyst = validate_manifest_item(catalyst, id, "catalyst")?;
             if catalyst.starts_with("kubejs:") && !registry.contains(&catalyst) {
                 return Err(format!("{id}: catalyst {catalyst} is not registered").into());
             }
-            if !outputs.iter().filter_map(|v| v.as_str()).any(|v| normalize_item(v) == catalyst) {
+            if !outputs
+                .iter()
+                .filter_map(|v| v.as_str())
+                .any(|v| normalize_item(v) == catalyst)
+            {
                 return Err(format!("{id}: catalyst {catalyst} is not returned in outputs").into());
             }
             if !matches!(machine, "mixing" | "compacting" | "sequenced_assembly") {
-                return Err(format!("{id}: manifest_loader.js cannot apply catalysts to {machine} recipes").into());
+                return Err(format!(
+                    "{id}: manifest_loader.js cannot apply catalysts to {machine} recipes"
+                )
+                .into());
             }
         }
         if let Some(heated) = recipe.get("heated") {
-            let heated = heated.as_bool()
+            let heated = heated
+                .as_bool()
                 .ok_or_else(|| format!("{id}: heated must be boolean when present"))?;
             if heated && machine != "mixing" {
-                return Err(format!("{id}: only mixing recipes may request heated processing").into());
+                return Err(
+                    format!("{id}: only mixing recipes may request heated processing").into(),
+                );
             }
         }
-        let build_schematic = recipe.get("build_schematic")
+        let build_schematic = recipe
+            .get("build_schematic")
             .and_then(|value| value.as_bool())
             .ok_or_else(|| format!("{id}: build_schematic must be present and boolean"))?;
         let _ = build_schematic;
 
-        if matches!(machine, "cutting" | "splashing" | "smoking" | "pressing") && inputs.len() != 1 {
-            return Err(format!("{id}: {machine} handler accepts exactly one input in manifest_loader.js").into());
+        if matches!(machine, "cutting" | "splashing" | "smoking" | "pressing") && inputs.len() != 1
+        {
+            return Err(format!(
+                "{id}: {machine} handler accepts exactly one input in manifest_loader.js"
+            )
+            .into());
         }
         if matches!(machine, "splashing" | "smoking") && outputs.len() != 1 {
-            return Err(format!("{id}: {machine} handler accepts exactly one output in manifest_loader.js").into());
+            return Err(format!(
+                "{id}: {machine} handler accepts exactly one output in manifest_loader.js"
+            )
+            .into());
         }
 
         if machine == "sequenced_assembly" {
-            let loops = recipe.get("loops").and_then(|value| value.as_u64())
+            let loops = recipe
+                .get("loops")
+                .and_then(|value| value.as_u64())
                 .ok_or_else(|| format!("{id}: sequenced_assembly requires positive loops"))?;
-            if loops == 0 { return Err(format!("{id}: sequenced_assembly loops must be greater than zero").into()); }
-            let transitional = recipe.get("transitional_item").and_then(|v| v.as_str())
+            if loops == 0 {
+                return Err(
+                    format!("{id}: sequenced_assembly loops must be greater than zero").into(),
+                );
+            }
+            let transitional = recipe
+                .get("transitional_item")
+                .and_then(|v| v.as_str())
                 .ok_or_else(|| format!("{id}: sequenced_assembly requires transitional_item"))?;
             let transitional = validate_manifest_item(transitional, id, "transitional_item")?;
             if transitional.starts_with("kubejs:") && !registry.contains(&transitional) {
-                return Err(format!("{id}: transitional item {transitional} is not registered").into());
+                return Err(
+                    format!("{id}: transitional item {transitional} is not registered").into(),
+                );
             }
-            let sequence = recipe.get("sequence").and_then(|v| v.as_array())
+            let sequence = recipe
+                .get("sequence")
+                .and_then(|v| v.as_array())
                 .ok_or_else(|| format!("{id}: sequenced_assembly requires sequence array"))?;
-            if sequence.is_empty() { return Err(format!("{id}: sequence must not be empty").into()); }
+            if sequence.is_empty() {
+                return Err(format!("{id}: sequence must not be empty").into());
+            }
             for (index, step) in sequence.iter().enumerate() {
-                let step_machine = step.get("machine").and_then(|v| v.as_str())
+                let step_machine = step
+                    .get("machine")
+                    .and_then(|v| v.as_str())
                     .ok_or_else(|| format!("{id}: sequence step {index} is missing machine"))?;
                 if !SEQUENCE_MACHINES.contains(&step_machine) {
-                    return Err(format!("{id}: unsupported sequence machine {step_machine} at step {index}").into());
+                    return Err(format!(
+                        "{id}: unsupported sequence machine {step_machine} at step {index}"
+                    )
+                    .into());
                 }
-                let step_inputs = step.get("inputs").and_then(|v| v.as_array())
-                    .ok_or_else(|| format!("{id}: sequence step {index} inputs must be an array"))?;
-                if step_inputs.is_empty() { return Err(format!("{id}: sequence step {index} has no inputs").into()); }
+                let step_inputs =
+                    step.get("inputs")
+                        .and_then(|v| v.as_array())
+                        .ok_or_else(|| {
+                            format!("{id}: sequence step {index} inputs must be an array")
+                        })?;
+                if step_inputs.is_empty() {
+                    return Err(format!("{id}: sequence step {index} has no inputs").into());
+                }
                 if matches!(step_machine, "pressing" | "cutting") && step_inputs.len() != 1 {
                     return Err(format!("{id}: {step_machine} sequence step {index} accepts exactly one input in manifest_loader.js").into());
                 }
                 for item in step_inputs {
-                    let raw = item.as_str().ok_or_else(|| format!("{id}: sequence step {index} inputs must be strings"))?;
+                    let raw = item.as_str().ok_or_else(|| {
+                        format!("{id}: sequence step {index} inputs must be strings")
+                    })?;
                     let normalized = validate_manifest_item(raw, id, "sequence inputs")?;
                     if normalized.starts_with("kubejs:") && !registry.contains(&normalized) {
-                        return Err(format!("{id}: sequence step {index} references unregistered item {normalized}").into());
+                        return Err(format!(
+                            "{id}: sequence step {index} references unregistered item {normalized}"
+                        )
+                        .into());
                     }
                 }
             }
             if let Some(catalyst) = recipe.get("catalyst").and_then(|value| value.as_str()) {
                 let catalyst_used = sequence.iter().any(|step| {
-                    step.get("inputs").and_then(|value| value.as_array())
-                        .into_iter().flatten()
+                    step.get("inputs")
+                        .and_then(|value| value.as_array())
+                        .into_iter()
+                        .flatten()
                         .filter_map(|value| value.as_str())
                         .any(|value| normalize_item(value) == normalize_item(catalyst))
                 });
                 if !catalyst_used {
-                    return Err(format!("{id}: sequenced catalyst {catalyst} is not used by any sequence step").into());
+                    return Err(format!(
+                        "{id}: sequenced catalyst {catalyst} is not used by any sequence step"
+                    )
+                    .into());
                 }
             }
         } else if recipe.get("sequence").is_some() || recipe.get("transitional_item").is_some() {
-            return Err(format!("{id}: sequence/transitional_item fields are only valid for sequenced_assembly").into());
+            return Err(format!(
+                "{id}: sequence/transitional_item fields are only valid for sequenced_assembly"
+            )
+            .into());
         }
     }
     Ok(())
@@ -289,17 +461,32 @@ fn check_quest_ids(repo_root: &Path) -> ToolResult<usize> {
     let mut ids = BTreeMap::<String, String>::new();
     for entry in WalkDir::new(dir).into_iter().filter_map(Result::ok) {
         let path = entry.path();
-        if path.extension().and_then(|s| s.to_str()) != Some("snbt") { continue; }
+        if path.extension().and_then(|s| s.to_str()) != Some("snbt") {
+            continue;
+        }
         let source = fs::read_to_string(path)?;
         for line in source.lines() {
             let trimmed = line.trim();
-            if let Some(value) = trimmed.strip_prefix("id: \"").and_then(|s| s.strip_suffix('"')) {
-                if value.len() != 16 || !value.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_lowercase()) {
-                    return Err(format!("{}: invalid 16-character uppercase hex ID {value}", path.display()).into());
+            if let Some(value) = trimmed
+                .strip_prefix("id: \"")
+                .and_then(|s| s.strip_suffix('"'))
+            {
+                if value.len() != 16
+                    || !value
+                        .chars()
+                        .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_lowercase())
+                {
+                    return Err(format!(
+                        "{}: invalid 16-character uppercase hex ID {value}",
+                        path.display()
+                    )
+                    .into());
                 }
                 let label = format!("{}:{}", path.display(), line.trim());
                 if let Some(previous) = ids.insert(value.to_owned(), label.clone()) {
-                    return Err(format!("duplicate quest/SNBT ID {value}: {previous} and {label}").into());
+                    return Err(
+                        format!("duplicate quest/SNBT ID {value}: {previous} and {label}").into(),
+                    );
                 }
             }
         }
@@ -309,14 +496,33 @@ fn check_quest_ids(repo_root: &Path) -> ToolResult<usize> {
 
 fn check_png_textures(repo_root: &Path) -> ToolResult<usize> {
     let mut checked = 0usize;
-    for root in [repo_root.join("kubejs/assets"), repo_root.join("resourcepacks")] {
-        if !root.exists() { continue; }
+    for root in [
+        repo_root.join("kubejs/assets"),
+        repo_root.join("resourcepacks"),
+    ] {
+        if !root.exists() {
+            continue;
+        }
         for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
             let path = entry.path();
-            if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()).map(|s| s.eq_ignore_ascii_case("png")) != Some(true) { continue; }
+            if !entry.file_type().is_file()
+                || path
+                    .extension()
+                    .and_then(|s| s.to_str())
+                    .map(|s| s.eq_ignore_ascii_case("png"))
+                    != Some(true)
+            {
+                continue;
+            }
             let (width, height) = image::image_dimensions(path)?;
             if width > 64 || height > 64 {
-                return Err(format!("{}: texture is {}x{}; maximum is 64x64", path.display(), width, height).into());
+                return Err(format!(
+                    "{}: texture is {}x{}; maximum is 64x64",
+                    path.display(),
+                    width,
+                    height
+                )
+                .into());
             }
             checked += 1;
         }
@@ -326,21 +532,38 @@ fn check_png_textures(repo_root: &Path) -> ToolResult<usize> {
 
 fn check_numeric_limits(repo_root: &Path) -> ToolResult<()> {
     for root in [repo_root.join("config"), repo_root.join("schematics")] {
-        if !root.exists() { continue; }
+        if !root.exists() {
+            continue;
+        }
         for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
             let path = entry.path();
-            if !entry.file_type().is_file() { continue; }
-            let extension = path.extension().and_then(|s| s.to_str()).unwrap_or_default();
-            if !["json", "snbt", "toml", "md", "txt"].contains(&extension) { continue; }
+            if !entry.file_type().is_file() {
+                continue;
+            }
+            let extension = path
+                .extension()
+                .and_then(|s| s.to_str())
+                .unwrap_or_default();
+            if !["json", "snbt", "toml", "md", "txt"].contains(&extension) {
+                continue;
+            }
             let source = fs::read_to_string(path)?;
             for line in source.lines() {
                 for (key, limit) in [("maxBlocksMoved", 256u64), ("maxBogeyCount", 12u64)] {
                     if let Some((_, value)) = line.split_once(key) {
                         let digits = value.trim_start_matches(|c: char| !c.is_ascii_digit());
-                        if let Some(number) = digits.split(|c: char| !c.is_ascii_digit()).next().filter(|s| !s.is_empty()) {
+                        if let Some(number) = digits
+                            .split(|c: char| !c.is_ascii_digit())
+                            .next()
+                            .filter(|s| !s.is_empty())
+                        {
                             let parsed = number.parse::<u64>()?;
                             if parsed > limit {
-                                return Err(format!("{}: {key} value {parsed} exceeds {limit}", path.display()).into());
+                                return Err(format!(
+                                    "{}: {key} value {parsed} exceeds {limit}",
+                                    path.display()
+                                )
+                                .into());
                             }
                         }
                     }
@@ -353,15 +576,23 @@ fn check_numeric_limits(repo_root: &Path) -> ToolResult<()> {
 
 fn check_schematic_footprints(repo_root: &Path) -> ToolResult<usize> {
     let root = repo_root.join("schematics");
-    if !root.exists() { return Ok(0); }
+    if !root.exists() {
+        return Ok(0);
+    }
     let header = [11u8, 0, 4, b's', b'i', b'z', b'e'];
     let mut checked = 0usize;
     for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
         let path = entry.path();
-        if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()) != Some("nbt") { continue; }
+        if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()) != Some("nbt")
+        {
+            continue;
+        }
         let mut decoded = Vec::new();
         GzDecoder::new(fs::File::open(path)?).read_to_end(&mut decoded)?;
-        let Some(index) = decoded.windows(header.len()).position(|window| window == header) else {
+        let Some(index) = decoded
+            .windows(header.len())
+            .position(|window| window == header)
+        else {
             return Err(format!("{}: missing NBT size int-array", path.display()).into());
         };
         let length_start = index + header.len();
@@ -371,11 +602,24 @@ fn check_schematic_footprints(repo_root: &Path) -> ToolResult<usize> {
         let mut dimensions = [0i32; 3];
         for (axis, offset) in [4usize, 8, 12].iter().enumerate() {
             let start = length_start + offset;
-            let bytes: [u8; 4] = decoded.get(start..start + 4).ok_or("truncated NBT size array")?.try_into()?;
+            let bytes: [u8; 4] = decoded
+                .get(start..start + 4)
+                .ok_or("truncated NBT size array")?
+                .try_into()?;
             dimensions[axis] = i32::from_be_bytes(bytes);
         }
-        if dimensions[0] <= 0 || dimensions[1] <= 0 || dimensions[2] <= 0 || dimensions[0] > 32 || dimensions[2] > 32 {
-            return Err(format!("{}: schematic footprint {:?} exceeds 32x32 or is invalid", path.display(), dimensions).into());
+        if dimensions[0] <= 0
+            || dimensions[1] <= 0
+            || dimensions[2] <= 0
+            || dimensions[0] > 32
+            || dimensions[2] > 32
+        {
+            return Err(format!(
+                "{}: schematic footprint {:?} exceeds 32x32 or is invalid",
+                path.display(),
+                dimensions
+            )
+            .into());
         }
         checked += 1;
     }
@@ -387,32 +631,59 @@ fn quest_ids_from_snbt(source: &str) -> BTreeSet<String> {
     let mut ids = BTreeSet::new();
     for (index, line) in lines.iter().enumerate() {
         let trimmed = line.trim();
-        let Some(id) = trimmed.strip_prefix("id: \"").and_then(|value| value.strip_suffix('"')) else { continue; };
-        let is_quest = lines.iter().skip(index + 1).take(2)
+        let Some(id) = trimmed
+            .strip_prefix("id: \"")
+            .and_then(|value| value.strip_suffix('"'))
+        else {
+            continue;
+        };
+        let is_quest = lines
+            .iter()
+            .skip(index + 1)
+            .take(2)
             .any(|next| next.trim_start().starts_with("shape:"));
-        if is_quest { ids.insert(id.to_owned()); }
+        if is_quest {
+            ids.insert(id.to_owned());
+        }
     }
     ids
 }
 
 fn check_quest_artifact_coherence(repo_root: &Path, markdown: &str) -> ToolResult<()> {
     const CHAPTER_FILES: [&str; 9] = [
-        "chapter_1_the_outpost", "chapter_2_the_hamlet", "chapter_3_the_town",
-        "chapter_4_factory_district", "chapter_5_railway_boom", "chapter_6_bureaucracy",
-        "chapter_7_metropolis", "chapter_8_megalopolis", "chapter_9_capital",
+        "chapter_1_the_outpost",
+        "chapter_2_the_hamlet",
+        "chapter_3_the_town",
+        "chapter_4_factory_district",
+        "chapter_5_railway_boom",
+        "chapter_6_bureaucracy",
+        "chapter_7_metropolis",
+        "chapter_8_megalopolis",
+        "chapter_9_capital",
     ];
     let chapter_dir = repo_root.join("config/ftbquests/quests/chapters");
     let mut current_ids = BTreeSet::new();
     for (index, filename) in CHAPTER_FILES.iter().enumerate() {
         let prefix = format!("### @ch{}:", index + 1);
-        let expected = markdown.lines().filter(|line| line.starts_with(&prefix)).count();
+        let expected = markdown
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .count();
         let source = fs::read_to_string(chapter_dir.join(format!("{filename}.snbt")))?;
-        let actual = source.lines().filter(|line| line.trim_start().starts_with("shape:")).count();
+        let actual = source
+            .lines()
+            .filter(|line| line.trim_start().starts_with("shape:"))
+            .count();
         if expected != actual {
-            return Err(format!("{filename}: generated {actual} quests but canonical Markdown defines {expected}").into());
+            return Err(format!(
+                "{filename}: generated {actual} quests but canonical Markdown defines {expected}"
+            )
+            .into());
         }
         if !source.contains("group: \"0000000000000001\"") {
-            return Err(format!("{filename}: main progression chapter must belong to Group 1").into());
+            return Err(
+                format!("{filename}: main progression chapter must belong to Group 1").into(),
+            );
         }
         current_ids.extend(quest_ids_from_snbt(&source));
     }
@@ -421,11 +692,20 @@ fn check_quest_artifact_coherence(repo_root: &Path, markdown: &str) -> ToolResul
         ("governance_shop", "### @gov:", "0000000000000002"),
         ("corporate_hierarchy", "### @corp:", "0000000000000002"),
     ] {
-        let expected = markdown.lines().filter(|line| line.starts_with(prefix)).count();
+        let expected = markdown
+            .lines()
+            .filter(|line| line.starts_with(prefix))
+            .count();
         let source = fs::read_to_string(chapter_dir.join(format!("{filename}.snbt")))?;
-        let actual = source.lines().filter(|line| line.trim_start().starts_with("shape:")).count();
+        let actual = source
+            .lines()
+            .filter(|line| line.trim_start().starts_with("shape:"))
+            .count();
         if expected != actual {
-            return Err(format!("{filename}: generated {actual} quests but canonical Markdown defines {expected}").into());
+            return Err(format!(
+                "{filename}: generated {actual} quests but canonical Markdown defines {expected}"
+            )
+            .into());
         }
         if !source.contains(&format!("group: \"{expected_group}\"")) {
             return Err(format!("{filename}: expected chapter group {expected_group}").into());
@@ -434,11 +714,18 @@ fn check_quest_artifact_coherence(repo_root: &Path, markdown: &str) -> ToolResul
     }
 
     if current_ids.len() != 227 {
-        return Err(format!("generated chapter files contain {} unique quest IDs; expected 227", current_ids.len()).into());
+        return Err(format!(
+            "generated chapter files contain {} unique quest IDs; expected 227",
+            current_ids.len()
+        )
+        .into());
     }
     let groups = fs::read_to_string(repo_root.join("config/ftbquests/quests/chapter_groups.snbt"))?;
     if !groups.contains("0000000000000001") || !groups.contains("0000000000000002") {
-        return Err("chapter_groups.snbt is missing Main Progression or Governance/Corporate Group IDs".into());
+        return Err(
+            "chapter_groups.snbt is missing Main Progression or Governance/Corporate Group IDs"
+                .into(),
+        );
     }
 
     let language = fs::read_to_string(repo_root.join("config/ftbquests/quests/lang/en_us.snbt"))?;
@@ -446,10 +733,16 @@ fn check_quest_artifact_coherence(repo_root: &Path, markdown: &str) -> ToolResul
     let mut subtitle_ids = BTreeSet::new();
     for line in language.lines() {
         let key = line.trim_start().split(':').next().unwrap_or_default();
-        if let Some(id) = key.strip_prefix("quest.").and_then(|value| value.strip_suffix(".title")) {
+        if let Some(id) = key
+            .strip_prefix("quest.")
+            .and_then(|value| value.strip_suffix(".title"))
+        {
             title_ids.insert(id.to_owned());
         }
-        if let Some(id) = key.strip_prefix("quest.").and_then(|value| value.strip_suffix(".quest_subtitle")) {
+        if let Some(id) = key
+            .strip_prefix("quest.")
+            .and_then(|value| value.strip_suffix(".quest_subtitle"))
+        {
             subtitle_ids.insert(id.to_owned());
         }
     }
@@ -457,28 +750,41 @@ fn check_quest_artifact_coherence(repo_root: &Path, markdown: &str) -> ToolResul
         return Err(format!("FTB Quests title localization IDs do not match generated quest IDs ({} titles vs {} quests)", title_ids.len(), current_ids.len()).into());
     }
     if !subtitle_ids.is_subset(&current_ids) {
-        return Err("FTB Quests localization contains subtitles for retired/nonexistent quest IDs".into());
+        return Err(
+            "FTB Quests localization contains subtitles for retired/nonexistent quest IDs".into(),
+        );
     }
     for group_id in ["0000000000000001", "0000000000000002"] {
         if !language.contains(&format!("chapter_group.{group_id}.title:")) {
-            return Err(format!("FTB Quests localization is missing chapter group title {group_id}").into());
+            return Err(format!(
+                "FTB Quests localization is missing chapter group title {group_id}"
+            )
+            .into());
         }
     }
     Ok(())
 }
 
 fn check_custom_item_localization(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()> {
-    let language: serde_json::Value = serde_json::from_str(
-        &fs::read_to_string(repo_root.join("kubejs/assets/kubejs/lang/en_us.json"))?
-    )?;
+    let language: serde_json::Value = serde_json::from_str(&fs::read_to_string(
+        repo_root.join("kubejs/assets/kubejs/lang/en_us.json"),
+    )?)?;
     let tooltip = fs::read_to_string(repo_root.join("kubejs/client_scripts/ui_tooltips.js"))?;
     for item in registry {
         let key = format!("item.{}", item.replace(':', "."));
-        if language.get(&key).and_then(|value| value.as_str()).is_none() {
-            return Err(format!("{item}: registered custom item is missing {key} in en_us.json").into());
+        if language
+            .get(&key)
+            .and_then(|value| value.as_str())
+            .is_none()
+        {
+            return Err(
+                format!("{item}: registered custom item is missing {key} in en_us.json").into(),
+            );
         }
         if !tooltip.contains(item) {
-            return Err(format!("{item}: registered custom item is missing tooltip coverage").into());
+            return Err(
+                format!("{item}: registered custom item is missing tooltip coverage").into(),
+            );
         }
     }
     Ok(())
@@ -495,13 +801,19 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     let sync_engine = fs::read_to_string(repo_root.join("tools/sync_pack.ps1"))?;
     let offline_validator = fs::read_to_string(repo_root.join("tools/validator/src/main.rs"))?;
     let starter = fs::read_to_string(repo_root.join("kubejs/server_scripts/auto_setup.js"))?;
-    let manifest: serde_json::Value = serde_json::from_str(
-        &fs::read_to_string(repo_root.join("config/bureaucracy/recipes_manifest.json"))?
-    )?;
-    let recipe_count = manifest.get("recipes").and_then(|v| v.as_array())
-        .ok_or("manifest has no recipes array")?.len();
+    let manifest: serde_json::Value = serde_json::from_str(&fs::read_to_string(
+        repo_root.join("config/bureaucracy/recipes_manifest.json"),
+    )?)?;
+    let recipe_count = manifest
+        .get("recipes")
+        .and_then(|v| v.as_array())
+        .ok_or("manifest has no recipes array")?
+        .len();
     let quests = fs::read_to_string(repo_root.join("config/bureaucracy/Quests.md"))?;
-    let quest_count = quests.lines().filter(|line| line.starts_with("### @")).count();
+    let quest_count = quests
+        .lines()
+        .filter(|line| line.starts_with("### @"))
+        .count();
 
     if recipe_count != 65 || !wip.contains("65 manifest entries") || !sync.contains("65-entry") {
         return Err(format!("recipe-count documentation drift: manifest has {recipe_count}; update WIP.md and _AI_SYNC.md").into());
@@ -519,14 +831,20 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     if !rules.contains("comment-only immutable reference file `kubejs/server_scripts/00_syntax_reference.js` is exempt") {
         return Err("_RULES.md TODO-marker policy does not match the active-script audit exception".into());
     }
-    if !wip.contains("- [x] Enforce a final `// TODO: AI_RESUME` marker on every active gameplay KubeJS script") {
+    if !wip.contains(
+        "- [x] Enforce a final `// TODO: AI_RESUME` marker on every active gameplay KubeJS script",
+    ) {
         return Err("WIP.md does not reflect the active-script TODO-marker audit".into());
     }
     if readme.contains("210-quest") || wip.contains("chapter1_outpost.snbt") {
-        return Err("stale quest count or generated SNBT path found in project documentation".into());
+        return Err(
+            "stale quest count or generated SNBT path found in project documentation".into(),
+        );
     }
     if readme.contains("3-hour QoL Edicts") || !readme.contains("60-minute timed QoL Edicts") {
-        return Err("README.md Edict duration must match the implemented 60-minute timed effects".into());
+        return Err(
+            "README.md Edict duration must match the implemented 60-minute timed effects".into(),
+        );
     }
     if !readme.contains("COHESION_MATRIX.md")
         || !readme.contains("COHESION_PROCESS_PROMPT.md")
@@ -537,7 +855,10 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
         || !prompt.contains("Mandatory source-of-truth hierarchy")
         || !report.contains("Remaining runtime acceptance")
     {
-        return Err("cohesion prompt, matrix, report, and current documentation links are incomplete".into());
+        return Err(
+            "cohesion prompt, matrix, report, and current documentation links are incomplete"
+                .into(),
+        );
     }
     if !sync_engine.contains("Global entity/item sweeper script(s) are forbidden")
         || !sync_engine.contains("LevelEvents|PlayerEvents|ServerEvents")
@@ -563,11 +884,16 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     ];
     for (grant, label) in starter_items {
         if !starter.contains(grant) || !readme.contains(label) {
-            return Err(format!("starter-kit documentation drift: {label} ({grant}) is not reflected in README.md").into());
+            return Err(format!(
+                "starter-kit documentation drift: {label} ({grant}) is not reflected in README.md"
+            )
+            .into());
         }
     }
     if readme.contains("Foreman's Clipboard") || readme.contains("Worker Spawn Egg") {
-        return Err("README.md describes starter items that are not granted by auto_setup.js".into());
+        return Err(
+            "README.md describes starter items that are not granted by auto_setup.js".into(),
+        );
     }
     if readme.contains("Plant Director/Regional Governor provincial imports")
         || !readme.contains("Regional Governor provincial imports")
@@ -604,7 +930,10 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
         let source = fs::read_to_string(repo_root.join(relative))?;
         for item in item_tokens(&source) {
             if !registry.contains(&item) {
-                return Err(format!("{relative}: {item} is referenced but not registered in 01_custom_items.js").into());
+                return Err(format!(
+                    "{relative}: {item} is referenced but not registered in 01_custom_items.js"
+                )
+                .into());
             }
         }
     }

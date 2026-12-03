@@ -17,8 +17,18 @@ const BULK_ITEMS: [&str; 4] = [
 // integer IDs only; it never constructs string keys during lookup.
 #[cfg(test)]
 const RECIPES: [([&str; 3], &str); 2] = [
-    (["minecraft:copper_ingot", "create:zinc_ingot", "kubejs:brass_permit"], "create:brass_ingot"),
-    (["minecraft:paper", "minecraft:black_dye", ""], "kubejs:blank_scrip"),
+    (
+        [
+            "minecraft:copper_ingot",
+            "create:zinc_ingot",
+            "kubejs:brass_permit",
+        ],
+        "create:brass_ingot",
+    ),
+    (
+        ["minecraft:paper", "minecraft:black_dye", ""],
+        "kubejs:blank_scrip",
+    ),
 ];
 
 /// Mask JavaScript comments without changing byte offsets or line numbers.
@@ -127,7 +137,11 @@ fn statement_uses_with_nbt(source: &str, item_start: usize, item_end: usize) -> 
 }
 
 fn line_number(source: &str, offset: usize) -> usize {
-    source.as_bytes()[..offset].iter().filter(|&&byte| byte == b'\n').count() + 1
+    source.as_bytes()[..offset]
+        .iter()
+        .filter(|&&byte| byte == b'\n')
+        .count()
+        + 1
 }
 
 fn audit_source(source: &str) -> Vec<(usize, &'static str, &'static str)> {
@@ -141,7 +155,11 @@ fn audit_source(source: &str) -> Vec<(usize, &'static str, &'static str)> {
             let inline_nbt = has_inline_nbt_after_item(&code, end);
             let with_nbt = statement_uses_with_nbt(&code, start, end);
             if inline_nbt || with_nbt {
-                let reason = if with_nbt { ".withNBT(" } else { "inline { ... } NBT payload" };
+                let reason = if with_nbt {
+                    ".withNBT("
+                } else {
+                    "inline { ... } NBT payload"
+                };
                 findings.push((line_number(&code, start), item, reason));
             }
             search_from = end;
@@ -158,7 +176,10 @@ fn collect_js_files(root: &Path, files: &mut Vec<PathBuf>) -> ToolResult<()> {
     for entry in WalkDir::new(root) {
         let entry = entry?;
         if entry.file_type().is_file()
-            && entry.path().extension().and_then(|extension| extension.to_str())
+            && entry
+                .path()
+                .extension()
+                .and_then(|extension| extension.to_str())
                 .map(|extension| extension.eq_ignore_ascii_case("js"))
                 .unwrap_or(false)
         {
@@ -188,11 +209,11 @@ fn audit_kubejs(repo_root: &Path) -> ToolResult<()> {
     }
     println!(
         "[NBT Hygiene] Scanned {} KubeJS JavaScript file(s); {} bulk-item NBT warning(s).",
-        files.len(), warning_count
+        files.len(),
+        warning_count
     );
     Ok(())
 }
-
 
 #[derive(serde::Deserialize)]
 struct RecipeManifest {
@@ -226,30 +247,45 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
         if recipe.inputs.is_empty() || recipe.outputs.is_empty() {
             return Err(format!("manifest recipe {} has no inputs or outputs", recipe.id).into());
         }
-        let mut inputs = recipe.inputs.iter().map(|item| normalize_manifest_item(item)).collect::<Vec<_>>();
+        let mut inputs = recipe
+            .inputs
+            .iter()
+            .map(|item| normalize_manifest_item(item))
+            .collect::<Vec<_>>();
         if let Some(catalyst) = recipe.catalyst {
             inputs.push(normalize_manifest_item(&catalyst));
         }
         if inputs.len() > 3 {
-            println!("[Recipe LUT] Skipping {}: integer LUT currently supports at most three inputs", recipe.id);
+            println!(
+                "[Recipe LUT] Skipping {}: integer LUT currently supports at most three inputs",
+                recipe.id
+            );
             continue;
         }
         let mut packed = [String::new(), String::new(), String::new()];
-        for (index, item) in inputs.into_iter().enumerate() { packed[index] = item; }
+        for (index, item) in inputs.into_iter().enumerate() {
+            packed[index] = item;
+        }
         recipes.push((packed, normalize_manifest_item(&recipe.outputs[0])));
     }
-    if recipes.is_empty() { return Err("manifest produced no LUT-compatible recipes".into()); }
+    if recipes.is_empty() {
+        return Err("manifest produced no LUT-compatible recipes".into());
+    }
 
     let mut item_ids = BTreeSet::new();
     for (inputs, output) in &recipes {
         for item in inputs.iter().chain(std::iter::once(output)) {
-            if !item.is_empty() { item_ids.insert(item.clone()); }
+            if !item.is_empty() {
+                item_ids.insert(item.clone());
+            }
         }
     }
     let mut map = std::collections::BTreeMap::new();
     for (index, item) in item_ids.into_iter().enumerate() {
         let id = i32::try_from(index + 1)?;
-        if id > 1023 { return Err("Recipe LUT exceeds the 10-bit item ID capacity".into()); }
+        if id > 1023 {
+            return Err("Recipe LUT exceeds the 10-bit item ID capacity".into());
+        }
         map.insert(item, id);
     }
 
@@ -258,28 +294,49 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
     let mut values = vec![0i32; table_size];
     for (inputs, output) in &recipes {
         let id_a = *map.get(&inputs[0]).ok_or("missing LUT input A")?;
-        let id_b = if inputs[1].is_empty() { 0 } else { *map.get(&inputs[1]).ok_or("missing LUT input B")? };
-        let id_c = if inputs[2].is_empty() { 0 } else { *map.get(&inputs[2]).ok_or("missing LUT input C")? };
+        let id_b = if inputs[1].is_empty() {
+            0
+        } else {
+            *map.get(&inputs[1]).ok_or("missing LUT input B")?
+        };
+        let id_c = if inputs[2].is_empty() {
+            0
+        } else {
+            *map.get(&inputs[2]).ok_or("missing LUT input C")?
+        };
         let key = (id_a << 20) | (id_b << 10) | id_c;
-        if key == 0 { return Err("zero is reserved as the empty LUT key".into()); }
+        if key == 0 {
+            return Err("zero is reserved as the empty LUT key".into());
+        }
         let value = *map.get(output).ok_or("missing LUT output")?;
         let mut slot = (key as u32 as usize) % table_size;
         let mut inserted = false;
         for _ in 0..table_size {
             if keys[slot] == 0 || keys[slot] == key {
-                keys[slot] = key; values[slot] = value; inserted = true; break;
+                keys[slot] = key;
+                values[slot] = value;
+                inserted = true;
+                break;
             }
             slot = (slot + 1) % table_size;
         }
-        if !inserted { return Err("Recipe LUT hash table is full".into()); }
+        if !inserted {
+            return Err("Recipe LUT hash table is full".into());
+        }
     }
 
-    let mut output = String::from("// AUTO-GENERATED BY META-CHAIN FROM recipes_manifest.json. DO NOT EDIT.\n");
+    let mut output =
+        String::from("// AUTO-GENERATED BY META-CHAIN FROM recipes_manifest.json. DO NOT EDIT.\n");
     output.push_str("const ITEM_ID_MAP = Object.freeze({\n");
-    for (item, id) in &map { output.push_str(&format!("  {:?}: {},\n", item, id)); }
+    for (item, id) in &map {
+        output.push_str(&format!("  {:?}: {},\n", item, id));
+    }
     output.push_str("});\n\n");
     output.push_str(&format!("const LUT_KEYS = new Int32Array({:?});\n", keys));
-    output.push_str(&format!("const LUT_VALUES = new Int32Array({:?});\n\n", values));
+    output.push_str(&format!(
+        "const LUT_VALUES = new Int32Array({:?});\n\n",
+        values
+    ));
     output.push_str("function getO1Recipe(idA, idB = 0, idC = 0) {\n");
     output.push_str("  const key = (idA << 20) | (idB << 10) | idC;\n");
     output.push_str("  let slot = (key >>> 0) % LUT_KEYS.length;\n");
@@ -290,7 +347,9 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
     output.push_str("    slot = (slot + 1) % LUT_KEYS.length;\n");
     output.push_str("  }\n  return 0;\n}\n");
     output.push_str("// Recipes with more than three independent inputs are intentionally excluded from this helper LUT.\n");
-    output.push_str("// TODO: AI_RESUME - Connect the integer LUT to a verified recipe integration.\n");
+    output.push_str(
+        "// TODO: AI_RESUME - Connect the integer LUT to a verified recipe integration.\n",
+    );
     Ok(output)
 }
 
@@ -322,7 +381,11 @@ fn build_lut() -> ToolResult<String> {
     for (inputs, output) in RECIPES {
         let id_a = *map.get(inputs[0]).ok_or("missing LUT input A")?;
         let id_b = *map.get(inputs[1]).ok_or("missing LUT input B")?;
-        let id_c = if inputs[2].is_empty() { 0 } else { *map.get(inputs[2]).ok_or("missing LUT input C")? };
+        let id_c = if inputs[2].is_empty() {
+            0
+        } else {
+            *map.get(inputs[2]).ok_or("missing LUT input C")?
+        };
         let key = (id_a << 20) | (id_b << 10) | id_c;
         if key == 0 {
             return Err("zero is reserved as the empty LUT key".into());
@@ -351,7 +414,10 @@ fn build_lut() -> ToolResult<String> {
     }
     output.push_str("});\n\n");
     output.push_str(&format!("const LUT_KEYS = new Int32Array({:?});\n", keys));
-    output.push_str(&format!("const LUT_VALUES = new Int32Array({:?});\n\n", values));
+    output.push_str(&format!(
+        "const LUT_VALUES = new Int32Array({:?});\n\n",
+        values
+    ));
     output.push_str("function getO1Recipe(idA, idB, idC = 0) {\n");
     output.push_str("  const key = (idA << 20) | (idB << 10) | idC;\n");
     output.push_str("  let slot = (key >>> 0) % LUT_KEYS.length;\n");
@@ -362,8 +428,11 @@ fn build_lut() -> ToolResult<String> {
     output.push_str("    slot = (slot + 1) % LUT_KEYS.length;\n");
     output.push_str("  }\n");
     output.push_str("  return 0;\n}\n");
-    output.push_str("\n// IDs are dense integers; callers resolve item IDs once, not per lookup.\n");
-    output.push_str("// TODO: AI_RESUME - Connect the integer LUT to a verified recipe integration.\n");
+    output
+        .push_str("\n// IDs are dense integers; callers resolve item IDs once, not per lookup.\n");
+    output.push_str(
+        "// TODO: AI_RESUME - Connect the integer LUT to a verified recipe integration.\n",
+    );
     Ok(output)
 }
 
@@ -398,7 +467,8 @@ mod tests {
 
     #[test]
     fn ignores_stateless_items_and_comments() {
-        let source = "event.create('blank_scrip'); // Item.of('kubejs:blank_scrip', { serial: 1 })\n";
+        let source =
+            "event.create('blank_scrip'); // Item.of('kubejs:blank_scrip', { serial: 1 })\n";
         assert!(audit_source(source).is_empty());
     }
 
@@ -419,7 +489,10 @@ mod tests {
 
     #[test]
     fn canonical_manifest_builds_a_manifest_driven_lut() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(|path| path.parent()).unwrap();
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .and_then(|path| path.parent())
+            .unwrap();
         let generated = super::build_lut_from_manifest(root).unwrap();
         assert!(generated.contains("FROM recipes_manifest.json"));
         assert!(generated.contains("const ITEM_ID_MAP"));

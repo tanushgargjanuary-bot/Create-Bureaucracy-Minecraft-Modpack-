@@ -24,16 +24,26 @@ fn parse_mods_dir(args: &[String], repo_root: &Path) -> Result<Option<PathBuf>, 
         }
     }
     if let Some(path) = explicit {
-        let resolved = if path.is_absolute() { path } else {
-            std::env::current_dir().map_err(|error| error.to_string())?.join(path)
+        let resolved = if path.is_absolute() {
+            path
+        } else {
+            std::env::current_dir()
+                .map_err(|error| error.to_string())?
+                .join(path)
         };
         return Ok(Some(resolved));
     }
 
-    let default = std::env::current_dir().map_err(|error| error.to_string())?.join("mods");
-    if default.is_dir() { return Ok(Some(default)); }
+    let default = std::env::current_dir()
+        .map_err(|error| error.to_string())?
+        .join("mods");
+    if default.is_dir() {
+        return Ok(Some(default));
+    }
     let repo_default = repo_root.join("mods");
-    if repo_default.is_dir() { return Ok(Some(repo_default)); }
+    if repo_default.is_dir() {
+        return Ok(Some(repo_default));
+    }
     Ok(None)
 }
 
@@ -49,7 +59,9 @@ fn parse_mode(args: &[String]) -> Result<Mode, String> {
     let generate = args.iter().any(|argument| argument == "--generate");
     let release = args.iter().any(|argument| argument == "--release");
     if audit && (generate || release) {
-        return Err("--audit is read-only and cannot be combined with --generate or --release".to_owned());
+        return Err(
+            "--audit is read-only and cannot be combined with --generate or --release".to_owned(),
+        );
     }
     if audit {
         Ok(Mode::Audit)
@@ -73,12 +85,18 @@ mod mode_tests {
     #[test]
     fn generation_remains_the_default_mode() {
         assert_eq!(parse_mode(&[]).unwrap(), Mode::Generate);
-        assert_eq!(parse_mode(&["--generate".to_owned()]).unwrap(), Mode::Generate);
+        assert_eq!(
+            parse_mode(&["--generate".to_owned()]).unwrap(),
+            Mode::Generate
+        );
     }
 
     #[test]
     fn release_mode_runs_generation_before_packaging() {
-        assert_eq!(parse_mode(&["--release".to_owned()]).unwrap(), Mode::Release);
+        assert_eq!(
+            parse_mode(&["--release".to_owned()]).unwrap(),
+            Mode::Release
+        );
     }
 
     #[test]
@@ -110,24 +128,34 @@ fn main() {
             eprintln!("[Meta-Chain] Read-only static audit failed: {error}");
             std::process::exit(1);
         }
-        println!("[Meta-Chain] Read-only audit completed in {} ms.", started.elapsed().as_millis());
+        println!(
+            "[Meta-Chain] Read-only audit completed in {} ms.",
+            started.elapsed().as_millis()
+        );
         return;
     }
 
     // Five independent generation/pre-flight stages execute concurrently on Rayon.
-    let (vram_result, (recipe_result, (mesh_result, (snbt_result, schematic_result)))) = rayon::join(
-        || vram::run(&repo_root),
-        || rayon::join(
-            || recipes::run(&repo_root),
-            || rayon::join(
-                || mesh::run(&repo_root),
-                || rayon::join(
-                    || snbt::run(&repo_root),
-                    || schematics::generate_all(&repo_root).map(|_| ()),
-                ),
-            ),
-        ),
-    );
+    let (vram_result, (recipe_result, (mesh_result, (snbt_result, schematic_result)))) =
+        rayon::join(
+            || vram::run(&repo_root),
+            || {
+                rayon::join(
+                    || recipes::run(&repo_root),
+                    || {
+                        rayon::join(
+                            || mesh::run(&repo_root),
+                            || {
+                                rayon::join(
+                                    || snbt::run(&repo_root),
+                                    || schematics::generate_all(&repo_root).map(|_| ()),
+                                )
+                            },
+                        )
+                    },
+                )
+            },
+        );
 
     let mut failed = false;
     for (stage, result) in [
@@ -143,9 +171,14 @@ fn main() {
         }
     }
 
-    println!("[Meta-Chain] Execution time: {} ms", started.elapsed().as_millis());
+    println!(
+        "[Meta-Chain] Execution time: {} ms",
+        started.elapsed().as_millis()
+    );
     if failed {
-        eprintln!("[Meta-Chain] Release staging skipped because one or more pre-flight stages failed.");
+        eprintln!(
+            "[Meta-Chain] Release staging skipped because one or more pre-flight stages failed."
+        );
         std::process::exit(1);
     }
 

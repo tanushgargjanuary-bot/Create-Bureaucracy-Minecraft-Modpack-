@@ -41,10 +41,7 @@ fn interior_face(direction: &str, from: &Value, to: &Value) -> bool {
             _ => false,
         }
     })
-
 }
-
-
 
 fn cull_model(path: &Path) -> ToolResult<usize> {
     let source = fs::read_to_string(path)?;
@@ -60,12 +57,15 @@ fn cull_model(path: &Path) -> ToolResult<usize> {
             };
 
             for direction in DIRECTIONS {
-                let should_remove = faces.get(direction).map(|face| {
-                    let missing_texture = face.get("texture").is_none();
-                    let missing_cullface = face.get("cullface").is_none();
-                    (missing_texture || missing_cullface)
-                        && interior_face(direction, &from, &to)
-                }).unwrap_or(false);
+                let should_remove = faces
+                    .get(direction)
+                    .map(|face| {
+                        let missing_texture = face.get("texture").is_none();
+                        let missing_cullface = face.get("cullface").is_none();
+                        (missing_texture || missing_cullface)
+                            && interior_face(direction, &from, &to)
+                    })
+                    .unwrap_or(false);
 
                 if should_remove {
                     faces.remove(direction);
@@ -86,7 +86,10 @@ fn collect_models(root: &Path, files: &mut Vec<PathBuf>) -> ToolResult<()> {
     for entry in WalkDir::new(root) {
         let entry = entry?;
         if entry.file_type().is_file()
-            && entry.path().extension().and_then(|ext| ext.to_str())
+            && entry
+                .path()
+                .extension()
+                .and_then(|ext| ext.to_str())
                 .map(|ext| ext.eq_ignore_ascii_case("json"))
                 .unwrap_or(false)
         {
@@ -107,7 +110,8 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     }
     println!(
         "[Mesh Culler] Processed {} block model(s); removed {} interior face(s)",
-        files.len(), total_removed
+        files.len(),
+        total_removed
     );
     Ok(())
 }
