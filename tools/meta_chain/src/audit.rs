@@ -1245,7 +1245,10 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
     let logistics_script =
         fs::read_to_string(repo_root.join("kubejs/server_scripts/chapter6_logistics.js"))?;
     if !logistics_script.contains("Platform.isLoaded('toms_storage')")
-        || logistics_script.matches("toms_storage:storage_terminal").count() != 3
+        || logistics_script
+            .matches("toms_storage:storage_terminal")
+            .count()
+            != 3
         || logistics_script.contains("toms_storage:ts.storage_terminal")
     {
         return Err(
