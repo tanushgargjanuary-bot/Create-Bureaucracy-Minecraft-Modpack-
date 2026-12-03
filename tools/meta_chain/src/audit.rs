@@ -456,6 +456,235 @@ fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<(
     Ok(())
 }
 
+fn recipe_by_id<'a>(
+    recipes: &'a [serde_json::Value],
+    id: &str,
+) -> ToolResult<&'a serde_json::Value> {
+    recipes
+        .iter()
+        .find(|recipe| recipe.get("id").and_then(|value| value.as_str()) == Some(id))
+        .ok_or_else(|| format!("missing required Chapter 1/3 recipe {id}").into())
+}
+
+fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> {
+    let manifest: serde_json::Value = serde_json::from_str(&fs::read_to_string(
+        repo_root.join("config/bureaucracy/recipes_manifest.json"),
+    )?)?;
+    let recipes = manifest
+        .get("recipes")
+        .and_then(|value| value.as_array())
+        .ok_or("manifest has no recipes array")?;
+    let chapter_one = recipes
+        .iter()
+        .filter(|recipe| recipe.get("chapter").and_then(|value| value.as_u64()) == Some(1))
+        .collect::<Vec<_>>();
+    if chapter_one.len() != 45 {
+        return Err(format!(
+            "Chapter 1 manifest has {} entries; expected 45 (43 cutting + flour washing + bread smoking)",
+            chapter_one.len()
+        )
+        .into());
+    }
+
+    let check_recipe = |id: &str, machine: &str, input: &str, output: &str| -> ToolResult<()> {
+        let recipe = recipe_by_id(&chapter_one, id)?;
+        let actual_machine = recipe.get("machine").and_then(|value| value.as_str());
+        let actual_input = recipe
+            .get("inputs")
+            .and_then(|value| value.as_array())
+            .and_then(|items| items.first())
+            .and_then(|value| value.as_str());
+        let actual_output = recipe
+            .get("outputs")
+            .and_then(|value| value.as_array())
+            .and_then(|items| items.first())
+            .and_then(|value| value.as_str());
+        if actual_machine != Some(machine)
+            || actual_input != Some(input)
+            || actual_output != Some(output)
+        {
+            return Err(format!(
+                "{id}: expected {machine} {input} -> {output}; found {actual_machine:?} {actual_input:?} -> {actual_output:?}"
+            )
+            .into());
+        }
+        Ok(())
+    };
+
+    const WOOD_FAMILIES: [&str; 8] = [
+        "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry",
+    ];
+    let mut checked = 0usize;
+    for family in WOOD_FAMILIES {
+        for input_kind in ["log", "stripped_log", "wood", "stripped_wood"] {
+            let item = format!("minecraft:{}_{}", if input_kind.starts_with("stripped_") { "stripped" } else { "" }, "");
+            let input_id = match input_kind {
+                "log" => format!("minecraft:{family}_log"),
+                "stripped_log" => format!("minecraft:stripped_{family}_log"),
+                "wood" => format!("minecraft:{family}_wood"),
+                "stripped_wood" => format!("minecraft:stripped_{family}_wood"),
+                _ => unreachable!(),
+            };
+            let id = match input_kind {
+                "log" => format!("ch1_{family}_log_planks"),
+                "stripped_log" => format!("ch1_stripped_{family}_log_planks"),
+                "wood" => format!("ch1_{family}_wood_planks"),
+                "stripped_wood" => format!("ch1_stripped_{family}_wood_planks"),
+                _ => unreachable!(),
+            };
+            let _ = item;
+            check_recipe(
+                &id,
+                "cutting",
+                &input_id,
+                &format!("6x minecraft:{family}_planks"),
+            )?;
+            checked += 1;
+        }
+    }
+
+    for (family, base, plank) in [
+        ("crimson", "stem", "crimson_planks"),
+        ("crimson", "hyphae", "crimson_planks"),
+        ("warped", "stem", "warped_planks"),
+        ("warped", "hyphae", "warped_planks"),
+    ] {
+        for stripped in [false, true] {
+            let input_id = if stripped {
+                format!("minecraft:stripped_{family}_{base}")
+            } else {
+                format!("minecraft:{family}_{base}")
+            };
+            let id = if stripped {
+                format!("ch1_stripped_{family}_{base}_planks")
+            } else {
+                format!("ch1_{family}_{base}_planks")
+            };
+            check_recipe(&id, "cutting", &input_id, &format!("6x minecraft:{plank}"))?;
+            checked += 1;
+        }
+    }
+
+    for (id, input) in [
+        ("ch1_bamboo_planks", "minecraft:bamboo_block"),
+        (
+            "ch1_stripped_bamboo_planks",
+            "minecraft:stripped_bamboo_block",
+        ),
+    ] {
+        check_recipe(
+            id,
+            "cutting",
+            input,
+            "3x minecraft:bamboo_planks",
+        )?;
+        checked += 1;
+    }
+    check_recipe(
+        "ch1_sticks",
+        "cutting",
+        "#minecraft:planks",
+        "4x minecraft:stick",
+    )?;
+    checked += 1;
+    check_recipe(
+        "ch1_dough",
+        "splashing",
+        "create:wheat_flour",
+        "create:dough",
+    )?;
+    checked += 1;
+    check_recipe(
+        "ch1_bread",
+        "smoking",
+        "create:dough",
+        "2x minecraft:bread",
+    )?;
+    checked += 1;
+
+    let loader =
+        fs::read_to_string(repo_root.join("kubejs/server_scripts/manifest_loader.js"))?;
+    if !loader.contains("event.smoking(outputs[0], inputs[0])")
+        || loader.contains("event.recipes.create.smoking")
+    {
+        return Err(
+            "manifest_loader.js must dispatch smoking recipes through RecipesEventJS.event.smoking, not a nonexistent Create smoking method"
+                .into(),
+        );
+    }
+
+    let gates =
+        fs::read_to_string(repo_root.join("kubejs/server_scripts/chapter1_2_gates.js"))?;
+    for required in [
+        "event.remove({ output: '#minecraft:planks' })",
+        "event.remove({ type: 'minecraft:crafting_shaped', output: 'minecraft:stick' })",
+        "event.remove({ type: 'minecraft:crafting_shaped', output: 'minecraft:bread' })",
+        "event.remove({ id: 'create:splashing/wheat_flour' })",
+        "'minecraft:raw_iron'",
+        "'minecraft:raw_copper'",
+        "'minecraft:smelting'",
+        "'minecraft:blasting'",
+    ] {
+        if !gates.contains(required) {
+            return Err(format!("Chapter 1 recipe gate is missing expected rule: {required}").into());
+        }
+    }
+
+    let baseline = fs::read_to_string(repo_root.join("CHAPTER1_CREATE_RECIPE_BASELINE.md"))?;
+    for required in [
+        "create:crushing/raw_iron",
+        "create:splashing/crushed_raw_iron",
+        "create:crushing/raw_copper",
+        "create:splashing/crushed_raw_copper",
+        "create:milling/wheat",
+        "create:splashing/wheat_flour",
+        "Create 6.0.8",
+        "not a declaration that the user's installed mod JAR is Create 6.0.8",
+    ] {
+        if !baseline.contains(required) {
+            return Err(format!("Chapter 1 Create recipe baseline is missing: {required}").into());
+        }
+    }
+    Ok(checked)
+}
+
+fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
+    let manifest: serde_json::Value = serde_json::from_str(&fs::read_to_string(
+        repo_root.join("config/bureaucracy/recipes_manifest.json"),
+    )?)?;
+    let recipes = manifest
+        .get("recipes")
+        .and_then(|value| value.as_array())
+        .ok_or("manifest has no recipes array")?;
+
+    let coin = recipe_by_id(recipes, "ch3_city_coin")?;
+    if coin.get("machine").and_then(|value| value.as_str()) != Some("sequenced_assembly")
+        || coin.get("transitional_item").and_then(|value| value.as_str())
+            != Some("kubejs:blank_scrip")
+        || coin.get("outputs").and_then(|value| value.as_array())
+            .map(|values| values.iter().any(|value| value.as_str() == Some("kubejs:city_coin")))
+            != Some(true)
+    {
+        return Err("ch3_city_coin must be a Blank Scrip Sequenced Assembly that outputs City Coin".into());
+    }
+
+    let brass = recipe_by_id(recipes, "ch3_brass")?;
+    let brass_outputs = brass
+        .get("outputs")
+        .and_then(|value| value.as_array())
+        .ok_or("ch3_brass has no outputs array")?;
+    let permit_returned = brass_outputs
+        .iter()
+        .any(|value| value.as_str() == Some("kubejs:brass_permit"));
+    if brass.get("machine").and_then(|value| value.as_str()) != Some("mixing")
+        || brass.get("catalyst").and_then(|value| value.as_str()) != Some("kubejs:brass_permit")
+        || !permit_returned
+    {
+        return Err("ch3_brass must use and return the Brass Permit catalyst".into());
+    }
+    Ok(())
+}
+
 fn check_quest_ids(repo_root: &Path) -> ToolResult<usize> {
     let dir = repo_root.join("config/ftbquests/quests/chapters");
     let mut ids = BTreeMap::<String, String>::new();
@@ -918,6 +1147,8 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let markdown = fs::read_to_string(repo_root.join("config/bureaucracy/Quests.md"))?;
     check_recovery_quests(&markdown)?;
     check_manifest(repo_root, &registry)?;
+    let chapter_one_recipes = check_chapter_one_processing_contract(repo_root)?;
+    check_chapter_three_minting_contract(repo_root)?;
     check_quest_artifact_coherence(repo_root, &markdown)?;
     check_custom_item_localization(repo_root, &registry)?;
     check_documentation_coherence(repo_root)?;
@@ -943,6 +1174,6 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let textures = check_png_textures(repo_root)?;
     let schematics = check_schematic_footprints(repo_root)?;
     check_numeric_limits(repo_root)?;
-    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} unique SNBT IDs, {} PNG textures <=64x64, {} schematic footprints <=32x32, maxBlocksMoved/maxBogeyCount limits, banned API scan clean.", registry.len(), ids, textures, schematics);
+    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} Chapter 1 recipes, Chapter 3 minting/catalyst contract, {} unique SNBT IDs, {} PNG textures <=64x64, {} schematic footprints <=32x32, maxBlocksMoved/maxBogeyCount limits, banned API scan clean.", registry.len(), chapter_one_recipes, ids, textures, schematics);
     Ok(())
 }
