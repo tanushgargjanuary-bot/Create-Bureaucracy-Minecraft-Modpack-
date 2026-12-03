@@ -430,7 +430,8 @@ mod tests {
     #[test]
     fn snbt_brackets_inside_quoted_strings_are_ignored() {
         let path = Path::new("quoted.snbt");
-        let source = r#"{id: "0123456789ABCDEF", title: "brackets ] } [ { are text", dependencies: []}"#;
+        let source =
+            r#"{id: "0123456789ABCDEF", title: "brackets ] } [ { are text", dependencies: []}"#;
         let mut ids = HashMap::new();
         let mut dependencies = Vec::new();
         let mut stats = Stats::default();
