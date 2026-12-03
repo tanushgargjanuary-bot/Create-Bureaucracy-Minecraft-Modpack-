@@ -24,9 +24,9 @@ Players can physically mine and build for decoration. However, manual labor is e
 ## 2. Hardcoded System Mechanics & Failsafes
 
 BANNED MOD: MineColonies. STRICT REQUIREMENT: Villager Workers. The food-strike AI is native to the Villager Workers mod and must not be scripted via KubeJS.
-* **Starter Kit:** Players spawn with a Foreman's Clipboard, Create Wrench, Hand Crank, 32 Planks, and a Worker Spawn Egg to bypass the "First Wood" softlock.
+* **Starter Kit:** First login grants a Create Wrench, Hand Crank, Mechanical Saw, 32 Oak Planks, 16 Andesite Alloy, 16 Bread, 2 Villager Spawn Eggs, and 2 Emerald Blocks. This is the implemented starter kit; it does not include a Foreman's Clipboard.
 * **Battery Mode:** Villager Workers' native food-strike AI handles starvation: workers strike ("Zzz") and factories halt until food is restored. Do not reimplement this behavior in KubeJS.
-* **Smart Halt (No Spills):** Every factory blueprint uses a Stockpile Switch (at 95% capacity) wired to a Clutch to cut power, plus a Display Board flashing "!! OUTPUT FULL !!".
+* **Smart Halt (No Spills) design standard:** Factory blueprints are intended to use a Stockpile Switch (95% stop / 75% resume) wired to a Clutch, plus a Display Board showing "!! OUTPUT FULL !!". Current NBT files are structural templates; the working block-entity filters and redstone wiring still require in-game setup and validation.
 * **Chunk Grid:** Blueprints are strict 16x16 or 32x32 grids to align with FTB Chunks force-loading.
 
 ## 3. The 9-Chapter Arc
@@ -35,7 +35,7 @@ BANNED MOD: MineColonies. STRICT REQUIREMENT: Villager Workers. The food-strike 
 3. **Town:** Automate paper/minting for "City Coins". Unlocks Brass.
 4. **Factory District:** Belts, mechanical arms, Steam Engines.
 5. **Railway Boom:** Starter ores deplete. Create Trains unlock.
-6. **Bureaucracy:** Luxury goods automation. Digital storage unlocks.
+6. **Bureaucracy:** Luxury goods, logistics, and storage-charter progression. An optional Tom's Simple Storage terminal gate exists; full digital-storage integration remains unfinished.
 7. **Metropolis:** Multi-train gridlock management.
 8. **Megalopolis:** Chunk-sized blueprints.
 9. **Capital:** Massive solid-fuel lines to the final monument for rotational overload.
@@ -112,7 +112,7 @@ config/bureaucracy/recipes_manifest.json is the canonical manifest for custom Cr
 
 config/bureaucracy/Quests.md contains 227 canonical quests: 198 chapter quests (22 per chapter), 15 Governance/recovery quests, and 14 Corporate Hierarchy quests. tools/meta_chain/src/quest_compiler.rs parses permanent @slug identifiers, derives quest/task/multi-reward/command IDs with 64-bit FNV-1a, validates references and item namespace prefixes, checks the dependency DAG, lays out nodes, and writes the nine chapter SNBT files plus Governance, Corporate Hierarchy, and localization entries. Run the Meta-Chain to compile them. Existing quest IDs are replaced by slug-derived IDs on generation; back up worlds and validate migration before using generated quest files in an established save.
 
-**Not yet a v1.0.0 runtime sign-off:** the manifest recipe serializers need a clean Forge/KubeJS reload test. The current NBT schematic generator has not yet been upgraded to encode verified Create BlockEntity filter/threshold data, and the requested verify_all in-game placement/physics harness is not implemented. The 210-quest compiler output also requires Cargo CI and FTB Quests Edit Mode validation. Do not describe the existing .nbt assets as working Create contraptions until those checks pass.
+**Not yet a v1.0.0 runtime sign-off:** the manifest recipe serializers need a clean Forge/KubeJS reload test. The current NBT schematic generator has not yet been upgraded to encode verified Create BlockEntity filter/threshold data, and the requested verify_all in-game placement/physics harness is not implemented. The 227-quest compiler output passes the current Rust CI and static audit. FTB Quests Edit Mode acceptance and in-game quest/reward validation remain pending. Do not describe the existing .nbt assets as working Create contraptions until those checks pass.
 
 - Meta-Chain recipe LUT now reads the JSON manifest; recipes with more than three independent inputs are explicitly skipped by the fixed three-input LUT (the four-input Capital Monument sequence is one such entry). The KubeJS manifest loader still registers those full recipes; the LUT is a helper, not the recipe authority.
 
