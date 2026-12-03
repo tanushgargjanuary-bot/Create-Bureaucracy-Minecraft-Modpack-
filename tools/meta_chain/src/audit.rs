@@ -567,7 +567,7 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
         }
     }
     if readme.contains("Foreman's Clipboard") || readme.contains("Worker Spawn Egg") {
-        return Err("README.md describes starter items that are not granted by starter_kit.js".into());
+        return Err("README.md describes starter items that are not granted by auto_setup.js".into());
     }
     if readme.contains("Plant Director/Regional Governor provincial imports")
         || !readme.contains("Regional Governor provincial imports")
