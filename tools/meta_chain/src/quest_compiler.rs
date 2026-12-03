@@ -207,6 +207,26 @@ fn audit_and_layout(quests: &mut [Quest]) -> ToolResult<()> {
     Ok(())
 }
 
+fn retain_current_quest_subtitles(source: &str, current_ids: &BTreeSet<String>) -> String {
+    source.lines().filter(|line| {
+        let trimmed = line.trim_start();
+        if trimmed.starts_with("chapter.") && trimmed.contains(".title:") {
+            return false;
+        }
+        if trimmed.starts_with("quest.") && trimmed.contains(".title:") {
+            return false;
+        }
+        if trimmed.starts_with("quest.") && trimmed.contains(".quest_subtitle:") {
+            let key = trimmed.split(':').next().unwrap_or_default();
+            let id = key.strip_prefix("quest.")
+                .and_then(|value| value.strip_suffix(".quest_subtitle"))
+                .unwrap_or_default();
+            return current_ids.contains(id);
+        }
+        true
+    }).collect::<Vec<_>>().join("\n")
+}
+
 fn render_quest(quest: &Quest, slug_index: &BTreeMap<String, u64>) -> String {
     let mut out = String::from("  {\n");
     if !quest.requires.is_empty() {
@@ -289,11 +309,8 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     // FTB Quests titles are localized in en_us.snbt, not embedded in quest compounds.
     let lang_path = repo_root.join("config/ftbquests/quests/lang/en_us.snbt");
     let existing_lang = fs::read_to_string(&lang_path)?;
-    let retained = existing_lang.lines().filter(|line| {
-        let trimmed = line.trim_start();
-        !(trimmed.starts_with("chapter.") && trimmed.contains(".title:"))
-            && !(trimmed.starts_with("quest.") && trimmed.contains(".title:"))
-    }).collect::<Vec<_>>().join("\n");
+    let current_quest_ids = quests.iter().map(|quest| format!("{:016X}", quest.id)).collect::<BTreeSet<_>>();
+    let retained = retain_current_quest_subtitles(&existing_lang, &current_quest_ids);
     let body = retained.trim().trim_end_matches('}').trim_end();
     let mut lang = String::from(body);
     lang.push_str("\n  chapter.E000000000000000.title: \"Governance & Lost-Permit Recovery\"\n");
@@ -336,6 +353,27 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
 #[cfg(test)]
 mod tests {
     use super::{audit_and_layout, fnv1a64, parse_outline};
+    #[test]
+    fn removes_obsolete_quest_subtitles_but_keeps_current_ones() {
+        use std::collections::BTreeSet;
+        let source = concat!(
+            "{\n",
+            "  chapter.1000000000000000.title: \"Old chapter\"\n",
+            "  quest.0000000000000001.title: \"Old title\"\n",
+            "  quest.0000000000000001.quest_subtitle: \"Legacy subtitle\"\n",
+            "  quest.AABBCCDDEEFF0011.quest_subtitle: \"Current subtitle\"\n",
+            "  chapter_group.0000000000000001.title: \"Main Progression\"\n",
+            "}\n"
+        );
+        let current = BTreeSet::from(["AABBCCDDEEFF0011".to_owned()]);
+        let retained = super::retain_current_quest_subtitles(source, &current);
+        assert!(!retained.contains("chapter.1000000000000000.title"));
+        assert!(!retained.contains("quest.0000000000000001.title"));
+        assert!(!retained.contains("Legacy subtitle"));
+        assert!(retained.contains("Current subtitle"));
+        assert!(retained.contains("chapter_group.0000000000000001.title"));
+    }
+
     #[test]
     fn fnv1a_64_matches_reference_vector() {
         assert_eq!(fnv1a64("hello"), 0xA430D84680AABD0B);
