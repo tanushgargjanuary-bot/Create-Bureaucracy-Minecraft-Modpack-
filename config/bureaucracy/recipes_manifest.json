@@ -1020,7 +1020,9 @@
       "chapter": 9,
       "machine": "sequenced_assembly",
       "inputs": [
-        "kubejs:provincial_tribute"
+        "kubejs:provincial_tribute",
+        "kubejs:sovereign_ceo_decree",
+        "kubejs:city_coin"
       ],
       "outputs": [
         "kubejs:solid_fuel_pallet",
