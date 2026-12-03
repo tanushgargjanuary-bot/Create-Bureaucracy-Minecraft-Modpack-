@@ -10,10 +10,9 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Implement the one-time first-login starter kit in `kubejs/server_scripts/starter_kit.js`.
   - [x] Use `persistentData.getBoolean('bureaucracy_started')` and `putBoolean('bureaucracy_started', true)`.
   - [x] Grant Create Wrench, Hand Crank, Mechanical Saw, 32 Oak Planks, 16 Andesite Alloy, 16 Bread, 2 Villager Spawn Eggs, and 2 Emerald Blocks.
-- [x] Implement wood processing in `kubejs/server_scripts/chapter1_2_gates.js`.
-  - [x] Remove recipes outputting `#minecraft:planks` and the vanilla shaped stick recipe.
-  - [x] Add Create cutting recipes for the eight Overworld wood families, Nether stems/hyphae, and bamboo blocks.
-  - [x] Add Create cutting for sticks.
+- [x] Separate Chapter 1 wood recipe gates from Create processing registration.
+  - [x] `chapter1_2_gates.js` removes manual plank output recipes and the vanilla shaped stick recipe.
+  - [x] `recipes_manifest.json` owns Create cutting recipes for the eight Overworld wood families, Nether stems/hyphae, bamboo blocks, and sticks; `manifest_loader.js` registers them.
 - [x] Disable vanilla smelting and blasting of raw iron and raw copper.
 - [x] Gate the Schematicannon behind the Stamped Outpost Charter recipe.
 - [ ] Verify Villager Workers native food-strike and work-resume behavior in the installed mod build; do not script this behavior in KubeJS.
