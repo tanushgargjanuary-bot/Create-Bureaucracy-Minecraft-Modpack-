@@ -102,12 +102,13 @@ Specific checks:
 ### F. Validation and completion gate
 
 Run, in order:
-1. `cargo fmt --manifest-path tools/meta_chain/Cargo.toml -- --check`
+1. Run `cargo fmt` then `cargo fmt -- --check` for `tools/meta_chain`, `tools/validator`, and `tools/native_kernel`.
 2. `cargo clippy --manifest-path tools/meta_chain/Cargo.toml --all-targets -- -D warnings`
-3. `cargo test --manifest-path tools/meta_chain/Cargo.toml`
-4. `cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --audit`
-5. `npx --yes @biomejs/biome check kubejs/ config/`
-6. `taplo check`
+3. `cargo test` for all three Rust crates.
+4. `cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --audit`.
+5. `cargo run --manifest-path tools/validator/Cargo.toml`.
+6. `npx --yes @biomejs/biome check kubejs/ config/`.
+7. `taplo check`.
 7. Release staging only when a real installed mods directory is supplied; inspect generated outputs and package metadata.
 8. In-game Forge acceptance is a separate gate and must remain marked pending until actually performed.
 
