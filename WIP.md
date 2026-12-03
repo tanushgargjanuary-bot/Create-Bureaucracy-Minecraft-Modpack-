@@ -354,6 +354,11 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 **Historical CI baseline (pre-cohesion):** Meta-Chain Rust QA #42 (`47044067306`) passed formatting and tests. Its release-layout artifact was staged without a supplied installed mods directory; it is not a verified package and must not be treated as one. Full Static Audit #29 (`47044284322`) passed formatting, Clippy, tests, Meta-Chain audit, Biome, and Taplo on code commit `be03e913`. These runs predate the current repository-wide cohesion branch and do not validate its changes. See `COHESION_AUDIT_REPORT.md` and the current pull-request checks for current validation. Forge/Create/FTB Quests/FancyMenu runtime acceptance remains outstanding.
 
 
+- [x] Separate Meta-Chain read-only `--audit` from mutating `--generate` / `--release` workflows; add mode-selection regression tests.
+- [x] Make Rust formatting verification read-only in CI and the local audit runner.
+- [x] Pin Biome 2.6.10, migrate its config schema/preset, and add Clippy checks for the validator and native kernel.
+- [x] Add CI scanners for CodeQL (Actions, JavaScript/TypeScript, Rust) and Semgrep Community Edition; first scan results pending.
+
 ## Latest implementation batch — 2026-12-03
 - [x] Consolidate first-join kit delivery into `auto_setup.js`; retain `starter_kit.js` as a non-executing compatibility placeholder to prevent duplicate grants.
 - [x] Add operator-only `/bureaucracy_bench verify_all` checks for the 21 core custom items, manifest-referenced custom items, nine generated schematic files, eleven generated quest files, and FTB Quests mod presence.
