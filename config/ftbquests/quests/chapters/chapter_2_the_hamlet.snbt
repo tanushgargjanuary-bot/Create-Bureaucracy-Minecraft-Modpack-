@@ -18,7 +18,7 @@
       {
         id: "536D15588432D5C9"
         type: "item"
-        item: { count: 1, id: "create:dough" }
+        item: { count: 1, id: "minecraft:wheat" }
         count: 8L
         consume_items: true
       }
@@ -41,7 +41,7 @@
       {
         id: "8F805B1AC3C9593A"
         type: "item"
-        item: { count: 1, id: "minecraft:bread" }
+        item: { count: 1, id: "create:water_wheel" }
         count: 16L
         consume_items: true
       }
@@ -64,7 +64,7 @@
       {
         id: "40177B5EAF114757"
         type: "item"
-        item: { count: 1, id: "minecraft:bread" }
+        item: { count: 1, id: "create:mechanical_harvester" }
         count: 24L
         consume_items: true
       }
@@ -87,7 +87,7 @@
       {
         id: "148364A5034ED190"
         type: "item"
-        item: { count: 1, id: "minecraft:bread" }
+        item: { count: 1, id: "create:millstone" }
         count: 32L
         consume_items: true
       }
@@ -318,7 +318,7 @@
       {
         id: "931D1C7F3865385B"
         type: "item"
-        item: { count: 1, id: "create:display_link" }
+        item: { count: 1, id: "create:large_water_wheel" }
         count: 16L
         consume_items: true
       }
@@ -364,7 +364,7 @@
       {
         id: "D07355C8E0B201ED"
         type: "item"
-        item: { count: 1, id: "minecraft:paper" }
+        item: { count: 1, id: "create:mechanical_plough" }
         count: 32L
         consume_items: true
       }
@@ -434,7 +434,7 @@
       {
         id: "9455CC92404943F2"
         type: "item"
-        item: { count: 1, id: "minecraft:oak_planks" }
+        item: { count: 1, id: "create:clutch" }
         count: 24L
         consume_items: true
       }
@@ -457,7 +457,7 @@
       {
         id: "7627DDCB5CA93BE6"
         type: "item"
-        item: { count: 1, id: "minecraft:raw_iron" }
+        item: { count: 1, id: "create:stockpile_switch" }
         count: 32L
         consume_items: true
       }
@@ -480,7 +480,7 @@
       {
         id: "7D39AF48879487A3"
         type: "item"
-        item: { count: 1, id: "minecraft:wheat" }
+        item: { count: 1, id: "create:display_board" }
         count: 8L
         consume_items: true
       }
