@@ -373,7 +373,7 @@ reward: create:andesite_casing x 4
 
 ### @ch4:factory_07 [standard] Add a steam engine
 requires: @ch4:factory_06
-task: create:stockpile_switch x 24
+task: create:steam_engine x 1
 reward: minecraft:bread x 16
 
 ### @ch4:factory_08 [standard] Automate boiler fuel delivery
@@ -398,27 +398,27 @@ reward: create:brass_funnel x 2
 
 ### @ch4:factory_12 [standard] Install the stockpile switch
 requires: @ch4:factory_11
-task: minecraft:cobblestone x 32
+task: create:stockpile_switch x 1
 reward: create:clutch x 1
 
 ### @ch4:factory_13 [standard] Set 95 percent stop behavior
 requires: @ch4:factory_12
-task: minecraft:oak_planks x 8
+task: create:clutch x 1
 reward: create:stockpile_switch x 1
 
 ### @ch4:factory_14 [standard] Set 75 percent resume behavior
 requires: @ch4:factory_13
-task: minecraft:raw_iron x 16
+task: create:stockpile_switch x 1
 reward: create:display_link x 1
 
 ### @ch4:factory_15 [standard] Pair the Display Link
 requires: @ch4:factory_14
-task: minecraft:wheat x 24
+task: create:display_link x 1
 reward: create:display_board x 1
 
 ### @ch4:factory_16 [standard] Test the full-output warning
 requires: @ch4:factory_15
-task: create:wheat_flour x 32
+task: create:display_board x 1
 reward: create:goggles x 1
 
 ### @ch4:factory_17 [standard] Build a second production lane
@@ -428,7 +428,7 @@ reward: create:extendo_grip x 1
 
 ### @ch4:factory_18 [permit] Add a safe junk allowlist
 requires: @ch4:factory_17, @ch4:factory_16
-task: minecraft:bread x 16
+task: create:brass_funnel x 2
 reward: create:brown_toolbox x 1
 
 ### @ch4:factory_19 [standard] Test a blocked rare-item route
@@ -465,12 +465,12 @@ reward: minecraft:bread x 16
 
 ### @ch5:railway_03 [standard] Unlock train controls
 requires: @ch5:railway_02
-task: create:stockpile_switch x 24
+task: create:controls x 1
 reward: create:water_wheel x 1
 
 ### @ch5:railway_04 [standard] Manufacture railway tracks
 requires: @ch5:railway_03
-task: create:stockpile_switch x 32
+task: create:track x 8
 reward: create:mechanical_press x 1
 
 ### @ch5:railway_05 [standard] Assemble the first locomotive
@@ -572,22 +572,22 @@ reward: create:brass_funnel x 2
 
 ### @ch6:bureaucracy_02 [standard] Pack raw iron into freight crates
 requires: @ch6:bureaucracy_01
-task: create:display_link x 16
+task: kubejs:sealed_ore_crate x 1
 reward: create:clutch x 1
 
 ### @ch6:bureaucracy_03 [standard] Unpack raw iron freight
 requires: @ch6:bureaucracy_02
-task: create:display_board x 24
+task: minecraft:raw_iron x 64
 reward: create:stockpile_switch x 1
 
 ### @ch6:bureaucracy_04 [standard] Pack bread into ration crates
 requires: @ch6:bureaucracy_03
-task: minecraft:paper x 32
+task: kubejs:sealed_ration_crate x 1
 reward: create:display_link x 1
 
 ### @ch6:bureaucracy_05 [standard] Unpack ration freight
 requires: @ch6:bureaucracy_04
-task: minecraft:oak_log x 8
+task: minecraft:bread x 64
 reward: create:display_board x 1
 
 ### @ch6:bureaucracy_06 [standard] Automate leather supply
@@ -595,19 +595,19 @@ requires: @ch6:bureaucracy_05
 task: minecraft:cobblestone x 16
 reward: create:goggles x 1
 
-### @ch6:bureaucracy_07 [standard] Deploy paper onto leather
+### @ch6:bureaucracy_07 [standard] Supply paper for the book assembly line
 requires: @ch6:bureaucracy_06
-task: minecraft:oak_planks x 24
+task: minecraft:paper x 2
 reward: create:extendo_grip x 1
 
 ### @ch6:bureaucracy_08 [standard] Press books at scale
 requires: @ch6:bureaucracy_07
-task: minecraft:raw_iron x 32
+task: minecraft:book x 2
 reward: create:brown_toolbox x 1
 
 ### @ch6:bureaucracy_09 [standard] Build the Item Vault network
 requires: @ch6:bureaucracy_08
-task: minecraft:wheat x 8
+task: create:item_vault x 8
 reward: kubejs:overtime_edict x 2
 
 ### @ch6:bureaucracy_10 [permit] Unlock the storage charter
@@ -637,22 +637,22 @@ reward: minecraft:gold_ingot x 4
 
 ### @ch6:bureaucracy_15 [standard] Add Smart Halt to the warehouse
 requires: @ch6:bureaucracy_14
-task: minecraft:raw_iron x 24
+task: create:clutch x 1
 reward: create:shaft x 8
 
 ### @ch6:bureaucracy_16 [standard] Pair the warehouse Display Link
 requires: @ch6:bureaucracy_15
-task: create:crushed_raw_iron x 32
+task: create:display_link x 1
 reward: create:cogwheel x 8
 
 ### @ch6:bureaucracy_17 [standard] Set 95 percent stop threshold
 requires: @ch6:bureaucracy_16
-task: minecraft:iron_ingot x 8
+task: create:stockpile_switch x 1
 reward: create:andesite_alloy x 16
 
 ### @ch6:bureaucracy_18 [permit] Set 75 percent restart threshold
 requires: @ch6:bureaucracy_17, @ch6:bureaucracy_16
-task: minecraft:oak_log x 16
+task: create:stockpile_switch x 1
 reward: create:andesite_casing x 4
 
 ### @ch6:bureaucracy_19 [standard] Add a filtered overflow route
