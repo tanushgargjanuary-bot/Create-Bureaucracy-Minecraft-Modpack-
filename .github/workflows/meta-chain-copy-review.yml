@@ -1,0 +1,104 @@
+name: Meta-Chain Disposable Generation Review
+
+on:
+  pull_request:
+    paths:
+      - "tools/meta_chain/**"
+      - "kubejs/assets/**"
+      - "kubejs/server_scripts/**"
+      - "config/ftbquests/**"
+      - "config/bureaucracy/**"
+      - "resourcepacks/**"
+      - "schematics/**"
+      - ".github/workflows/meta-chain-copy-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  disposable-generation-review:
+    name: Generate on disposable checkout and publish diff
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout disposable review copy
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - name: Verify clean input checkout
+        shell: bash
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "Expected a clean disposable checkout before generation." >&2
+            git status --short
+            exit 1
+          fi
+
+      - name: Compile Meta-Chain
+        run: cargo check --manifest-path tools/meta_chain/Cargo.toml --all-targets
+
+      - name: Run all generators on disposable checkout
+        run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --generate
+
+      - name: Capture generated diff and visual-review files
+        shell: bash
+        run: |
+          set -euo pipefail
+          review="$RUNNER_TEMP/meta-chain-review"
+          mkdir -p "$review/changed-tree"
+          git add -N --all
+          git diff --check
+          git status --short > "$review/status.txt"
+          git diff --name-only > "$review/changed-files.txt"
+          git diff --stat > "$review/diffstat.txt"
+          git diff --binary > "$review/generated-changes.patch"
+
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            if [[ -f "$file" ]]; then
+              mkdir -p "$review/changed-tree/$(dirname "$file")"
+              cp "$file" "$review/changed-tree/$file"
+            fi
+          done < "$review/changed-files.txt"
+
+          if [[ -d build/meta_chain/snbt_minified ]]; then
+            cp -R build/meta_chain/snbt_minified "$review/snbt-minified-previews"
+          fi
+          if [[ -f kubejs/server_scripts/generated_recipe_lut.js ]]; then
+            mkdir -p "$review/generated-helpers"
+            cp kubejs/server_scripts/generated_recipe_lut.js "$review/generated-helpers/"
+          fi
+
+          {
+            echo "# Meta-Chain disposable generation review"
+            echo
+            echo "Generated on an ephemeral GitHub Actions checkout. No generated file is committed or applied to the PR by this workflow."
+            echo
+            echo "## Diff summary"
+            cat "$review/diffstat.txt"
+            echo
+            echo "## Review requirements"
+            echo "- Inspect PNG outputs at native size and verify nearest-neighbour scaling and 64px bounds."
+            echo "- Inspect changed block models for unintended removal of visible/internal faces."
+            echo "- Inspect generated quest SNBT/localization, structural NBT, and integer recipe LUT output."
+            echo "- Reject or separately commit generated source changes; this workflow only publishes a review artifact."
+            echo
+            echo "## Changed paths"
+            cat "$review/changed-files.txt"
+          } > "$review/README.md"
+
+          if [[ -s "$review/changed-files.txt" ]]; then
+            echo "::warning::Meta-Chain generated file changes. Inspect the uploaded artifact before accepting generated output."
+          else
+            echo "No generated source-tree drift detected."
+          fi
+
+      - name: Upload Meta-Chain review artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: meta-chain-disposable-generation-review
+          path: ${{ runner.temp }}/meta-chain-review/
+          if-no-files-found: error
