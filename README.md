@@ -41,7 +41,9 @@ BANNED MOD: MineColonies. STRICT REQUIREMENT: Villager Workers. The food-strike 
 9. **Capital:** Massive solid-fuel lines to the final monument for rotational overload.
 
 
-Current cross-file status and canonical ownership: see [`COHESION_MATRIX.md`](COHESION_MATRIX.md). The repeatable audit procedure is [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md), and the latest findings are in [`COHESION_AUDIT_REPORT.md`](COHESION_AUDIT_REPORT.md).\n\n## Hardware & GPU Compatibility
+Current cross-file status and canonical ownership: see [`COHESION_MATRIX.md`](COHESION_MATRIX.md). The repeatable audit procedure is [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md), and the latest findings are in [`COHESION_AUDIT_REPORT.md`](COHESION_AUDIT_REPORT.md).
+
+## Hardware & GPU Compatibility
 
 The pack's baseline rendering stack must remain hardware-agnostic. Nvidium is optional and client-only. If using Intel or AMD integrated graphics, or any system without a supported NVIDIA adapter, remove `mods/nvidium*.jar` before first launch. No gameplay script or required configuration depends on Nvidium.
 
