@@ -80,6 +80,11 @@ fn scan_scripts(repo_root: &Path) -> ToolResult<()> {
         if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()) != Some("js") { continue; }
         let source = fs::read_to_string(path)?;
         let display = path.strip_prefix(repo_root).unwrap_or(path).display().to_string();
+        if display != "kubejs/server_scripts/00_syntax_reference.js"
+            && !source.lines().last().unwrap_or_default().trim_start().starts_with("// TODO: AI_RESUME")
+        {
+            return Err(format!("{display}: active KubeJS file must end with a // TODO: AI_RESUME marker").into());
+        }
         let lower = source.to_lowercase();
         if lower.contains("minecolonies") { return Err(format!("{display}: banned MineColonies reference").into()); }
         if source.contains("ClientEvents.loggedIn") { return Err(format!("{display}: unsupported ClientEvents.loggedIn API").into()); }
@@ -248,12 +253,62 @@ fn check_schematic_footprints(repo_root: &Path) -> ToolResult<usize> {
     Ok(checked)
 }
 
+fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
+    let readme = fs::read_to_string(repo_root.join("README.md"))?;
+    let wip = fs::read_to_string(repo_root.join("WIP.md"))?;
+    let sync = fs::read_to_string(repo_root.join("_AI_SYNC.md"))?;
+    let starter = fs::read_to_string(repo_root.join("kubejs/server_scripts/starter_kit.js"))?;
+    let manifest: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(repo_root.join("config/bureaucracy/recipes_manifest.json"))?
+    )?;
+    let recipe_count = manifest.get("recipes").and_then(|v| v.as_array())
+        .ok_or("manifest has no recipes array")?.len();
+    let quests = fs::read_to_string(repo_root.join("config/bureaucracy/Quests.md"))?;
+    let quest_count = quests.lines().filter(|line| line.starts_with("### @")).count();
+
+    if recipe_count != 65 || !wip.contains("65 manifest entries") || !sync.contains("65-entry") {
+        return Err(format!("recipe-count documentation drift: manifest has {recipe_count}; update WIP.md and _AI_SYNC.md").into());
+    }
+    if quest_count != 227
+        || !readme.contains("227 canonical quests")
+        || !readme.contains("198 chapter quests")
+        || !readme.contains("15 Governance/recovery quests")
+        || !readme.contains("14 Corporate Hierarchy quests")
+    {
+        return Err(format!("quest-count documentation drift: canonical source has {quest_count}; update README.md and quest summaries").into());
+    }
+    if readme.contains("210-quest") || wip.contains("chapter1_outpost.snbt") {
+        return Err("stale quest count or generated SNBT path found in project documentation".into());
+    }
+
+    let starter_items = [
+        ("create:wrench", "Create Wrench"),
+        ("create:hand_crank", "Hand Crank"),
+        ("create:mechanical_saw", "Mechanical Saw"),
+        ("minecraft:oak_planks", "32 Oak Planks"),
+        ("create:andesite_alloy", "16 Andesite Alloy"),
+        ("minecraft:bread", "16 Bread"),
+        ("minecraft:villager_spawn_egg", "2 Villager Spawn Eggs"),
+        ("minecraft:emerald_block", "2 Emerald Blocks"),
+    ];
+    for (id, label) in starter_items {
+        if !starter.contains(id) || !readme.contains(label) {
+            return Err(format!("starter-kit documentation drift: {label} ({id}) is not reflected in README.md").into());
+        }
+    }
+    if readme.contains("Foreman's Clipboard") || readme.contains("Worker Spawn Egg") {
+        return Err("README.md describes starter items that are not granted by starter_kit.js".into());
+    }
+    Ok(())
+}
+
 pub fn run(repo_root: &Path) -> ToolResult<()> {
     let startup = fs::read_to_string(repo_root.join("kubejs/startup_scripts/01_custom_items.js"))?;
     let registry = registered_items(&startup);
     let markdown = fs::read_to_string(repo_root.join("config/bureaucracy/Quests.md"))?;
     check_recovery_quests(&markdown)?;
     check_manifest(repo_root, &registry)?;
+    check_documentation_coherence(repo_root)?;
 
     for relative in [
         "config/bureaucracy/Quests.md",
