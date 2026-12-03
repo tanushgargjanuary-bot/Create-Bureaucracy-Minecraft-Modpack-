@@ -2,7 +2,7 @@
 
 Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for the current cross-system status and canonical file ownership. Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for future full-repository passes. This checklist retains chronological implementation sections; old entries are not proof of current runtime acceptance.
 
-This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, and generated quest SNBT. The latest onboarding/verification batch consolidates first-join delivery in `auto_setup.js`, adds `/bureaucracy_bench verify_all`, and corrects Minecraft 1.20.1 `OptionInstance` accessors. Audit hardening separates read-only `--audit` from generation, runs Clippy on all Rust crates, pins GitHub Actions, and adds CodeQL/Semgrep/PSScriptAnalyzer. Full Static Audit, Meta-Chain QA, Windows sync build, Semgrep (276 rules/83 files/0 findings), and CodeQL passed on `ee5f025`. Semgrep is now pinned to 1.188.0 with `--error`; its hardened scan passed on `f48a918` with zero findings. Current docs-only head `3811968` is undergoing the final CI recheck. Runtime acceptance remains open; release staging is skipped because no installed mod JARs were supplied. Current ownership/status is in `COHESION_MATRIX.md`; findings and evidence are in `COHESION_AUDIT_REPORT.md`.
+This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current canonical scope: 227 quests (198 chapter + 15 governance/recovery + 14 corporate) and 65 manifest recipes. The cohesion matrix tracks implementation and runtime acceptance separately. The current PR branch has added Chapter 1 Create recipe-baseline documentation, a corrected KubeJS smoker registration path, Smart Halt commissioning documentation, and static contracts for progression recipes and assets. Forge runtime validation remains open because no verified installed mods directory or live Forge instance is available. Release staging remains blocked until a real, non-empty mod inventory is supplied.
 
 ## Chapter 1 — Outpost
 
@@ -22,12 +22,25 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Test first login, repeat login, inventory-full delivery, and persistent flag behavior in a fresh world.
 - [ ] Test all Overworld, Nether, and bamboo cutting recipes and confirm their output counts.
 - [ ] Audit other mod/datapack recipes and Villager Workers job pathways for unintended progression bypasses.
+- [x] Record the upstream Create 6.0.8 raw-iron crushing and splashing baseline, with pinned source paths and installed-version caveat, in `CHAPTER1_CREATE_RECIPE_BASELINE.md`.
+- [x] Record the upstream Create 6.0.8 raw-copper crushing and splashing baseline, with the same version caveat and pinned source paths.
+- [x] Record the upstream Create wheat-to-flour Millstone baseline and its output chance data; keep the exact installed build check open.
+- [x] Correct manifest-driven dough smoking to call KubeJS 1.20.1 `event.smoking(result, ingredient)`; reject the invalid Create-addon smoking call in static audit.
+- [x] Remove Create's default `create:splashing/wheat_flour` recipe before registering the manifest-owned flour-to-dough replacement, avoiding duplicate ownership.
+- [x] Extend the static audit to require all 32 Overworld wood cutting variants (eight families, four log/wood forms each) with six-plank outputs.
+- [x] Extend the static audit to require all eight Crimson/Warped stem and hyphae cutting variants with six-plank outputs.
+- [x] Extend the static audit to require both bamboo-block variants and the plank-tag-to-four-sticks cutting recipe.
+- [x] Extend the static audit to enforce the 45-entry Chapter 1 contract, including flour washing and two-bread smoking output.
+- [x] Extend the static audit to verify manual plank, stick and bread crafting removal plus raw iron/copper furnace and blasting gates.
 
 ### Automation pipeline and failsafes
 - [ ] Implement and test the Chapter 1 raw-ore Create crushing/washing chain.
 - [ ] Build the first food and worker-supply production loop for the five-villager Outpost.
 - [ ] Draft the Chapter 1 factory blueprint standard: Stockpile Switch at 95% -> Clutch -> Display Board showing exact text `!! OUTPUT FULL !!`.
 - [ ] Confirm the starter Outpost layout respects a 16x16 or 32x32 FTB Chunks grid.
+- [x] Add an explicit Smart Halt commissioning standard to the generated blueprint manifest: Stockpile Switch stop at 95%, Clutch disengagement, restart at 75%, and exact Display Board text `!! OUTPUT FULL !!`.
+- [x] Test that all nine structural template definitions include the Item Vault, Stockpile Switch, Clutch, Display Link and Display Board placement scaffold.
+- [x] Test the Chapter 1 Outpost's 16x16 footprint and ensure generated blueprint block positions are unique and within declared template bounds.
 
 ### Quests and rewards
 - [x] Draft the Chapter 1 FTB Quests Outpost chapter in `config/ftbquests/quests/chapters/chapter_1_the_outpost.snbt`.
@@ -35,6 +48,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Compile all 227 canonical quests (198 chapter + 15 Governance/recovery + 14 Corporate Hierarchy) into generated chapter SNBT and localization using deterministic FNV-1a IDs.
   - [x] Generate all nine main chapters, Governance & Recovery, and Corporate Hierarchy from `config/bureaucracy/Quests.md`.
   - [ ] Validate generated SNBT, dependencies, repeatability, item tasks, and command rewards in FTB Quests 1.20.1 Edit Mode.
+- [x] Extend static quest checks to enforce all 227 canonical quest IDs, groups, titles, dependencies, task/reward item registrations and localization parity; live FTB Quests Edit Mode validation remains open.
 
 ## Chapter 2 — Hamlet
 - [x] Include the Chapter 2 recipe gate for the Schematicannon in `chapter1_2_gates.js`.
@@ -52,6 +66,8 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Implement the Overtime Edict right-click effect: Haste II and Speed I for 60 minutes, consuming one edict.
 - [ ] Confirm all custom item registrations load and placeholder textures are generated.
 - [ ] Test minting and brass recipes in-world, including permit return and sequenced assembly completion.
+- [x] Extend the static recipe audit to require the two-stage City Coin Blank Scrip Deploying/Pressing sequence and the heated copper/zinc Brass Permit Mixing recipe with catalyst return.
+- [x] Add item-texture generator integration tests for generating icons from registered items and preserving existing authored PNGs.
 - [ ] Test Edict consumption, effects, duration, amplifier levels, and chat message.
 
 ## Shared validation and project hygiene
