@@ -48,7 +48,7 @@ jobs:
       - name: Install Semgrep CE
         run: python -m pip install --upgrade semgrep
       - name: Scan repository
-        run: semgrep scan --config auto --metrics=off --sarif --output semgrep.sarif
+        run: semgrep scan --config auto --sarif --output semgrep.sarif
       - name: Upload Semgrep SARIF report
         if: always()
         uses: actions/upload-artifact@v4
