@@ -568,5 +568,4 @@ mod tests {
         assert!(generated.contains("kubejs:brass_permit"));
         std::fs::remove_dir_all(root).unwrap();
     }
-
 }
