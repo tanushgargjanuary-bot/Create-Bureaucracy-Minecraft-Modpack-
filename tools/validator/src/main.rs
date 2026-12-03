@@ -289,9 +289,11 @@ fn main() {
         stats.js_files += 1;
         match fs::read_to_string(&path) {
             Ok(content) => {
-                for pattern in ["LevelEvents.tick", "PlayerEvents.tick", "ServerEvents.tick"] {
-                    if content.contains(pattern) {
-                        report_error(&mut stats, &path, format!("banned per-tick polling pattern '{pattern}' found"));
+                if path.file_name().and_then(|name| name.to_str()) != Some("00_syntax_reference.js") {
+                    for pattern in ["LevelEvents.tick", "PlayerEvents.tick", "ServerEvents.tick", "TickEvents"] {
+                        if content.contains(pattern) {
+                            report_error(&mut stats, &path, format!("banned per-tick polling pattern '{pattern}' found"));
+                        }
                     }
                 }
                 if path.starts_with(&server_scripts) && content.contains("// TODO: AI_RESUME") {
