@@ -301,6 +301,12 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     if readme.contains("Foreman's Clipboard") || readme.contains("Worker Spawn Egg") {
         return Err("README.md describes starter items that are not granted by starter_kit.js".into());
     }
+    if readme.contains("Plant Director/Regional Governor provincial imports")
+        || !readme.contains("Regional Governor provincial imports")
+        || !readme.contains("Plant Director authority is represented by its separate Precision Mechanism and Smart Halt quest gate")
+    {
+        return Err("README.md management authority does not match the Regional Governor recipe catalyst and separate Plant Director milestone".into());
+    }
     Ok(())
 }
 
