@@ -610,7 +610,9 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
 
     let gates = fs::read_to_string(repo_root.join("kubejs/server_scripts/chapter1_2_gates.js"))?;
     if gates.contains("event.remove({ output: '#minecraft:planks' })") {
-        return Err("Chapter 1 plank removal must not use an unrestricted output-only filter".into());
+        return Err(
+            "Chapter 1 plank removal must not use an unrestricted output-only filter".into(),
+        );
     }
     for required in [
         "event.remove({ mod: 'minecraft', type: 'minecraft:crafting_shaped', output: '#minecraft:planks' })",
@@ -650,15 +652,69 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
 
 fn check_chapter_two_agriculture_contract(repo_root: &Path, markdown: &str) -> ToolResult<usize> {
     const CONTRACT: [(&str, &str, &str, &str, u64); 9] = [
-        ("@ch2:hamlet_01", "F6887C8113A3DE77", "Establish the Hamlet farm", "minecraft:wheat", 16),
-        ("@ch2:hamlet_02", "F6887D8113A3E02A", "Build a water wheel", "create:water_wheel", 1),
-        ("@ch2:hamlet_03", "F6887E8113A3E1DD", "Automate wheat harvesting", "create:mechanical_harvester", 1),
-        ("@ch2:hamlet_04", "F688778113A3D5F8", "Mill wheat into flour", "create:millstone", 1),
-        ("@ch2:hamlet_14", "F68BFD8113A6EF81", "Build a second water-wheel supply", "create:large_water_wheel", 1),
-        ("@ch2:hamlet_16", "F68BFB8113A6EC1B", "Mechanize crop-row soil preparation", "create:mechanical_plough", 1),
-        ("@ch2:hamlet_19", "F68BF88113A6E702", "Add the farm clutch", "create:clutch", 1),
-        ("@ch2:hamlet_20", "F68F678113A9D976", "Tune stockpile hysteresis", "create:stockpile_switch", 1),
-        ("@ch2:hamlet_21", "F68F688113A9DB29", "Validate the Hamlet depot", "create:display_board", 1),
+        (
+            "@ch2:hamlet_01",
+            "F6887C8113A3DE77",
+            "Establish the Hamlet farm",
+            "minecraft:wheat",
+            16,
+        ),
+        (
+            "@ch2:hamlet_02",
+            "F6887D8113A3E02A",
+            "Build a water wheel",
+            "create:water_wheel",
+            1,
+        ),
+        (
+            "@ch2:hamlet_03",
+            "F6887E8113A3E1DD",
+            "Automate wheat harvesting",
+            "create:mechanical_harvester",
+            1,
+        ),
+        (
+            "@ch2:hamlet_04",
+            "F688778113A3D5F8",
+            "Mill wheat into flour",
+            "create:millstone",
+            1,
+        ),
+        (
+            "@ch2:hamlet_14",
+            "F68BFD8113A6EF81",
+            "Build a second water-wheel supply",
+            "create:large_water_wheel",
+            1,
+        ),
+        (
+            "@ch2:hamlet_16",
+            "F68BFB8113A6EC1B",
+            "Mechanize crop-row soil preparation",
+            "create:mechanical_plough",
+            1,
+        ),
+        (
+            "@ch2:hamlet_19",
+            "F68BF88113A6E702",
+            "Add the farm clutch",
+            "create:clutch",
+            1,
+        ),
+        (
+            "@ch2:hamlet_20",
+            "F68F678113A9D976",
+            "Tune stockpile hysteresis",
+            "create:stockpile_switch",
+            1,
+        ),
+        (
+            "@ch2:hamlet_21",
+            "F68F688113A9DB29",
+            "Validate the Hamlet depot",
+            "create:display_board",
+            1,
+        ),
     ];
     let chapter = fs::read_to_string(
         repo_root.join("config/ftbquests/quests/chapters/chapter_2_the_hamlet.snbt"),
@@ -683,7 +739,9 @@ fn check_chapter_two_agriculture_contract(repo_root: &Path, markdown: &str) -> T
         let block = chapter
             .split("  {\n")
             .find(|block| block.contains(&format!("id: \"{id}\"")))
-            .ok_or_else(|| format!("generated Chapter 2 quest artifact is missing {slug} ({id})"))?;
+            .ok_or_else(|| {
+                format!("generated Chapter 2 quest artifact is missing {slug} ({id})")
+            })?;
         let task_section = block
             .split("    rewards: [")
             .next()
@@ -691,7 +749,10 @@ fn check_chapter_two_agriculture_contract(repo_root: &Path, markdown: &str) -> T
         if !task_section.contains(&format!("id: \"{item}\""))
             || !task_section.contains(&format!("count: {count}L"))
         {
-            return Err(format!("generated Chapter 2 quest {slug} does not match its canonical item task").into());
+            return Err(format!(
+                "generated Chapter 2 quest {slug} does not match its canonical item task"
+            )
+            .into());
         }
         if !language.contains(&format!("quest.{id}.title: \"{title}\"")) {
             return Err(format!("Chapter 2 localization is missing or stale for {slug}").into());
@@ -1807,7 +1868,10 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{check_chapter_two_agriculture_contract, check_corporate_quest_contract, check_late_chapter_processing_contract};
+    use super::{
+        check_chapter_two_agriculture_contract, check_corporate_quest_contract,
+        check_late_chapter_processing_contract,
+    };
     use std::path::Path;
 
     fn repo_root() -> &'static Path {
@@ -1823,7 +1887,10 @@ mod tests {
 
     #[test]
     fn chapter_two_agriculture_tasks_match_generated_quests_and_localization() {
-        assert_eq!(check_chapter_two_agriculture_contract(repo_root(), canonical_quests()).unwrap(), 9);
+        assert_eq!(
+            check_chapter_two_agriculture_contract(repo_root(), canonical_quests()).unwrap(),
+            9
+        );
     }
 
     #[test]
