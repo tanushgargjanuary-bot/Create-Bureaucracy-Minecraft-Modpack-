@@ -21,7 +21,7 @@
 ## 1. Core Philosophy: The Economic Barrier
 Players can physically mine and build for decoration, but manual labor is not intended to bypass progression. KubeJS gates selected progression-critical vanilla recipes, while the complete recipe/bypass audit across installed mods and datapacks remains open. The design requires raw materials to enter Create machinery or Villager Workers production chains; not every chapter's processing chain is implemented or runtime-verified yet.
 
-## Chapter 1 Recipe Baseline
+### Chapter 1 Recipe Baseline
 
 Chapter 1's raw iron/copper crushing and washing stages are supplied by Create's built-in recipes; `chapter1_2_gates.js` removes only vanilla furnace smelting/blasting bypasses. The wheat-to-flour stage uses Create's built-in Millstone recipe. The Bureaucracy manifest owns flour washing and dough smoking. The smoking handler uses KubeJS 1.20.1's `event.smoking(result, ingredient)` method, not a Create-addon smoking method.
 
