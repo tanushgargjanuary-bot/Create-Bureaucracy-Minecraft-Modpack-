@@ -290,7 +290,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [ ] Run Cargo fmt/test and the full Meta-Chain against the new outline; verify all 227 quests compile and generated SNBT is accepted by FTB Quests Edit Mode.
 - [ ] Verify generated FNV quest IDs preserve permanent slugs and plan migration/backups before replacing IDs in an existing world.
 - [ ] Upgrade schematics.rs to compile each build_schematic: true manifest entry into the three specified physical archetypes with verified Create BlockEntity NBT, orientation, containment, Smart Halt redstone and exact block counts.
-- [ ] Emit schematics/BLUEPRINT_MANIFEST.md from generated structures with dimensions, archetype, and per-block counts.
+- [x] Emit schematics/BLUEPRINT_MANIFEST.md with manifest recipe references, template dimensions, and per-block counts (the nine templates remain structural, not per-recipe Create contraptions).
 - [ ] Implement /bureaucracy_bench verify_all only after installed KubeJS/Minecraft APIs for loading and placing external structure NBT and inspecting vault inventories are confirmed; test the 100-tick one-shot result in Forge 1.20.1.
 - [ ] Run recipe reload, Create Schematicannon placement, Smart Halt 95%/75% behavior, catalyst retention, feedback-loop routing, and output-vault physics tests in a real Forge 1.20.1 instance.
 
