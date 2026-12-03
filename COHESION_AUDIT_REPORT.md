@@ -159,3 +159,16 @@ The first 25 open WIP entries were reviewed in their current order. These change
 The new Rust audit also checks the 20 Chapter 4–6 task records and the optional Tom's Storage registry identifier. Source-level contracts do not validate structure placement, machine configuration, railway operation, FTB Chunks command permissions, Edict effects or Forge recipe reloads.
 
 The JNI bridge and runtime LUT integration remain intentionally deferred by `_RULES.md`: no Java/KubeJS bridge or runtime recipe lookup was added. Host-specific CPU/IRQ/timer/GPU/RAM-disk tuning and GraalVM/AppCDS flags were not changed because the target hardware/JVM is unavailable. See `BATCH_26_50_EXECUTION_LOG.md` for public source references, changed files and explicit acceptance boundaries.
+
+
+## Backlog batch 51–75 — implementation findings
+
+| ID | Severity | Finding | Correction / remaining acceptance |
+|---|---|---|---|
+| C-033 | Medium | NBT hygiene scanner treated every JavaScript template literal as quoted text, which could skip code inside `${...}` interpolations. | Add template raw/expression lexer modes, nested brace depth, and tests for executable interpolation vs inert template text. Add multiline inline-NBT and `.withNBT()` fixtures. Additional project-specific helpers remain pending runtime discovery. |
+| C-034 | Medium | Windows GPU guard depended directly on live CIM adapter discovery and did not expose deterministic scenario testing. | Refactor into an injectable `Invoke-GpuGuard`, preserve active jar on query failure, refuse to overwrite existing disabled jar and add six Windows PowerShell 5.1 scenarios. Real hardware compatibility is still open. |
+| C-035 | High | Chapter 6 Item Vault task depended on a quest that rewarded the Storage Charter, while the Item Vault recipe itself requires the Charter; the progression was circular except for a later recovery reward. | Unlock one Storage Charter after the Book milestone, then make the Item Vault quest depend on that Charter unlock. Add Rust checks for Charter reward/dependency and Vault dependency. FTB Quests Edit Mode and recipe catalyst behavior remain untested. |
+| C-036 | Medium | Chapter 6 cake objectives asked for bread rather than cake, and the cake/digital-storage production layout was not specified. | Change the buffer/delivery tasks to `minecraft:cake`; document vanilla Mechanical Crafter cake production and returned-bucket circulation. No duplicate cake recipe is added to the manifest. Verify production in Forge. |
+| C-037 | Medium | A fully unloaded depot cannot receive a Redstone Link signal through a receiver placed in that unloaded chunk. | Document a two-zone wake/relay topology with a persistent controller chunk separate from the sleeping production/depot chunk. Circuit prototype, arrival lead time, fail-safe and two-train tests remain open. |
+
+The Meta-Chain NBT scanner fixtures, Windows GPU guard scenarios, Charter-first quest order, cake quest gates and Chapter 7 relay design are source-level work. They do not close Forge runtime acceptance. The current static audit is expected to validate the Chapter 6 task/source/generated/localization contract, including the Charter dependency. See `BATCH_51_75_EXECUTION_LOG.md`, `CHAPTER6_CAKE_AND_STORAGE_INTEGRATION.md` and `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md`.
