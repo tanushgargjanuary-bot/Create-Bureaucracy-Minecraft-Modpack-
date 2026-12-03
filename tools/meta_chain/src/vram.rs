@@ -61,7 +61,7 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
 #[cfg(test)]
 mod tests {
     use super::downscale;
-    use image::{Rgba, RgbaImage};
+    use image::{GenericImageView, Rgba, RgbaImage};
     use std::fs;
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
