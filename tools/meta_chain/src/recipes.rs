@@ -127,7 +127,8 @@ fn mask_comments(source: &str) -> String {
                     if bytes[index] == b'}' {
                         if depth == 1 {
                             modes.pop();
-                        } else if let Some(ScanMode::TemplateExpression(current)) = modes.last_mut() {
+                        } else if let Some(ScanMode::TemplateExpression(current)) = modes.last_mut()
+                        {
                             *current -= 1;
                         }
                         index += 1;
@@ -577,7 +578,8 @@ mod tests {
 
     #[test]
     fn flags_multiline_with_nbt_helper_chain() {
-        let source = "Item.of('kubejs:sealed_ration_crate')\\n    .withNBT(\\n        { batch: 7 }\\n    )";
+        let source =
+            "Item.of('kubejs:sealed_ration_crate')\\n    .withNBT(\\n        { batch: 7 }\\n    )";
         let findings = audit_source(source);
         assert_eq!(findings.len(), 1);
         assert_eq!(findings[0].1, "kubejs:sealed_ration_crate");
