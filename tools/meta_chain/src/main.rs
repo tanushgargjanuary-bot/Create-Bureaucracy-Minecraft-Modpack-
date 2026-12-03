@@ -1,3 +1,4 @@
+mod audit;
 mod mesh;
 mod quest_compiler;
 mod recipes;
@@ -82,6 +83,13 @@ fn main() {
 
     if let Err(error) = quest_compiler::run(&repo_root) {
         eprintln!("[Meta-Chain] Markdown Quest Compiler failed: {error}");
+        std::process::exit(1);
+    }
+
+    // Run the deterministic repository audit on every invocation; --audit is
+    // retained as an explicit CI/operator intent flag and does not bypass checks.
+    if let Err(error) = audit::run(&repo_root) {
+        eprintln!("[Meta-Chain] Static audit failed: {error}");
         std::process::exit(1);
     }
 
