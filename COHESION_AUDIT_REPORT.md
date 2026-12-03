@@ -3,7 +3,7 @@
 **Audit procedure:** `COHESION_PROCESS_PROMPT.md`  
 **Branch:** `cohesion/full-repository-audit`  
 **Baseline commit:** `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
-**Audit status:** Static cohesion complete. Full Static Audit, Meta-Chain release staging, and Windows sync executable PR build all passed on cohesion branch commit `16bebb38`. Forge runtime acceptance remains open.
+**Audit status:** Static cohesion complete. On current cohesion head `146ceb9022d133e7fdf60abd8ecffc30bca7feb8`, Full Static Audit #123, Meta-Chain QA #120, and Windows sync executable build #49 passed. Release staging was skipped because no installed mod JARs were supplied; Forge runtime acceptance remains open.
 
 ## Findings from baseline inspection
 
@@ -60,9 +60,9 @@
 - Release staging now fails closed unless an installed mods directory contains at least one JAR; regression tests cover missing and empty directories. CI skips release staging and artifact upload when no installed mod JARs are supplied.
 
 ### Current-branch CI evidence
-- **Full Static Audit #119** (`47069097867`) passed on `74472227`: Rust formatting, Meta-Chain Clippy/tests/audit, offline validator formatting/tests/repository scan, native-kernel formatting/tests, Biome, and Taplo.
-- **Meta-Chain Rust QA #116** (`47069097872`) passed on `74472227`: Rust unit tests passed. Release staging and artifact upload were correctly skipped because this repository checkout has no installed `mods/*.jar` directory.
-- **Build Bureaucracy Sync EXE #45** (`47069097951`) passed on `74472227`: Windows PowerShell 5.1 parser check and C# launcher build. Publishing was correctly skipped for the pull request.
+- **Full Static Audit #123** ([run 47069850208](https://github.com/tanushgargjanuary-bot/Create-Bureaucracy-Minecraft-Modpack-/actions/runs/47069850208)) passed on `146ceb9022d133e7fdf60abd8ecffc30bca7feb8`: Rust formatting, Meta-Chain Clippy/tests/audit, offline validator formatting/tests/repository scan, native-kernel formatting/tests, Biome, and Taplo.
+- **Meta-Chain QA #120** ([run 47069850218](https://github.com/tanushgargjanuary-bot/Create-Bureaucracy-Minecraft-Modpack-/actions/runs/47069850218)) passed on the same head. Release staging and artifact upload were correctly skipped because no installed `mods/*.jar` directory was supplied.
+- **Build Bureaucracy Sync EXE #49** ([run 47069850336](https://github.com/tanushgargjanuary-bot/Create-Bureaucracy-Minecraft-Modpack-/actions/runs/47069850336)) passed on the same head: Windows PowerShell 5.1 parser check and C# launcher build. Publishing was correctly skipped for the pull request.
 - These runs verify static/build coherence only. They do not establish Minecraft runtime behavior or release readiness. No distributable modpack was produced.
 
 ## Remaining runtime acceptance
