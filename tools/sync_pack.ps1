@@ -321,7 +321,21 @@ function New-SaveBackup {
         $archive = Join-Path $backupRoot "saves_$stamp.zip"
     }
 
-    [System.IO.Compression.ZipFile]::CreateFromDirectory($saves, $archive)
+    $temporaryArchive = Join-Path $backupRoot ".$([System.IO.Path]::GetFileNameWithoutExtension($archive)).partial.zip"
+    if (Get-Process -Name java, javaw -ErrorAction SilentlyContinue) {
+        Write-Warning "A Java process is running. A live Minecraft save backup may not represent a consistent point-in-time snapshot; close the game/server before relying on this backup for recovery."
+    }
+
+    try {
+        [System.IO.Compression.ZipFile]::CreateFromDirectory($saves, $temporaryArchive)
+        Move-Item -LiteralPath $temporaryArchive -Destination $archive
+    } catch {
+        if (Test-Path -LiteralPath $temporaryArchive -PathType Leaf) {
+            Remove-Item -LiteralPath $temporaryArchive -Force -ErrorAction SilentlyContinue
+        }
+        throw
+    }
+
     $archives = @(Get-ChildItem -LiteralPath $backupRoot -File -Filter "saves_*.zip" | Sort-Object LastWriteTimeUtc -Descending)
     if ($archives.Count -gt 10) {
         $archives | Select-Object -Skip 10 | Remove-Item -Force
