@@ -1,0 +1,50 @@
+name: Full Static Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kubejs/**"
+      - "config/**"
+      - "tools/meta_chain/**"
+      - "tools/audit_all.ps1"
+      - "biome.json"
+      - "taplo.toml"
+      - ".github/workflows/audit.yml"
+  pull_request:
+    paths:
+      - "kubejs/**"
+      - "config/**"
+      - "tools/meta_chain/**"
+      - "tools/audit_all.ps1"
+      - "biome.json"
+      - "taplo.toml"
+      - ".github/workflows/audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Rust formatting
+        run: cargo fmt --manifest-path tools/meta_chain/Cargo.toml -- --check
+      - name: Clippy
+        run: cargo clippy --manifest-path tools/meta_chain/Cargo.toml --all-targets -- -D warnings
+      - name: Unit tests
+        run: cargo test --manifest-path tools/meta_chain/Cargo.toml
+      - name: Meta-Chain audit
+        run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --audit
+      - name: Biome
+        run: npx --yes @biomejs/biome check kubejs/ config/
+      - name: Install Taplo
+        run: cargo install taplo-cli --locked
+      - name: Taplo
+        run: taplo check
