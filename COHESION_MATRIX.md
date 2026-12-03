@@ -98,6 +98,13 @@ The uploaded v1.0.0 prompt introduces requirements that are not all present in t
 4. **Release metadata:** no fabricated mod lockfile, CurseForge project/file IDs, or complete modpack manifest without source evidence.
 5. **Edict duration:** code and project rules use 72,000 ticks (60 minutes) for timed effects; Saturation is instantaneous. Documentation must not call these 3-hour effects.
 
+## Audit execution contract
+
+- Meta-Chain `--audit` performs read-only checks against committed outputs and does not run generators.
+- Meta-Chain `--generate` (or the backwards-compatible no-argument mode) regenerates assets, schematics, recipe lookup data, and quest SNBT before auditing.
+- Meta-Chain `--release` performs generation, audit, then release staging; it still requires an explicit non-empty installed mods directory.
+- CI formatting steps are checks only; they must not run `cargo fmt` in write mode before `--check`.
+
 ## Acceptance boundary
 
 Passing Rust/JavaScript/TOML static checks proves repository consistency only. It does not prove Create recipe registration, FTB Quests runtime behavior, Villager Workers behavior, FTB Chunks commands, FancyMenu parsing, schematic physics, or Windows launcher integration.
