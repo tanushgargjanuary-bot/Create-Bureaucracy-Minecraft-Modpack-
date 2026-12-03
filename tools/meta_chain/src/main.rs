@@ -1,3 +1,4 @@
+mod assets;
 mod audit;
 mod mesh;
 mod quest_compiler;
@@ -78,6 +79,11 @@ fn main() {
     println!("[Meta-Chain] Execution time: {} ms", started.elapsed().as_millis());
     if failed {
         eprintln!("[Meta-Chain] Release staging skipped because one or more pre-flight stages failed.");
+        std::process::exit(1);
+    }
+
+    if let Err(error) = assets::generate_all(&repo_root) {
+        eprintln!("[Meta-Chain] Procedural item asset generation failed: {error}");
         std::process::exit(1);
     }
 
