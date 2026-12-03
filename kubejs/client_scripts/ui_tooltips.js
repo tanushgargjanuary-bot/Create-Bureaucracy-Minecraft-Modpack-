@@ -63,7 +63,7 @@ ItemEvents.tooltip(event => {
   event.add('kubejs:dept_manager_seal', Text.aqua('Unlocks department-scale food logistics; reusable credential for automated worker-cell provisioning.'))
 
   event.add('kubejs:plant_director_warrant', Text.gold('Tier 4 — Plant Director'))
-  event.add('kubejs:plant_director_warrant', Text.aqua('Authorizes factory-wide production delegation; reusable catalyst for provincial import processing.'))
+  event.add('kubejs:plant_director_warrant', Text.aqua('Authorizes factory-wide production standards; promotion credential for Precision Mechanism and Smart Halt milestones.'))
 
   event.add('kubejs:regional_governor_commission', Text.gold('Tier 5 — Regional Governor'))
   event.add('kubejs:regional_governor_commission', Text.aqua('Unlocks off-screen provincial workforce imports; returned by the recipe as a reusable catalyst.'))
