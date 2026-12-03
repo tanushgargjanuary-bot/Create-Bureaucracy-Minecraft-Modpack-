@@ -1752,7 +1752,6 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     Ok(())
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::{check_corporate_quest_contract, check_late_chapter_processing_contract};
@@ -1771,12 +1770,18 @@ mod tests {
 
     #[test]
     fn all_eighteen_late_chapter_and_management_recipe_contracts_match() {
-        assert_eq!(check_late_chapter_processing_contract(repo_root()).unwrap(), 18);
+        assert_eq!(
+            check_late_chapter_processing_contract(repo_root()).unwrap(),
+            18
+        );
     }
 
     #[test]
     fn all_fourteen_corporate_rung_and_reissue_contracts_match() {
-        assert_eq!(check_corporate_quest_contract(canonical_quests()).unwrap(), 14);
+        assert_eq!(
+            check_corporate_quest_contract(canonical_quests()).unwrap(),
+            14
+        );
     }
 
     #[test]
@@ -1808,10 +1813,7 @@ mod tests {
 
     #[test]
     fn corporate_audit_rejects_an_unprivileged_governor_command() {
-        let changed = canonical_quests().replace(
-            "elevate_perms: true",
-            "elevate_perms: false",
-        );
+        let changed = canonical_quests().replace("elevate_perms: true", "elevate_perms: false");
         assert!(check_corporate_quest_contract(&changed).is_err());
     }
 
