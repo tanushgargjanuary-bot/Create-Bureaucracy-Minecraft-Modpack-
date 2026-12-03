@@ -12,8 +12,7 @@ struct Quest {
     kind: String,
     title: String,
     requires: Vec<String>,
-    task_item: String,
-    task_count: u64,
+    tasks: Vec<(String, u64)>,
     rewards: Vec<(String, u64)>,
     command: Option<String>,
     elevate_perms: bool,
@@ -70,7 +69,7 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
     let mut current_line = 0usize;
     let flush = |current: &mut Option<Quest>, quests: &mut Vec<Quest>| -> ToolResult<()> {
         if let Some(quest) = current.take() {
-            if quest.task_item.is_empty() || quest.rewards.is_empty() {
+            if quest.tasks.is_empty() || quest.rewards.is_empty() {
                 return Err(format!("{} is missing task or reward", quest.slug).into());
             }
             quests.push(quest);
@@ -104,7 +103,7 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
             current_line = line_no;
             current = Some(Quest {
                 slug, chapter, kind, title, requires: Vec::new(),
-                task_item: String::new(), task_count: 0, rewards: Vec::new(), command: None,
+                tasks: Vec::new(), rewards: Vec::new(), command: None,
                 elevate_perms: false, repeatable: false, id: 0, depth: 0, x: 0.0, y: 0.0,
             });
         } else if let Some(quest) = current.as_mut() {
@@ -112,7 +111,7 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
                 quest.requires = value.split(',').map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned).collect();
             } else if let Some(value) = line.strip_prefix("task:") {
                 let (item, count) = parse_item_count(value.trim(), line_no)?;
-                quest.task_item = item; quest.task_count = count;
+                quest.tasks.push((item, count));
             } else if let Some(value) = line.strip_prefix("reward:") {
                 let (item, count) = parse_item_count(value.trim(), line_no)?;
                 quest.rewards.push((item, count));
@@ -141,9 +140,12 @@ fn audit_and_layout(quests: &mut [Quest]) -> ToolResult<()> {
         if let Some(previous) = ids.insert(quest.id, quest.slug.clone()) {
             return Err(format!("FNV-1a quest ID collision: {previous} and {}", quest.slug).into());
         }
-        let task_id = fnv1a64(&format!("{}#task", quest.slug));
-        if let Some(previous) = ids.insert(task_id, format!("{} task", quest.slug)) {
-            return Err(format!("FNV-1a structural ID collision: {previous} and {} task", quest.slug).into());
+        for (index, _) in quest.tasks.iter().enumerate() {
+            let suffix = if index == 0 { "#task".to_owned() } else { format!("#task#{index}") };
+            let task_id = fnv1a64(&format!("{}{suffix}", quest.slug));
+            if let Some(previous) = ids.insert(task_id, format!("{} task {index}", quest.slug)) {
+                return Err(format!("FNV-1a structural ID collision: {previous} and {} task {index}", quest.slug).into());
+            }
         }
         for (index, _) in quest.rewards.iter().enumerate() {
             let suffix = if index == 0 { "#reward".to_owned() } else { format!("#reward#{index}") };
@@ -219,10 +221,13 @@ fn render_quest(quest: &Quest, slug_index: &BTreeMap<String, u64>) -> String {
         _ => out.push_str("    shape: \"rsquare\"\n"),
     }
     out.push_str(&format!("    x: {}d\n    y: {}d\n", quest.x, quest.y));
-    out.push_str("    tasks: [\n      {\n");
-    out.push_str(&format!("        id: \"{:016X}\"\n        type: \"item\"\n        item: {{ count: 1, id: {} }}\n        count: {}L\n        consume_items: {}\n",
-        fnv1a64(&format!("{}#task", quest.slug)), snbt_quote(&quest.task_item), quest.task_count, if quest.repeatable { "true" } else { "false" }));
-    out.push_str("      }\n    ]\n    rewards: [\n");
+    out.push_str("    tasks: [\n");
+    for (index, (item, count)) in quest.tasks.iter().enumerate() {
+        let suffix = if index == 0 { "#task".to_owned() } else { format!("#task#{index}") };
+        out.push_str(&format!("      {{\n        id: \"{:016X}\"\n        type: \"item\"\n        item: {{ count: 1, id: {} }}\n        count: {}L\n        consume_items: {}\n      }}\n",
+            fnv1a64(&format!("{}{suffix}", quest.slug)), snbt_quote(item), count, if quest.repeatable { "true" } else { "false" }));
+    }
+    out.push_str("    ]\n    rewards: [\n");
     for (index, (item, count)) in quest.rewards.iter().enumerate() {
         let suffix = if index == 0 { "#reward".to_owned() } else { format!("#reward#{index}") };
         out.push_str(&format!("      {{\n        id: \"{:016X}\"\n        type: \"item\"\n        item: {{ count: {}, id: {} }}\n      }}\n",
@@ -311,7 +316,10 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let mut unique = BTreeSet::new();
     for quest in &quests {
         unique.insert(quest.id);
-        unique.insert(fnv1a64(&format!("{}#task", quest.slug)));
+        for (index, _) in quest.tasks.iter().enumerate() {
+            let suffix = if index == 0 { "#task".to_owned() } else { format!("#task#{index}") };
+            unique.insert(fnv1a64(&format!("{}{suffix}", quest.slug)));
+        }
         for (index, _) in quest.rewards.iter().enumerate() {
             let suffix = if index == 0 { "#reward".to_owned() } else { format!("#reward#{index}") };
             unique.insert(fnv1a64(&format!("{}{suffix}", quest.slug)));
