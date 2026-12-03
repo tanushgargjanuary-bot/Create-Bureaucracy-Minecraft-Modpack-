@@ -5,18 +5,18 @@
 > When told to "resume work", "sync", or "decide what's next", silently execute this loop before writing code:
 > 
 > **Step 1: State Assessment**
-> Read `_AI_SYNC.md` to identify the current Chapter. Read `WIP.md` for active tasks.
+> Read `COHESION_MATRIX.md` for the current implementation/status map and `WIP.md` for active tasks. `_AI_SYNC.md` is a chronological history, not the current source of truth.
 > 
 > **Step 2: The Logic Loop (Find the Gap)**
-> For the current Chapter, evaluate these four pillars:
+> For each active chapter and cross-cutting system, evaluate these four pillars:
 > 1. **Progression Gates:** Are vanilla recipes (e.g., manual plank crafting, manual smelting) disabled for this tier? 
 > 2. **Automation Pipeline:** Are the custom Create/Villager Workers pathways built to replace those vanilla recipes?
 > 3. **Failsafes:** Is the "Smart Halt" (Stockpile Switch -> Clutch -> Display Board) accounted for?
-> 4. **Quests & Rewards:** Are FTB Quests (and 3-hour QoL Edicts) drafted for this tier?
+> 4. **Quests & Rewards:** Are FTB Quests (and 60-minute timed QoL Edicts; Saturation is instant) drafted for this tier?
 > 
 > **Step 3: Action Execution**
 > * If a gap is found: Update `WIP.md`, append `// TODO: AI_RESUME - [Task]` to the active file, and write the code.
-> * If all pillars are complete: Update `_AI_SYNC.md` to advance to the next Chapter, and restart this loop.
+> * Advance a chapter only after source implementation, generated quest/config outputs, static checks, and required runtime acceptance are complete. Record partial/runtime-pending status in `COHESION_MATRIX.md` and `WIP.md`; never infer completion from a drafted quest or passing static CI.
 
 ## 1. Core Philosophy: The Economic Barrier
 Players can physically mine and build for decoration, but manual labor is not intended to bypass progression. KubeJS gates selected progression-critical vanilla recipes, while the complete recipe/bypass audit across installed mods and datapacks remains open. The design requires raw materials to enter Create machinery or Villager Workers production chains; not every chapter's processing chain is implemented or runtime-verified yet.
@@ -29,7 +29,7 @@ BANNED MOD: MineColonies. STRICT REQUIREMENT: Villager Workers. The food-strike 
 * **Smart Halt (No Spills) design standard:** Factory blueprints are intended to use a Stockpile Switch (95% stop / 75% resume) wired to a Clutch, plus a Display Board showing "!! OUTPUT FULL !!". Current NBT files are structural templates; the working block-entity filters and redstone wiring still require in-game setup and validation.
 * **Chunk Grid:** Blueprints are strict 16x16 or 32x32 grids to align with FTB Chunks force-loading.
 
-## 3. The 9-Chapter Arc
+## 3. The 9-Chapter Arc (Design Goals; See Cohesion Matrix for Current Status)
 1. **Outpost:** 5 villagers, Hand-cranks, basic wood/stone.
 2. **Hamlet:** Water wheels, agriculture. Unlocks Schematicannon.
 3. **Town:** Automate paper/minting for "City Coins". Unlocks Brass.
@@ -41,7 +41,7 @@ BANNED MOD: MineColonies. STRICT REQUIREMENT: Villager Workers. The food-strike 
 9. **Capital:** Massive solid-fuel lines to the final monument for rotational overload.
 
 
-## Hardware & GPU Compatibility
+Current cross-file status and canonical ownership: see [`COHESION_MATRIX.md`](COHESION_MATRIX.md). The repeatable audit procedure is [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md), and the latest findings are in [`COHESION_AUDIT_REPORT.md`](COHESION_AUDIT_REPORT.md).\n\n## Hardware & GPU Compatibility
 
 The pack's baseline rendering stack must remain hardware-agnostic. Nvidium is optional and client-only. If using Intel or AMD integrated graphics, or any system without a supported NVIDIA adapter, remove `mods/nvidium*.jar` before first launch. No gameplay script or required configuration depends on Nvidium.
 
