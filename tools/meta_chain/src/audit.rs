@@ -743,7 +743,11 @@ fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
 }
 
 
-fn recipe_string_list(recipe: &serde_json::Value, id: &str, field: &str) -> ToolResult<Vec<String>> {
+fn recipe_string_list(
+    recipe: &serde_json::Value,
+    id: &str,
+    field: &str,
+) -> ToolResult<Vec<String>> {
     let values = recipe
         .get(field)
         .and_then(|value| value.as_array())
@@ -776,8 +780,14 @@ fn check_recipe_contract(
     }
     let actual_inputs = recipe_string_list(recipe, id, "inputs")?;
     let actual_outputs = recipe_string_list(recipe, id, "outputs")?;
-    let expected_inputs = inputs.iter().map(|value| (*value).to_owned()).collect::<Vec<_>>();
-    let expected_outputs = outputs.iter().map(|value| (*value).to_owned()).collect::<Vec<_>>();
+    let expected_inputs = inputs
+        .iter()
+        .map(|value| (*value).to_owned())
+        .collect::<Vec<_>>();
+    let expected_outputs = outputs
+        .iter()
+        .map(|value| (*value).to_owned())
+        .collect::<Vec<_>>();
     if actual_inputs != expected_inputs || actual_outputs != expected_outputs {
         return Err(format!(
             "{id}: recipe inputs/outputs changed; expected {expected_inputs:?} -> {expected_outputs:?}, got {actual_inputs:?} -> {actual_outputs:?}"
@@ -797,14 +807,7 @@ fn check_sequenced_recipe_contract(
     transitional_item: &str,
     expected_steps: &[(&str, &[&str])],
 ) -> ToolResult<()> {
-    check_recipe_contract(
-        recipes,
-        id,
-        chapter,
-        "sequenced_assembly",
-        inputs,
-        outputs,
-    )?;
+    check_recipe_contract(recipes, id, chapter, "sequenced_assembly", inputs, outputs)?;
     let recipe = recipe_by_id(recipes, id)?;
     if recipe.get("loops").and_then(|value| value.as_u64()) != Some(loops)
         || recipe
@@ -897,8 +900,14 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
         1,
         "minecraft:smooth_stone_slab",
         &[
-            ("deploying", &["minecraft:smooth_stone_slab", "minecraft:iron_nugget"]),
-            ("deploying", &["minecraft:smooth_stone_slab", "minecraft:iron_nugget"]),
+            (
+                "deploying",
+                &["minecraft:smooth_stone_slab", "minecraft:iron_nugget"],
+            ),
+            (
+                "deploying",
+                &["minecraft:smooth_stone_slab", "minecraft:iron_nugget"],
+            ),
             ("pressing", &["minecraft:smooth_stone_slab"]),
         ],
     )?;
@@ -1000,9 +1009,18 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
         4,
         "create:railway_casing",
         &[
-            ("deploying", &["create:railway_casing", "kubejs:industrial_alloy_pallet"]),
-            ("deploying", &["create:railway_casing", "kubejs:solid_fuel_pallet"]),
-            ("deploying", &["create:railway_casing", "create:precision_mechanism"]),
+            (
+                "deploying",
+                &["create:railway_casing", "kubejs:industrial_alloy_pallet"],
+            ),
+            (
+                "deploying",
+                &["create:railway_casing", "kubejs:solid_fuel_pallet"],
+            ),
+            (
+                "deploying",
+                &["create:railway_casing", "create:precision_mechanism"],
+            ),
             ("pressing", &["create:railway_casing"]),
         ],
     )?;
@@ -1014,7 +1032,11 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
         2,
         "mixing",
         &["kubejs:sealed_ration_crate"],
-        &["64x minecraft:bread", "8x minecraft:cooked_beef", "kubejs:crew_boss_badge"],
+        &[
+            "64x minecraft:bread",
+            "8x minecraft:cooked_beef",
+            "kubejs:crew_boss_badge",
+        ],
     )?;
     check_recipe_catalyst(recipes, "mgmt_crew_ration_unpack", "kubejs:crew_boss_badge")?;
 
@@ -1024,7 +1046,11 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
         3,
         "mixing",
         &["kubejs:sealed_ration_crate"],
-        &["64x minecraft:bread", "8x minecraft:cooked_beef", "kubejs:dept_manager_seal"],
+        &[
+            "64x minecraft:bread",
+            "8x minecraft:cooked_beef",
+            "kubejs:dept_manager_seal",
+        ],
     )?;
     check_recipe_catalyst(
         recipes,
@@ -1077,8 +1103,14 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
         1,
         "kubejs:provincial_tribute",
         &[
-            ("deploying", &["kubejs:provincial_tribute", "kubejs:sovereign_ceo_decree"]),
-            ("deploying", &["kubejs:provincial_tribute", "kubejs:city_coin"]),
+            (
+                "deploying",
+                &["kubejs:provincial_tribute", "kubejs:sovereign_ceo_decree"],
+            ),
+            (
+                "deploying",
+                &["kubejs:provincial_tribute", "kubejs:city_coin"],
+            ),
             ("pressing", &["kubejs:provincial_tribute"]),
         ],
     )?;
@@ -1111,7 +1143,11 @@ fn check_corporate_quest_contract(markdown: &str) -> ToolResult<usize> {
     let rungs = [
         (
             "corp:rung_1_solo_founder",
-            &["task: minecraft:bread x 16", "reward: minecraft:emerald x 8", "reward: minecraft:bread x 16"][..],
+            &[
+                "task: minecraft:bread x 16",
+                "reward: minecraft:emerald x 8",
+                "reward: minecraft:bread x 16",
+            ][..],
         ),
         (
             "corp:rung_2_crew_boss",
@@ -1178,16 +1214,27 @@ fn check_corporate_quest_contract(markdown: &str) -> ToolResult<usize> {
             .find(&format!("### @{slug}"))
             .ok_or_else(|| format!("canonical quests are missing {slug}"))?;
         if position < previous_position {
-            return Err("Corporate Hierarchy rungs are not ordered from Founder to Sovereign CEO".into());
+            return Err(
+                "Corporate Hierarchy rungs are not ordered from Founder to Sovereign CEO".into(),
+            );
         }
         previous_position = position;
     }
 
     let reissues = [
         ("corp:reissue_crew_boss", "kubejs:crew_boss_badge"),
-        ("corp:reissue_department_manager", "kubejs:dept_manager_seal"),
-        ("corp:reissue_plant_director", "kubejs:plant_director_warrant"),
-        ("corp:reissue_regional_governor", "kubejs:regional_governor_commission"),
+        (
+            "corp:reissue_department_manager",
+            "kubejs:dept_manager_seal",
+        ),
+        (
+            "corp:reissue_plant_director",
+            "kubejs:plant_director_warrant",
+        ),
+        (
+            "corp:reissue_regional_governor",
+            "kubejs:regional_governor_commission",
+        ),
         ("corp:reissue_vp_council", "kubejs:vp_council_charter"),
         ("corp:reissue_sovereign_ceo", "kubejs:sovereign_ceo_decree"),
         ("corp:reissue_founder_charter", "kubejs:stamped_charter"),
@@ -1197,12 +1244,12 @@ fn check_corporate_quest_contract(markdown: &str) -> ToolResult<usize> {
         require_quest_lines(
             slug,
             block,
-            &[
-                "task: minecraft:paper x 1",
-                &format!("reward: {credential} x 1"),
-                "repeatable: true",
-            ],
+            &["task: minecraft:paper x 1", "repeatable: true"],
         )?;
+        let reward_line = format!("reward: {credential} x 1");
+        if !block.lines().any(|line| line.trim() == reward_line) {
+            return Err(format!("{slug}: missing canonical quest line: {reward_line}").into());
+        }
     }
     Ok(14)
 }
