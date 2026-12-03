@@ -151,6 +151,17 @@ fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<(
         "cutting", "splashing", "smoking", "pressing", "mixing", "compacting", "sequenced_assembly",
     ];
     const SEQUENCE_MACHINES: [&str; 3] = ["deploying", "pressing", "cutting"];
+    let loader = fs::read_to_string(repo_root.join("kubejs/server_scripts/manifest_loader.js"))?;
+    for machine in MACHINES {
+        if !loader.contains(&format!("'{machine}'")) {
+            return Err(format!("manifest_loader.js does not declare supported machine {machine}").into());
+        }
+    }
+    for machine in SEQUENCE_MACHINES {
+        if !loader.contains(&format!("case '{machine}'")) {
+            return Err(format!("manifest_loader.js does not implement sequence machine {machine}").into());
+        }
+    }
     let path = repo_root.join("config/bureaucracy/recipes_manifest.json");
     let value: serde_json::Value = serde_json::from_str(&fs::read_to_string(path)?)?;
     let recipes = value.get("recipes").and_then(|v| v.as_array()).ok_or("manifest has no recipes array")?;
@@ -187,6 +198,14 @@ fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<(
             if !outputs.iter().filter_map(|v| v.as_str()).any(|v| normalize_item(v) == catalyst) {
                 return Err(format!("{id}: catalyst {catalyst} is not returned in outputs").into());
             }
+            if !matches!(machine, "mixing" | "compacting" | "sequenced_assembly") {
+                return Err(format!("{id}: manifest_loader.js cannot apply catalysts to {machine} recipes").into());
+            }
+        }
+        if let Some(heated) = recipe.get("heated") {
+            if !heated.is_boolean() || machine != "mixing" {
+                return Err(format!("{id}: heated must be a boolean used only by mixing recipes").into());
+            }
         }
         let build_schematic = recipe.get("build_schematic")
             .and_then(|value| value.as_bool())
@@ -222,6 +241,14 @@ fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<(
                 let step_inputs = step.get("inputs").and_then(|v| v.as_array())
                     .ok_or_else(|| format!("{id}: sequence step {index} inputs must be an array"))?;
                 if step_inputs.is_empty() { return Err(format!("{id}: sequence step {index} has no inputs").into()); }
+                if matches!(step_machine, "pressing" | "cutting") && step_inputs.len() != 1 {
+                    return Err(format!("{id}: {step_machine} sequence step {index} accepts exactly one input in manifest_loader.js").into());
+                }
+                if let Some(catalyst) = recipe.get("catalyst").and_then(|value| value.as_str()) {
+                    if !step_inputs.iter().filter_map(|value| value.as_str()).any(|value| normalize_item(value) == normalize_item(catalyst)) {
+                        return Err(format!("{id}: sequenced catalyst {catalyst} is not used by any sequence step").into());
+                    }
+                }
                 for item in step_inputs {
                     let raw = item.as_str().ok_or_else(|| format!("{id}: sequence step {index} inputs must be strings"))?;
                     let normalized = validate_manifest_item(raw, id, "sequence inputs")?;
