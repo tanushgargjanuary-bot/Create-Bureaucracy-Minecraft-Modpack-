@@ -2,146 +2,518 @@
   default_hide_dependency_lines: false
   filename: "chapter_8_megalopolis"
   group: "0000000000000001"
-  icon: { id: "create:item_vault" }
+  icon: { id: "kubejs:solid_fuel_pallet" }
   id: "8000000000000000"
   images: [ ]
   order_index: 7
   quest_links: [ ]
   quests: [
   {
-    dependencies: ["7000000000000005"]
-    id: "8000000000000001"
-    shape: "hexagon"
-    size: 1.25d
-    x: 0.0d
-    y: 0.0d
+    dependencies: ["5234113DFBC6B2FE"]
+    id: "6A4011320F6F4386"
+    shape: "rsquare"
+    x: 385d
+    y: -1.75d
     tasks: [
       {
-        id: "A800000000000001"
+        id: "FCA43E7FC99F1196"
         type: "item"
-        item: { count: 1, id: "kubejs:city_coin" }
-        count: 50000L
+        item: { count: 1, id: "minecraft:oak_planks" }
+        count: 8L
         consume_items: true
       }
     ]
     rewards: [
       {
-        id: "B800000000000001"
+        id: "8A183B4524AA8CF8"
         type: "item"
-        item: { count: 1, id: "kubejs:megalopolis_mandate" }
+        item: { count: 2, id: "kubejs:audit_edict" }
       }
     ]
   }
   {
-    dependencies: ["8000000000000001"]
-    id: "8000000000000002"
-    x: 2.5d
-    y: -1.5d
+    dependencies: ["6A4011320F6F4386"]
+    id: "6A4010320F6F41D3"
+    shape: "rsquare"
+    x: 387.5d
+    y: 0d
     tasks: [
       {
-        id: "A800000000000002"
+        id: "ED65C839627C37A5"
         type: "item"
-        item: { count: 1, id: "create:redstone_link" }
-        count: 8L
-        consume_items: false
+        item: { count: 1, id: "minecraft:raw_iron" }
+        count: 16L
+        consume_items: true
       }
+    ]
+    rewards: [
       {
-        id: "A800000000000003"
+        id: "EF9FA6FA3E267787"
+        type: "item"
+        item: { count: 1, id: "kubejs:sovereign_edict" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A4010320F6F41D3"]
+    id: "6A400F320F6F4020"
+    shape: "rsquare"
+    x: 390d
+    y: 0d
+    tasks: [
+      {
+        id: "1E80109122B5A8D8"
+        type: "item"
+        item: { count: 1, id: "minecraft:wheat" }
+        count: 24L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "33C28AF682E304C6"
+        type: "item"
+        item: { count: 8, id: "minecraft:emerald" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A400F320F6F4020"]
+    id: "6A4016320F6F4C05"
+    shape: "rsquare"
+    x: 392.5d
+    y: 0d
+    tasks: [
+      {
+        id: "1FF2463ECD62FFFF"
+        type: "item"
+        item: { count: 1, id: "create:wheat_flour" }
+        count: 32L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "A4A807BF555FBFBD"
+        type: "item"
+        item: { count: 4, id: "minecraft:gold_ingot" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A4016320F6F4C05"]
+    id: "6A4015320F6F4A52"
+    shape: "rsquare"
+    x: 395d
+    y: 0d
+    tasks: [
+      {
+        id: "41F9F4C2DB63E2A2"
+        type: "item"
+        item: { count: 1, id: "create:dough" }
+        count: 8L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "CFFC14878516BD94"
+        type: "item"
+        item: { count: 8, id: "create:shaft" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A4015320F6F4A52"]
+    id: "6A4014320F6F489F"
+    shape: "rsquare"
+    x: 397.5d
+    y: 0d
+    tasks: [
+      {
+        id: "8B9D46AE15253431"
+        type: "item"
+        item: { count: 1, id: "minecraft:bread" }
+        count: 16L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "D4B07429067326E3"
+        type: "item"
+        item: { count: 8, id: "create:cogwheel" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A4014320F6F489F"]
+    id: "6A4013320F6F46EC"
+    shape: "rsquare"
+    x: 400d
+    y: 0d
+    tasks: [
+      {
+        id: "BD24BF05D5BBC8D4"
+        type: "item"
+        item: { count: 1, id: "minecraft:bread" }
+        count: 24L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "F8867920BB2EC112"
+        type: "item"
+        item: { count: 16, id: "create:andesite_alloy" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A4013320F6F46EC"]
+    id: "6A401A320F6F52D1"
+    shape: "rsquare"
+    x: 402.5d
+    y: 0d
+    tasks: [
+      {
+        id: "BE2AC4B3800DAF8B"
+        type: "item"
+        item: { count: 1, id: "minecraft:bread" }
+        count: 32L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "183ADD983FED7AD9"
+        type: "item"
+        item: { count: 4, id: "create:andesite_casing" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A401A320F6F52D1"]
+    id: "6A4019320F6F511E"
+    shape: "rsquare"
+    x: 405d
+    y: 0d
+    tasks: [
+      {
+        id: "E03173378E0CDF2E"
+        type: "item"
+        item: { count: 1, id: "minecraft:raw_iron" }
+        count: 8L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "3F2C80660F3A90E0"
+        type: "item"
+        item: { count: 16, id: "minecraft:bread" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A4019320F6F511E"]
+    id: "6A3C8C320F6C2BB0"
+    shape: "hexagon"
+    size: 1.25d
+    x: 407.5d
+    y: 0d
+    tasks: [
+      {
+        id: "5C03F8218689B188"
+        type: "item"
+        item: { count: 1, id: "create:crushed_raw_iron" }
+        count: 16L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "3998599891055796"
+        type: "item"
+        item: { count: 1, id: "create:water_wheel" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A3C8C320F6C2BB0", "6A4019320F6F511E"]
+    id: "6A3C8D320F6C2D63"
+    shape: "rsquare"
+    x: 410d
+    y: 0d
+    tasks: [
+      {
+        id: "D58E295456376E55"
+        type: "item"
+        item: { count: 1, id: "minecraft:iron_ingot" }
+        count: 24L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "E8FBE1E0B4EB1A57"
+        type: "item"
+        item: { count: 1, id: "create:mechanical_press" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A3C8D320F6C2D63"]
+    id: "6A3C8E320F6C2F16"
+    shape: "rsquare"
+    x: 412.5d
+    y: 0d
+    tasks: [
+      {
+        id: "383AEE6666141A86"
+        type: "item"
+        item: { count: 1, id: "minecraft:oak_log" }
+        count: 32L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "2BA6347EEED687C8"
+        type: "item"
+        item: { count: 1, id: "create:mechanical_saw" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A3C8E320F6C2F16"]
+    id: "6A3C8F320F6C30C9"
+    shape: "rsquare"
+    x: 415d
+    y: 0d
+    tasks: [
+      {
+        id: "3F4BBFE390FDB343"
+        type: "item"
+        item: { count: 1, id: "create:andesite_casing" }
+        count: 8L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "04B491B11F8971C1"
+        type: "item"
+        item: { count: 2, id: "create:brass_funnel" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A3C8F320F6C30C9"]
+    id: "6A3C90320F6C327C"
+    shape: "rsquare"
+    x: 417.5d
+    y: 0d
+    tasks: [
+      {
+        id: "7D3FA6928D02D284"
+        type: "item"
+        item: { count: 1, id: "create:item_vault" }
+        count: 16L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "2C5C7F6DCC2372A2"
+        type: "item"
+        item: { count: 1, id: "create:clutch" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A3C90320F6C327C"]
+    id: "6A3C91320F6C342F"
+    shape: "rsquare"
+    x: 420d
+    y: 0d
+    tasks: [
+      {
+        id: "73C5A7C908E06AE1"
+        type: "item"
+        item: { count: 1, id: "create:shaft" }
+        count: 24L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "FB6EE04783F0ABF3"
+        type: "item"
+        item: { count: 1, id: "create:stockpile_switch" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A3C91320F6C342F"]
+    id: "6A3C92320F6C35E2"
+    shape: "rsquare"
+    x: 422.5d
+    y: 0d
+    tasks: [
+      {
+        id: "0364CD865DF1B5D2"
+        type: "item"
+        item: { count: 1, id: "create:stockpile_switch" }
+        count: 32L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "0A48DC7ED187EAA4"
+        type: "item"
+        item: { count: 1, id: "create:display_link" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A3C92320F6C35E2"]
+    id: "6A3C93320F6C3795"
+    shape: "rsquare"
+    x: 425d
+    y: 0d
+    tasks: [
+      {
+        id: "5D762DCF313708AF"
         type: "item"
         item: { count: 1, id: "create:stockpile_switch" }
         count: 8L
-        consume_items: false
+        consume_items: true
       }
     ]
     rewards: [
       {
-        id: "B800000000000002"
+        id: "2F519CD811F0264D"
         type: "item"
-        item: { count: 2, id: "kubejs:sovereign_edict" }
+        item: { count: 1, id: "create:display_board" }
       }
     ]
   }
   {
-    dependencies: ["8000000000000001"]
-    id: "8000000000000003"
-    x: 2.5d
-    y: 1.5d
+    dependencies: ["6A3C93320F6C3795", "6A3C92320F6C35E2"]
+    id: "6A3C94320F6C3948"
+    shape: "hexagon"
+    size: 1.25d
+    x: 427.5d
+    y: 0d
     tasks: [
       {
-        id: "A800000000000004"
+        id: "4395134C49F3EE40"
         type: "item"
-        item: { count: 1, id: "kubejs:solid_fuel_pallet" }
-        count: 64L
-        consume_items: false
-      }
-    ]
-    rewards: [
-      {
-        id: "B800000000000003"
-        type: "item"
-        item: { count: 16, id: "create:blaze_burner" }
-      }
-    ]
-  }
-  {
-    dependencies: ["8000000000000002", "8000000000000003"]
-    id: "8000000000000004"
-    x: 5.0d
-    y: 0.0d
-    tasks: [
-      {
-        id: "A800000000000005"
-        type: "item"
-        item: { count: 1, id: "create:item_vault" }
-        count: 27L
-        consume_items: false
-      }
-      {
-        id: "A800000000000006"
-        type: "item"
-        item: { count: 1, id: "create:brass_funnel" }
+        item: { count: 1, id: "create:display_link" }
         count: 16L
-        consume_items: false
+        consume_items: true
       }
     ]
     rewards: [
       {
-        id: "B800000000000004"
-        type: "command"
-        command: "/ftbchunks admin extra_force_load_chunks @p add 32"
-        elevate_perms: true
-        title: "+32 Force-Loaded Chunks"
+        id: "C890E483138A92DE"
+        type: "item"
+        item: { count: 1, id: "create:goggles" }
       }
     ]
   }
   {
-    dependencies: ["8000000000000004"]
-    id: "8000000000000005"
+    dependencies: ["6A3C94320F6C3948"]
+    id: "6A3C95320F6C3AFB"
+    shape: "rsquare"
+    x: 430d
+    y: 0d
+    tasks: [
+      {
+        id: "E0435F18193286CD"
+        type: "item"
+        item: { count: 1, id: "create:display_board" }
+        count: 24L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "5697015FAE02A13F"
+        type: "item"
+        item: { count: 1, id: "create:extendo_grip" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A3C95320F6C3AFB"]
+    id: "6A469E320F749ECB"
+    shape: "rsquare"
+    x: 432.5d
+    y: 0d
+    tasks: [
+      {
+        id: "0B230D0DF3BDE53D"
+        type: "item"
+        item: { count: 1, id: "minecraft:paper" }
+        count: 32L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "0C617A16ABD8F44F"
+        type: "item"
+        item: { count: 1, id: "create:brown_toolbox" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A469E320F749ECB"]
+    id: "6A469D320F749D18"
+    shape: "rsquare"
+    x: 435d
+    y: 0d
+    tasks: [
+      {
+        id: "931C3AD05E1050B0"
+        type: "item"
+        item: { count: 1, id: "minecraft:oak_log" }
+        count: 8L
+        consume_items: true
+      }
+    ]
+    rewards: [
+      {
+        id: "A0A75EBBE929E46E"
+        type: "item"
+        item: { count: 2, id: "kubejs:overtime_edict" }
+      }
+    ]
+  }
+  {
+    dependencies: ["6A469D320F749D18"]
+    id: "6A46A0320F74A231"
     shape: "octagon"
     size: 1.5d
-    x: 7.5d
-    y: 0.0d
+    x: 437.5d
+    y: 0d
     tasks: [
       {
-        id: "A800000000000007"
+        id: "F5DB0D5287E68EEB"
         type: "item"
-        item: { count: 1, id: "kubejs:solid_fuel_pallet" }
-        count: 128L
-        consume_items: true
-      }
-      {
-        id: "A800000000000008"
-        type: "item"
-        item: { count: 1, id: "kubejs:sealed_ration_crate" }
-        count: 128L
+        item: { count: 1, id: "minecraft:cobblestone" }
+        count: 16L
         consume_items: true
       }
     ]
     rewards: [
       {
-        id: "B800000000000005"
+        id: "94B5683557CB8A39"
         type: "item"
-        item: { count: 512, id: "kubejs:city_coin" }
+        item: { count: 2, id: "kubejs:logistics_edict" }
       }
     ]
   }
