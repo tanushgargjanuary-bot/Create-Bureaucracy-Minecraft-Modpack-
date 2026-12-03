@@ -735,12 +735,21 @@ fn check_chapter_two_agriculture_contract(repo_root: &Path, markdown: &str) -> T
         {
             return Err(format!("{slug}: canonical task does not require {item} x {count}").into());
         }
-        let block = chapter
-            .split("  {\n")
-            .find(|block| block.contains(&format!("id: \"{id}\"")))
+        let quest_marker = format!("id: \"{id}\"");
+        let quest_id_offset = chapter
+            .find(&quest_marker)
             .ok_or_else(|| {
                 format!("generated Chapter 2 quest artifact is missing {slug} ({id})")
             })?;
+        let block_start = chapter[..quest_id_offset]
+            .rfind("\n  {\n")
+            .map(|offset| offset + 1)
+            .ok_or_else(|| format!("generated quest {slug} has no top-level block"))?;
+        let block_end = chapter[quest_id_offset..]
+            .find("\n  }\n")
+            .map(|offset| quest_id_offset + offset)
+            .ok_or_else(|| format!("generated quest {slug} has no closing block"))?;
+        let block = &chapter[block_start..block_end];
         let task_section = block
             .split("    rewards: [")
             .next()
