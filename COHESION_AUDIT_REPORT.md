@@ -22,6 +22,10 @@
 
 | C-011 | High | Meta-Chain and sync tooling exempted `entity_sweeper.js` from tick-polling checks even though `_RULES.md` prohibits gameplay tick polling and global entity sweeping. | Remove the filename exception from Meta-Chain, the offline validator, and sync integrity checks; reject tick polling in all gameplay scripts. |
 | C-012 | Medium | Audit triggers did not cover all packaged/operational source paths, including resource packs and the Windows sync engine; sync executable builds were not run on pull requests. | Expand Full Static Audit triggers and build the sync executable on PRs, publishing only on main pushes. |
+| C-013 | High | The zero-custom-pathfinding-NPC rule was documented but not enforced by the static/offline validators. | Add banned pathfinding API patterns to Meta-Chain and offline validator; document the policy in the matrix. |
+| C-014 | Medium | WIP described Chapter 1 Create cutting recipe ownership as belonging to `chapter1_2_gates.js`, while processing registrations are canonical in the manifest loader. | Correct WIP ownership: chapter script removes/gates vanilla recipes; manifest + loader own Create processing registrations. |
+| C-015 | Medium | README wording implied first-login kit delivery and Villager Workers' food-strike behavior were runtime-confirmed. | Qualify both as source/design behavior awaiting exact Forge and installed-mod validation. |
+| C-016 | Medium | WIP's latest-looking CI evidence referred to pre-cohesion runs and a main head that was no longer current. | Label those runs as historical baseline evidence and point to the current cohesion PR checks. |
 
 ## Canonical architecture confirmed
 
