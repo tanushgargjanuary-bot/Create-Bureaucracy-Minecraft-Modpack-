@@ -143,3 +143,12 @@ Passing Rust/JavaScript/TOML static checks proves repository consistency only. I
 - The Sovereign CEO sequenced assembly now declares its three external ingredients in the manifest base-input list: Provincial Tribute, Sovereign CEO Decree, and City Coin. Its returned Decree is also marked as a catalyst.
 - The integer LUT builder de-duplicates a catalyst already present in a recipe's declared inputs, preventing the Sovereign CEO Decree from counting twice toward the helper's three-input limit. The helper still skips recipes with more than three distinct inputs; it is not runtime recipe authority.
 - These checks are source/compiler guarantees. They do not establish exact Create sequenced-assembly serializer behavior, successful Forge reload, or FTB Quests in-game correctness.
+
+
+## Latest source-level integration — 2026-12-03
+
+| System | Canonical owner | Current status | Remaining acceptance |
+|---|---|---|---|
+| Chapter 1 worker food/upkeep loop | `CHAPTER1_WORKER_FOOD_LOOP.md`, native Villager Workers/Recruits, Chapter 1 Create manifest | Source-level design only: Crop Farm/Storage Area → Create mill/wash/smoke → bread buffer → native upkeep source; no KubeJS worker AI | Confirm installed JAR versions, native upkeep UI, five-worker throughput, food-strike/recovery and queued-work preservation in Forge |
+| Chapter 2 agriculture | `CHAPTER2_AGRICULTURE_BASELINE.md`, `config/bureaucracy/Quests.md`, generated Chapter 2 SNBT/localization | Create 6.0.8 source reference; nine quest item requirements synchronized; Rust audit verifies source/generated/localization parity | Confirm exact installed Create JAR, water-wheel power, moving Harvester/Plough behaviour, millstone output and FTB Quests Edit Mode |
+| Chapter 1 plank gate | `chapter1_2_gates.js`, `tools/meta_chain/src/audit.rs` | Vanilla-shaped plank crafting removal is namespace-scoped; static audit rejects unrestricted output-only removal | Inspect installed third-party mod/datapack recipes for progression bypasses |
