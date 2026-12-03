@@ -62,6 +62,16 @@ jobs:
         run: cargo test --manifest-path tools/meta_chain/Cargo.toml
       - name: Meta-Chain audit
         run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --audit
+      - name: Offline validator formatting
+        run: cargo fmt --manifest-path tools/validator/Cargo.toml -- --check
+      - name: Offline validator tests
+        run: cargo test --manifest-path tools/validator/Cargo.toml
+      - name: Offline repository validation
+        run: cargo run --manifest-path tools/validator/Cargo.toml
+      - name: Native kernel formatting
+        run: cargo fmt --manifest-path tools/native_kernel/Cargo.toml -- --check
+      - name: Native kernel tests
+        run: cargo test --manifest-path tools/native_kernel/Cargo.toml
       - name: Biome
         run: npx --yes @biomejs/biome check kubejs/ config/
       - name: Install Taplo
