@@ -193,10 +193,10 @@
     ]
   }
   {
-    dependencies: ["941C624078AA8047"]
+    dependencies: ["9418D44078A75926"]
     id: "941C614078AA7E94"
     shape: "rsquare"
-    x: 295d
+    x: 297.5d
     y: 0d
     tasks: [
       {
@@ -216,17 +216,17 @@
     ]
   }
   {
-    dependencies: ["941C614078AA7E94"]
+    dependencies: ["941C624078AA8047"]
     id: "9418D44078A75926"
     shape: "hexagon"
     size: 1.25d
-    x: 297.5d
+    x: 295d
     y: 0d
     tasks: [
       {
         id: "02939F0B63A2C2B6"
         type: "item"
-        item: { count: 1, id: "create:wheat_flour" }
+        item: { count: 1, id: "minecraft:paper" }
         count: 16L
         consume_items: true
       }
@@ -235,7 +235,7 @@
       {
         id: "1508D9B1E126F518"
         type: "item"
-        item: { count: 2, id: "kubejs:logistics_edict" }
+        item: { count: 1, id: "kubejs:storage_charter" }
       }
     ]
   }
@@ -249,8 +249,8 @@
       {
         id: "6077BF543A27A3B3"
         type: "item"
-        item: { count: 1, id: "create:dough" }
-        count: 24L
+        item: { count: 1, id: "create:precision_mechanism" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -272,7 +272,7 @@
       {
         id: "7BE0065B646CD878"
         type: "item"
-        item: { count: 1, id: "minecraft:bread" }
+        item: { count: 1, id: "minecraft:cake" }
         count: 32L
         consume_items: true
       }
@@ -295,7 +295,7 @@
       {
         id: "F35428C4FC7E35C5"
         type: "item"
-        item: { count: 1, id: "minecraft:bread" }
+        item: { count: 1, id: "minecraft:cake" }
         count: 8L
         consume_items: true
       }
