@@ -12,7 +12,6 @@
     id: "00D3861CAED1647A"
     x: 2.5d
     y: 0d
-    title: "Rung 1 — Solo Founder"
     tasks: [
       {
         id: "A6D592541AB10CE1"
@@ -40,7 +39,6 @@
     x: 5d
     y: 0d
     dependencies: ["00D3861CAED1647A", "2000000000000003"]
-    title: "Rung 2 — Crew Boss"
     tasks: [
       {
         id: "0367B5B57E5F2786"
@@ -75,7 +73,6 @@
     x: 7.5d
     y: 0d
     dependencies: ["BC55C558AAC8B7F9", "3000000000000003"]
-    title: "Rung 3 — Department Manager"
     tasks: [
       {
         id: "6A2EE7FAFC3E396A"
@@ -110,7 +107,6 @@
     x: 10d
     y: 0d
     dependencies: ["283BA6167A8433E5", "4000000000000003"]
-    title: "Rung 4 — Plant Director"
     tasks: [
       {
         id: "1C83FAD3DDCF1185"
@@ -145,7 +141,6 @@
     x: 12.5d
     y: 0d
     dependencies: ["CB1E2441257B8146", "5000000000000004"]
-    title: "Rung 5 — Regional Governor"
     tasks: [
       {
         id: "CB253C6C7A4C2480"
@@ -182,7 +177,6 @@
     x: 17.5d
     y: 0d
     dependencies: ["FDDB70DD348E551F", "7000000000000005"]
-    title: "Rung 6 — Chief Executive / VP Council"
     tasks: [
       {
         id: "F094CCA6A6BECDD7"
@@ -217,7 +211,6 @@
     x: 22.5d
     y: 0d
     dependencies: ["554BE14BCEDB7FB4", "9000000000000002"]
-    title: "Rung 7 — Sovereign CEO / Emperor"
     tasks: [
       {
         id: "280DB9A420C8E120"
@@ -253,7 +246,6 @@
     y: 3d
     dependencies: ["00D3861CAED1647A"]
     can_repeat: true
-    title: "Lost Promotion Reissue — Solo Founder"
     tasks: [
       {
         id: "F87471ECC4D7371C"
@@ -277,7 +269,6 @@
     y: 3d
     dependencies: ["BC55C558AAC8B7F9"]
     can_repeat: true
-    title: "Lost Promotion Reissue — Crew Boss"
     tasks: [
       {
         id: "B5D27900B9C78819"
@@ -301,7 +292,6 @@
     y: 3d
     dependencies: ["283BA6167A8433E5"]
     can_repeat: true
-    title: "Lost Promotion Reissue — Department Manager"
     tasks: [
       {
         id: "D05F9D7FF933D3F3"
@@ -325,7 +315,6 @@
     y: 3d
     dependencies: ["CB1E2441257B8146"]
     can_repeat: true
-    title: "Lost Promotion Reissue — Plant Director"
     tasks: [
       {
         id: "BEC463386AE8A784"
@@ -349,7 +338,6 @@
     y: 3d
     dependencies: ["FDDB70DD348E551F"]
     can_repeat: true
-    title: "Lost Promotion Reissue — Regional Governor"
     tasks: [
       {
         id: "622CF349CC43CAE7"
@@ -373,7 +361,6 @@
     y: 3d
     dependencies: ["554BE14BCEDB7FB4"]
     can_repeat: true
-    title: "Lost Promotion Reissue — Chief Executive / VP Council"
     tasks: [
       {
         id: "146155B9170632C2"
@@ -397,7 +384,6 @@
     y: 3d
     dependencies: ["078BFD50536DFA3F"]
     can_repeat: true
-    title: "Lost Promotion Reissue — Sovereign CEO / Emperor"
     tasks: [
       {
         id: "3337CD71AA9EB8CF"
