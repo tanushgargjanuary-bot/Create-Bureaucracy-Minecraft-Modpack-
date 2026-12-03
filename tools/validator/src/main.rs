@@ -304,7 +304,8 @@ fn main() {
 
     if !has_server_todo {
         report_error(
-            &mut stats, &server_scripts,
+            &mut stats,
+            &server_scripts,
             "no server_scripts file contains the // TODO: AI_RESUME marker",
         );
     }
