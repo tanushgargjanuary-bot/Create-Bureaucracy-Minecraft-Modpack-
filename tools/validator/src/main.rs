@@ -290,12 +290,26 @@ fn main() {
         match fs::read_to_string(&path) {
             Ok(content) => {
                 if path.file_name().and_then(|name| name.to_str()) == Some("entity_sweeper.js") {
-                    report_error(&mut stats, &path, "global entity/item sweeper scripts are prohibited by _RULES.md");
+                    report_error(
+                        &mut stats,
+                        &path,
+                        "global entity/item sweeper scripts are prohibited by _RULES.md",
+                    );
                 }
-                if path.file_name().and_then(|name| name.to_str()) != Some("00_syntax_reference.js") {
-                    for pattern in ["LevelEvents.tick", "PlayerEvents.tick", "ServerEvents.tick", "TickEvents"] {
+                if path.file_name().and_then(|name| name.to_str()) != Some("00_syntax_reference.js")
+                {
+                    for pattern in [
+                        "LevelEvents.tick",
+                        "PlayerEvents.tick",
+                        "ServerEvents.tick",
+                        "TickEvents",
+                    ] {
                         if content.contains(pattern) {
-                            report_error(&mut stats, &path, format!("banned per-tick polling pattern '{pattern}' found"));
+                            report_error(
+                                &mut stats,
+                                &path,
+                                format!("banned per-tick polling pattern '{pattern}' found"),
+                            );
                         }
                     }
                 }
