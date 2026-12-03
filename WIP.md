@@ -307,6 +307,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Use deterministic FNV-1a 64-bit IDs for 14 quest nodes and their task/reward/command structures; verify no collisions against current chapter SNBT IDs.
 - [x] Extend /bureaucracy_bench kit 2–9 with corresponding promotion credentials and Provincial Tribute.
 - [ ] Validate item display names, Create recipe reload, catalyst-return behavior, FTB Quests dependencies/commands/repeatability, and Group 2 rendering in Forge 1.20.1.
+- [x] Refine Sovereign CEO Sequenced Assembly: deploy the Sovereign CEO Decree as the gate, deploy City Coin as the requested executive input, then press the Provincial Tribute in one loop; return the decree as a reusable output.
 - [ ] Test FTB Chunks +8 force-load command reward with the installed FTB Chunks version.
 - [ ] Confirm all referenced Create/KubeJS item IDs exist in the shipped mod versions.
 
