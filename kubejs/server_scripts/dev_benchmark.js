@@ -9,23 +9,27 @@ const BUREAUCRACY_BENCH_KITS = {
     ['minecraft:raw_iron', 64], ['minecraft:cobblestone', 64]
   ],
   2: [
+    ['kubejs:crew_boss_badge', 1], ['kubejs:provincial_tribute', 16],
     ['kubejs:stamped_charter', 1], ['kubejs:city_coin', 64],
     ['create:water_wheel', 4], ['create:andesite_casing', 16],
     ['minecraft:wheat', 64], ['minecraft:paper', 64]
   ],
   3: [
+    ['kubejs:crew_boss_badge', 1], ['kubejs:dept_manager_seal', 1], ['kubejs:provincial_tribute', 16],
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
     ['kubejs:blank_scrip', 64], ['kubejs:city_coin', 64],
     ['minecraft:copper_ingot', 64], ['create:zinc_ingot', 64],
     ['minecraft:gold_nugget', 64], ['minecraft:black_dye', 64]
   ],
   4: [
+    ['kubejs:crew_boss_badge', 1], ['kubejs:dept_manager_seal', 1], ['kubejs:plant_director_warrant', 1], ['kubejs:provincial_tribute', 16],
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
     ['kubejs:boiler_license', 1], ['kubejs:overtime_edict', 4],
     ['create:steam_engine', 4], ['create:precision_mechanism', 64], ['create:precision_mechanism', 36],
     ['create:brass_casing', 64], ['create:brass_casing', 64], ['create:brass_casing', 64], ['create:brass_casing', 64], ['create:brass_ingot', 64]
   ],
   5: [
+    ['kubejs:crew_boss_badge', 1], ['kubejs:dept_manager_seal', 1], ['kubejs:plant_director_warrant', 1], ['kubejs:regional_governor_commission', 1], ['kubejs:provincial_tribute', 32],
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
     ['kubejs:boiler_license', 1], ['kubejs:railway_charter', 1],
     ['kubejs:logistics_edict', 4], ['create:track', 64],
@@ -38,6 +42,7 @@ const BUREAUCRACY_BENCH_KITS = {
     ['minecraft:quartz', 64], ['minecraft:quartz', 64]
   ],
   6: [
+    ['kubejs:crew_boss_badge', 1], ['kubejs:dept_manager_seal', 1], ['kubejs:plant_director_warrant', 1], ['kubejs:regional_governor_commission', 1], ['kubejs:provincial_tribute', 32],
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
     ['kubejs:boiler_license', 1], ['kubejs:railway_charter', 1],
     ['kubejs:storage_charter', 1], ['kubejs:audit_edict', 4],
@@ -46,6 +51,7 @@ const BUREAUCRACY_BENCH_KITS = {
     ['create:item_vault', 27], ['minecraft:book', 64], ['minecraft:book', 64], ['minecraft:cake', 16]
   ],
   7: [
+    ['kubejs:crew_boss_badge', 1], ['kubejs:dept_manager_seal', 1], ['kubejs:plant_director_warrant', 1], ['kubejs:regional_governor_commission', 1], ['kubejs:vp_council_charter', 1], ['kubejs:provincial_tribute', 64],
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
     ['kubejs:boiler_license', 1], ['kubejs:railway_charter', 1],
     ['kubejs:storage_charter', 1], ['kubejs:metropolis_charter', 1],
@@ -56,6 +62,7 @@ const BUREAUCRACY_BENCH_KITS = {
     ['create:sturdy_sheet', 64], ['create:precision_mechanism', 64]
   ],
   8: [
+    ['kubejs:crew_boss_badge', 1], ['kubejs:dept_manager_seal', 1], ['kubejs:plant_director_warrant', 1], ['kubejs:regional_governor_commission', 1], ['kubejs:vp_council_charter', 1], ['kubejs:provincial_tribute', 64],
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
     ['kubejs:boiler_license', 1], ['kubejs:railway_charter', 1],
     ['kubejs:storage_charter', 1], ['kubejs:metropolis_charter', 1],
@@ -68,6 +75,7 @@ const BUREAUCRACY_BENCH_KITS = {
     ['minecraft:coal_block', 64], ['minecraft:dried_kelp_block', 64]
   ],
   9: [
+    ['kubejs:crew_boss_badge', 1], ['kubejs:dept_manager_seal', 1], ['kubejs:plant_director_warrant', 1], ['kubejs:regional_governor_commission', 1], ['kubejs:vp_council_charter', 1], ['kubejs:sovereign_ceo_decree', 1], ['kubejs:provincial_tribute', 64],
     ['kubejs:stamped_charter', 1], ['kubejs:brass_permit', 1],
     ['kubejs:boiler_license', 1], ['kubejs:railway_charter', 1],
     ['kubejs:storage_charter', 1], ['kubejs:metropolis_charter', 1],
