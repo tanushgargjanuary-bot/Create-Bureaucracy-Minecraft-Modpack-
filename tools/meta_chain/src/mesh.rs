@@ -118,8 +118,21 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::interior_face;
+    use super::{cull_model, interior_face};
     use serde_json::json;
+    use std::fs;
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static NEXT_FIXTURE: AtomicUsize = AtomicUsize::new(0);
+
+    fn fixture_path(label: &str) -> PathBuf {
+        let id = NEXT_FIXTURE.fetch_add(1, Ordering::Relaxed);
+        std::env::temp_dir().join(format!(
+            "bureaucracy-mesh-{label}-{}-{id}.json",
+            std::process::id()
+        ))
+    }
 
     #[test]
     fn all_six_interior_faces_are_eligible() {
@@ -141,4 +154,82 @@ mod tests {
         assert!(!interior_face("east", &from, &to));
         assert!(!interior_face("west", &from, &to));
     }
+
+    #[test]
+    fn culler_removes_unconfigured_interior_faces_in_all_six_directions() {
+        let path = fixture_path("six-faces");
+        let model = json!({
+            "elements": [{
+                "from": [1, 1, 1],
+                "to": [15, 15, 15],
+                "faces": {
+                    "up": {}, "down": {}, "north": {},
+                    "south": {}, "east": {}, "west": {}
+                }
+            }]
+        });
+        fs::write(&path, serde_json::to_vec(&model).unwrap()).unwrap();
+
+        assert_eq!(cull_model(&path).unwrap(), 6);
+        let result: serde_json::Value =
+            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        assert_eq!(result["elements"][0]["faces"].as_object().unwrap().len(), 0);
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn culler_preserves_fully_configured_interior_faces() {
+        let path = fixture_path("configured");
+        let model = json!({
+            "elements": [{
+                "from": [1, 1, 1],
+                "to": [15, 15, 15],
+                "faces": {
+                    "up": {
+                        "texture": "#all",
+                        "cullface": "up",
+                        "uv": [0, 0, 16, 16]
+                    }
+                }
+            }]
+        });
+        fs::write(&path, serde_json::to_vec(&model).unwrap()).unwrap();
+
+        assert_eq!(cull_model(&path).unwrap(), 0);
+        let result: serde_json::Value =
+            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        assert_eq!(result["elements"][0]["faces"]["up"]["texture"], "#all");
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn culler_preserves_unconfigured_faces_that_touch_the_outer_border() {
+        let path = fixture_path("border");
+        let model = json!({
+            "elements": [{
+                "from": [0, 0, 0],
+                "to": [16, 16, 16],
+                "faces": { "up": {} }
+            }]
+        });
+        fs::write(&path, serde_json::to_vec(&model).unwrap()).unwrap();
+
+        assert_eq!(cull_model(&path).unwrap(), 0);
+        let result: serde_json::Value =
+            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        assert!(result["elements"][0]["faces"]["up"].is_object());
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn malformed_model_json_is_rejected_without_overwriting_the_source() {
+        let path = fixture_path("malformed");
+        let source = br#"{"elements":[{"from":[0,0,0],"faces":{"up":{}}}"#;
+        fs::write(&path, source).unwrap();
+
+        assert!(cull_model(&path).is_err());
+        assert_eq!(fs::read(&path).unwrap(), source);
+        fs::remove_file(path).unwrap();
+    }
+
 }
