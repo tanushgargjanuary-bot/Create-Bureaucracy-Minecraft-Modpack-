@@ -115,3 +115,9 @@ config/bureaucracy/Quests.md contains 198 chapter quests (22 per chapter) and 12
 **Not yet a v1.0.0 runtime sign-off:** the manifest recipe serializers need a clean Forge/KubeJS reload test. The current NBT schematic generator has not yet been upgraded to encode verified Create BlockEntity filter/threshold data, and the requested verify_all in-game placement/physics harness is not implemented. The 210-quest compiler output also requires Cargo CI and FTB Quests Edit Mode validation. Do not describe the existing .nbt assets as working Create contraptions until those checks pass.
 
 - Meta-Chain recipe LUT now reads the JSON manifest; recipes with more than three independent inputs are explicitly skipped by the fixed three-input LUT (the four-input Capital Monument sequence is one such entry). The KubeJS manifest loader still registers those full recipes; the LUT is a helper, not the recipe authority.
+
+## Corporate Management Hierarchy
+
+The Corporate Hierarchy chapter adds seven promotion rungs from Solo Founder through Sovereign CEO, with seven repeatable paper-based lost-promotion reissues. It is a separate FTB Quests chapter in Group 2, uses deterministic FNV-1a 64-bit quest/task/reward IDs, and adds no NPCs or pathfinding entities. Promotion items and Provincial Tribute are stateless KubeJS items.
+
+Five management recipes are centralized in recipes_manifest.json: Crew Boss and Department Manager ration delegation, Plant Director/Regional Governor provincial imports, VP Council tribute conversion, and Sovereign CEO fuel-pallet assembly. Catalyst items are returned as recipe outputs to preserve them. Ration unpacking is implemented as Create Mixing rather than Cutting/Pressing because the multi-input badge-return operation must preserve the promotion credential. Provincial imports require both the Plant Director Warrant and Regional Governor Commission.
