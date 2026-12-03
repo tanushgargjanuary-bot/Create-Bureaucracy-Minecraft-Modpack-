@@ -495,8 +495,153 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     for quest in quests.iter().filter(|quest| quest.chapter == 11) {
         corporate.push_str(&render_quest(quest, &slug_ids));
     }
-    corporate.push_str("  ]
+    corporate.push_str("  ]\n}\n");
+    fs::write(
+        repo_root.join("config/ftbquests/quests/chapters/corporate_hierarchy.snbt"),
+        corporate,
+    )?;
 
+    // FTB Quests titles are localized in en_us.snbt, not embedded in quest compounds.
+    let lang_path = repo_root.join("config/ftbquests/quests/lang/en_us.snbt");
+    let existing_lang = fs::read_to_string(&lang_path)?;
+    let current_quest_ids = quests
+        .iter()
+        .map(|quest| format!("{:016X}", quest.id))
+        .collect::<BTreeSet<_>>();
+    let retained = retain_current_quest_subtitles(&existing_lang, &current_quest_ids);
+    let body = retained.trim().trim_end_matches('}').trim_end();
+    let mut lang = String::from(body);
+    lang.push_str("\n  chapter.E000000000000000.title: \"Governance & Lost-Permit Recovery\"\n");
+    lang.push_str("  chapter.C000000000000000.title: \"Corporate Hierarchy — Founder to CEO\"\n");
+
+    let chapter_titles = [
+        "Chapter 1 — The Outpost",
+        "Chapter 2 — The Hamlet",
+        "Chapter 3 — The Town",
+        "Chapter 4 — Factory District",
+        "Chapter 5 — Railway Boom",
+        "Chapter 6 — Bureaucracy",
+        "Chapter 7 — Metropolis",
+        "Chapter 8 — Megalopolis",
+        "Chapter 9 — The Capital",
+    ];
+    for (index, title) in chapter_titles.iter().enumerate() {
+        lang.push_str(&format!(
+            "  chapter.{}.title: {}\n",
+            CHAPTERS[index].1,
+            snbt_quote(title)
+        ));
+    }
+    for quest in &quests {
+        lang.push_str(&format!(
+            "  quest.{:016X}.title: {}\n",
+            quest.id,
+            snbt_quote(&quest.title)
+        ));
+    }
+    lang.push_str("}\n");
+    fs::write(lang_path, lang)?;
+
+    let mut unique = BTreeSet::new();
+    for quest in &quests {
+        unique.insert(quest.id);
+        for (index, _) in quest.tasks.iter().enumerate() {
+            let suffix = if index == 0 {
+                "#task".to_owned()
+            } else {
+                format!("#task#{index}")
+            };
+            unique.insert(fnv1a64(&format!("{}{suffix}", quest.slug)));
+        }
+        for (index, _) in quest.rewards.iter().enumerate() {
+            let suffix = if index == 0 {
+                "#reward".to_owned()
+            } else {
+                format!("#reward#{index}")
+            };
+            unique.insert(fnv1a64(&format!("{}{suffix}", quest.slug)));
+        }
+        if quest.command.is_some() {
+            unique.insert(fnv1a64(&format!("{}#command", quest.slug)));
+        }
+    }
+    println!("[Quest Compiler] Compiled {} quests ({} chapter + {} governance + {} corporate), {} unique FNV-1a IDs; DAG validated.",
+        quests.len(), main_count, governance_count, corporate_count, unique.len());
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{audit_and_layout, fnv1a64, parse_item_count, parse_outline, render_quest};
+    use std::collections::BTreeMap;
+
+    fn outline(slug: &str, title: &str, fields: &str) -> String {
+        format!("### {slug} [standard] {title}\n{fields}\n")
+    }
+
+    fn minimal_fields() -> &'static str {
+        "task: minecraft:paper x 1\nreward: minecraft:bread x 1"
+    }
+    #[test]
+    fn removes_obsolete_quest_subtitles_but_keeps_current_ones() {
+        use std::collections::BTreeSet;
+        let source = concat!(
+            "{\n",
+            "  chapter.1000000000000000.title: \"Old chapter\"\n",
+            "  quest.0000000000000001.title: \"Old title\"\n",
+            "  quest.0000000000000001.quest_subtitle: \"Legacy subtitle\"\n",
+            "  quest.AABBCCDDEEFF0011.quest_subtitle: \"Current subtitle\"\n",
+            "  chapter_group.0000000000000001.title: \"Main Progression\"\n",
+            "}\n"
+        );
+        let current = BTreeSet::from(["AABBCCDDEEFF0011".to_owned()]);
+        let retained = super::retain_current_quest_subtitles(source, &current);
+        assert!(!retained.contains("chapter.1000000000000000.title"));
+        assert!(!retained.contains("quest.0000000000000001.title"));
+        assert!(!retained.contains("Legacy subtitle"));
+        assert!(retained.contains("Current subtitle"));
+        assert!(retained.contains("chapter_group.0000000000000001.title"));
+    }
+
+    #[test]
+    fn fnv1a_64_matches_reference_vector() {
+        assert_eq!(fnv1a64("hello"), 0xA430D84680AABD0B);
+    }
+
+    #[test]
+    fn canonical_markdown_contains_227_collision_free_dag_quests() {
+        let source = include_str!("../../../config/bureaucracy/Quests.md");
+        let mut quests = parse_outline(source).unwrap();
+        assert_eq!(quests.len(), 227);
+        assert_eq!(
+            quests.iter().filter(|quest| quest.chapter <= 9).count(),
+            198
+        );
+        assert_eq!(
+            quests.iter().filter(|quest| quest.chapter == 10).count(),
+            15
+        );
+        assert_eq!(
+            quests.iter().filter(|quest| quest.chapter == 11).count(),
+            14
+        );
+        let crew_boss = quests
+            .iter()
+            .find(|quest| quest.slug == "@corp:rung_2_crew_boss")
+            .unwrap();
+        assert_eq!(crew_boss.tasks.len(), 2);
+        let emergency = quests
+            .iter()
+            .find(|quest| quest.slug == "@gov:emergency_starter_kit")
+            .unwrap();
+        assert_eq!(emergency.rewards.len(), 4);
+        let governor = quests
+            .iter()
+            .find(|quest| quest.slug == "@corp:rung_5_regional_governor")
+            .unwrap();
+        assert!(governor.command.is_some() && governor.elevate_perms);
+        audit_and_layout(&mut quests).unwrap();
+    }
     #[test]
     fn accepts_all_three_canonical_slug_namespaces() {
         for (slug, chapter) in [
@@ -676,151 +821,5 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
         let rendered = render_quest(&quest, &BTreeMap::from([(quest.slug.clone(), quest.id)]));
         assert!(rendered.contains("consume_items: true"));
     }
-\n}\n");
-    fs::write(
-        repo_root.join("config/ftbquests/quests/chapters/corporate_hierarchy.snbt"),
-        corporate,
-    )?;
 
-    // FTB Quests titles are localized in en_us.snbt, not embedded in quest compounds.
-    let lang_path = repo_root.join("config/ftbquests/quests/lang/en_us.snbt");
-    let existing_lang = fs::read_to_string(&lang_path)?;
-    let current_quest_ids = quests
-        .iter()
-        .map(|quest| format!("{:016X}", quest.id))
-        .collect::<BTreeSet<_>>();
-    let retained = retain_current_quest_subtitles(&existing_lang, &current_quest_ids);
-    let body = retained.trim().trim_end_matches('}').trim_end();
-    let mut lang = String::from(body);
-    lang.push_str("\n  chapter.E000000000000000.title: \"Governance & Lost-Permit Recovery\"\n");
-    lang.push_str("  chapter.C000000000000000.title: \"Corporate Hierarchy — Founder to CEO\"\n");
-
-    let chapter_titles = [
-        "Chapter 1 — The Outpost",
-        "Chapter 2 — The Hamlet",
-        "Chapter 3 — The Town",
-        "Chapter 4 — Factory District",
-        "Chapter 5 — Railway Boom",
-        "Chapter 6 — Bureaucracy",
-        "Chapter 7 — Metropolis",
-        "Chapter 8 — Megalopolis",
-        "Chapter 9 — The Capital",
-    ];
-    for (index, title) in chapter_titles.iter().enumerate() {
-        lang.push_str(&format!(
-            "  chapter.{}.title: {}\n",
-            CHAPTERS[index].1,
-            snbt_quote(title)
-        ));
-    }
-    for quest in &quests {
-        lang.push_str(&format!(
-            "  quest.{:016X}.title: {}\n",
-            quest.id,
-            snbt_quote(&quest.title)
-        ));
-    }
-    lang.push_str("}\n");
-    fs::write(lang_path, lang)?;
-
-    let mut unique = BTreeSet::new();
-    for quest in &quests {
-        unique.insert(quest.id);
-        for (index, _) in quest.tasks.iter().enumerate() {
-            let suffix = if index == 0 {
-                "#task".to_owned()
-            } else {
-                format!("#task#{index}")
-            };
-            unique.insert(fnv1a64(&format!("{}{suffix}", quest.slug)));
-        }
-        for (index, _) in quest.rewards.iter().enumerate() {
-            let suffix = if index == 0 {
-                "#reward".to_owned()
-            } else {
-                format!("#reward#{index}")
-            };
-            unique.insert(fnv1a64(&format!("{}{suffix}", quest.slug)));
-        }
-        if quest.command.is_some() {
-            unique.insert(fnv1a64(&format!("{}#command", quest.slug)));
-        }
-    }
-    println!("[Quest Compiler] Compiled {} quests ({} chapter + {} governance + {} corporate), {} unique FNV-1a IDs; DAG validated.",
-        quests.len(), main_count, governance_count, corporate_count, unique.len());
-    Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{audit_and_layout, fnv1a64, parse_item_count, parse_outline, render_quest};
-    use std::collections::BTreeMap;
-
-    fn outline(slug: &str, title: &str, fields: &str) -> String {
-        format!("### {slug} [standard] {title}\n{fields}\n")
-    }
-
-    fn minimal_fields() -> &'static str {
-        "task: minecraft:paper x 1\nreward: minecraft:bread x 1"
-    }
-    #[test]
-    fn removes_obsolete_quest_subtitles_but_keeps_current_ones() {
-        use std::collections::BTreeSet;
-        let source = concat!(
-            "{\n",
-            "  chapter.1000000000000000.title: \"Old chapter\"\n",
-            "  quest.0000000000000001.title: \"Old title\"\n",
-            "  quest.0000000000000001.quest_subtitle: \"Legacy subtitle\"\n",
-            "  quest.AABBCCDDEEFF0011.quest_subtitle: \"Current subtitle\"\n",
-            "  chapter_group.0000000000000001.title: \"Main Progression\"\n",
-            "}\n"
-        );
-        let current = BTreeSet::from(["AABBCCDDEEFF0011".to_owned()]);
-        let retained = super::retain_current_quest_subtitles(source, &current);
-        assert!(!retained.contains("chapter.1000000000000000.title"));
-        assert!(!retained.contains("quest.0000000000000001.title"));
-        assert!(!retained.contains("Legacy subtitle"));
-        assert!(retained.contains("Current subtitle"));
-        assert!(retained.contains("chapter_group.0000000000000001.title"));
-    }
-
-    #[test]
-    fn fnv1a_64_matches_reference_vector() {
-        assert_eq!(fnv1a64("hello"), 0xA430D84680AABD0B);
-    }
-
-    #[test]
-    fn canonical_markdown_contains_227_collision_free_dag_quests() {
-        let source = include_str!("../../../config/bureaucracy/Quests.md");
-        let mut quests = parse_outline(source).unwrap();
-        assert_eq!(quests.len(), 227);
-        assert_eq!(
-            quests.iter().filter(|quest| quest.chapter <= 9).count(),
-            198
-        );
-        assert_eq!(
-            quests.iter().filter(|quest| quest.chapter == 10).count(),
-            15
-        );
-        assert_eq!(
-            quests.iter().filter(|quest| quest.chapter == 11).count(),
-            14
-        );
-        let crew_boss = quests
-            .iter()
-            .find(|quest| quest.slug == "@corp:rung_2_crew_boss")
-            .unwrap();
-        assert_eq!(crew_boss.tasks.len(), 2);
-        let emergency = quests
-            .iter()
-            .find(|quest| quest.slug == "@gov:emergency_starter_kit")
-            .unwrap();
-        assert_eq!(emergency.rewards.len(), 4);
-        let governor = quests
-            .iter()
-            .find(|quest| quest.slug == "@corp:rung_5_regional_governor")
-            .unwrap();
-        assert!(governor.command.is_some() && governor.elevate_perms);
-        audit_and_layout(&mut quests).unwrap();
-    }
 }
