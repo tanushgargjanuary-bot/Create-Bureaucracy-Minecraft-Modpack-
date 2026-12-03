@@ -479,6 +479,8 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     let matrix = fs::read_to_string(repo_root.join("COHESION_MATRIX.md"))?;
     let prompt = fs::read_to_string(repo_root.join("COHESION_PROCESS_PROMPT.md"))?;
     let report = fs::read_to_string(repo_root.join("COHESION_AUDIT_REPORT.md"))?;
+    let sync_engine = fs::read_to_string(repo_root.join("tools/sync_pack.ps1"))?;
+    let offline_validator = fs::read_to_string(repo_root.join("tools/validator/src/main.rs"))?;
     let starter = fs::read_to_string(repo_root.join("kubejs/server_scripts/starter_kit.js"))?;
     let manifest: serde_json::Value = serde_json::from_str(
         &fs::read_to_string(repo_root.join("config/bureaucracy/recipes_manifest.json"))?
@@ -523,6 +525,15 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
         || !report.contains("Remaining runtime acceptance")
     {
         return Err("cohesion prompt, matrix, report, and current documentation links are incomplete".into());
+    }
+    if !sync_engine.contains("Global entity/item sweeper script(s) are forbidden")
+        || !sync_engine.contains("LevelEvents|PlayerEvents|ServerEvents")
+        || !offline_validator.contains("Some(\\"entity_sweeper.js\\")")
+        || !offline_validator.contains("LevelEvents.tick")
+        || !offline_validator.contains("PlayerEvents.tick")
+        || !offline_validator.contains("ServerEvents.tick")
+    {
+        return Err("sync and offline validators must enforce the same no-sweeper/no-gameplay-tick policy".into());
     }
 
     let starter_items = [
