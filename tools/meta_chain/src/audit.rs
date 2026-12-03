@@ -494,7 +494,7 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     let report = fs::read_to_string(repo_root.join("COHESION_AUDIT_REPORT.md"))?;
     let sync_engine = fs::read_to_string(repo_root.join("tools/sync_pack.ps1"))?;
     let offline_validator = fs::read_to_string(repo_root.join("tools/validator/src/main.rs"))?;
-    let starter = fs::read_to_string(repo_root.join("kubejs/server_scripts/starter_kit.js"))?;
+    let starter = fs::read_to_string(repo_root.join("kubejs/server_scripts/auto_setup.js"))?;
     let manifest: serde_json::Value = serde_json::from_str(
         &fs::read_to_string(repo_root.join("config/bureaucracy/recipes_manifest.json"))?
     )?;
@@ -556,14 +556,10 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     }
 
     let starter_items = [
-        ("Item.of('create:wrench')", "Create Wrench"),
-        ("Item.of('create:hand_crank')", "Hand Crank"),
-        ("Item.of('create:mechanical_saw')", "Mechanical Saw"),
-        ("Item.of('minecraft:oak_planks', 32)", "32 Oak Planks"),
-        ("Item.of('create:andesite_alloy', 16)", "16 Andesite Alloy"),
+        ("Item.of('ftbquests:book')", "1 FTB Quests book"),
+        ("Item.of('create:wrench')", "1 Create Wrench"),
+        ("Item.of('minecraft:emerald', 2)", "2 Emeralds"),
         ("Item.of('minecraft:bread', 16)", "16 Bread"),
-        ("Item.of('minecraft:villager_spawn_egg', 2)", "2 Villager Spawn Eggs"),
-        ("Item.of('minecraft:emerald_block', 2)", "2 Emerald Blocks"),
     ];
     for (grant, label) in starter_items {
         if !starter.contains(grant) || !readme.contains(label) {
