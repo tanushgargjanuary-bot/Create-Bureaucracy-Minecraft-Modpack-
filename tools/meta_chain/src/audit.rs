@@ -764,6 +764,56 @@ fn check_chapter_two_agriculture_contract(repo_root: &Path, markdown: &str) -> T
             return Err(format!("Chapter 2 localization is missing or stale for {slug}").into());
         }
     }
+    // The charter must be obtainable before the Charter-gated Item Vault
+    // recipe is needed. The reissue quest is a later recovery path only.
+    let charter_marker = "id: \"9418D44078A75926\"";
+    let charter_offset = chapter_6
+        .find(charter_marker)
+        .ok_or("generated Chapter 6 storage-charter quest is missing")?;
+    let charter_start = chapter_6[..charter_offset]
+        .rfind("\\n  {\\n")
+        .map(|offset| offset + 1)
+        .ok_or("storage-charter quest has no top-level block")?;
+    let charter_end = chapter_6[charter_offset..]
+        .find("\\n  }\\n")
+        .map(|offset| charter_offset + offset)
+        .ok_or("storage-charter quest has no closing block")?;
+    let charter_block = &chapter_6[charter_start..charter_end];
+    if !charter_block.contains("dependencies: [\"941C624078AA8047\"]")
+        || !charter_block.contains("item: { count: 1, id: \"kubejs:storage_charter\" }")
+    {
+        return Err(
+            "Chapter 6 storage charter must be rewarded after the book milestone and before Item Vault construction"
+                .into(),
+        );
+    }
+
+    let vault_marker = "id: \"941C614078AA7E94\"";
+    let vault_offset = chapter_6
+        .find(vault_marker)
+        .ok_or("generated Chapter 6 Item Vault quest is missing")?;
+    let vault_start = chapter_6[..vault_offset]
+        .rfind("\\n  {\\n")
+        .map(|offset| offset + 1)
+        .ok_or("Item Vault quest has no top-level block")?;
+    let vault_end = chapter_6[vault_offset..]
+        .find("\\n  }\\n")
+        .map(|offset| vault_offset + offset)
+        .ok_or("Item Vault quest has no closing block")?;
+    let vault_block = &chapter_6[vault_start..vault_end];
+    if !vault_block.contains("dependencies: [\"9418D44078A75926\"]") {
+        return Err("Chapter 6 Item Vault quest must depend on the Charter unlock quest".into());
+    }
+
+    for expected in [
+        "### @ch6:bureaucracy_09 [standard] Supply Item Vault modules\\nrequires: @ch6:bureaucracy_10",
+        "### @ch6:bureaucracy_10 [permit] Unlock the storage charter\\nrequires: @ch6:bureaucracy_08",
+    ] {
+        if !markdown.contains(expected) {
+            return Err("Canonical Chapter 6 Charter/Item Vault dependencies are stale".into());
+        }
+    }
+
     Ok(CONTRACT.len())
 }
 
@@ -771,7 +821,7 @@ fn check_chapter_four_to_six_key_task_contract(
     repo_root: &Path,
     markdown: &str,
 ) -> ToolResult<usize> {
-    const CONTRACT: [(&str, u8, &str, &str, &str, u64); 20] = [
+    const CONTRACT: [(&str, u8, &str, &str, &str, u64); 24] = [
         (
             "@ch4:factory_07",
             4,
@@ -896,8 +946,40 @@ fn check_chapter_four_to_six_key_task_contract(
             "@ch6:bureaucracy_09",
             6,
             "941C614078AA7E94",
-            "Build the Item Vault network",
+            "Supply Item Vault modules",
             "create:item_vault",
+            8,
+        ),
+        (
+            "@ch6:bureaucracy_10",
+            6,
+            "9418D44078A75926",
+            "Unlock the storage charter",
+            "minecraft:paper",
+            16,
+        ),
+        (
+            "@ch6:bureaucracy_11",
+            6,
+            "9418D54078A75AD9",
+            "Supply a Precision Mechanism for the optional digital-storage terminal",
+            "create:precision_mechanism",
+            1,
+        ),
+        (
+            "@ch6:bureaucracy_12",
+            6,
+            "9418D24078A755C0",
+            "Stock the citizen cake buffer",
+            "minecraft:cake",
+            32,
+        ),
+        (
+            "@ch6:bureaucracy_13",
+            6,
+            "9418D34078A75773",
+            "Stock citizen cake delivery orders",
+            "minecraft:cake",
             8,
         ),
         (
@@ -2160,7 +2242,7 @@ mod tests {
     fn chapters_four_to_six_key_tasks_match_generated_quests_and_localization() {
         assert_eq!(
             check_chapter_four_to_six_key_task_contract(repo_root(), canonical_quests()).unwrap(),
-            20
+            24
         );
     }
 
