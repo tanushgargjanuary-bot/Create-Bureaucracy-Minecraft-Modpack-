@@ -19,7 +19,7 @@
 > * If all pillars are complete: Update `_AI_SYNC.md` to advance to the next Chapter, and restart this loop.
 
 ## 1. Core Philosophy: The Economic Barrier
-Players can physically mine and build for decoration. However, manual labor is economically useless for progression. Vanilla crafting for planks, ingots, and machine parts is disabled via KubeJS. Raw materials MUST be processed by Create machinery or Villager Workers.
+Players can physically mine and build for decoration, but manual labor is not intended to bypass progression. KubeJS gates selected progression-critical vanilla recipes, while the complete recipe/bypass audit across installed mods and datapacks remains open. The design requires raw materials to enter Create machinery or Villager Workers production chains; not every chapter's processing chain is implemented or runtime-verified yet.
 
 ## 2. Hardcoded System Mechanics & Failsafes
 
