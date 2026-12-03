@@ -169,7 +169,9 @@ ServerEvents.commandRegistry(event => {
                 ;(recipe.outputs || []).forEach(collect)
                 collect(recipe.catalyst)
                 collect(recipe.transitional_item)
-                ;(recipe.sequence || []).forEach(step => (step.inputs || []).forEach(collect))
+                ;(recipe.sequence || []).forEach(step => {
+                  (step.inputs || []).forEach(collect)
+                })
               })
             }
             const missingManifestItems = Array.from(manifestItems).filter(id => Item.of(id).isEmpty())
@@ -205,7 +207,9 @@ ServerEvents.commandRegistry(event => {
             if (!Platform.isLoaded('ftbquests')) failures.push('FTB Quests mod is not loaded')
 
             if (failures.length) {
-              failures.forEach(message => console.error('[Bureaucracy verify_all] ' + message))
+              failures.forEach(message => {
+                console.error('[Bureaucracy verify_all] ' + message)
+              })
               ctx.source.sendFailure(Text.red('Verification failed: ' + failures.length + ' issue group(s). See server log for details.'))
               return 0
             }
