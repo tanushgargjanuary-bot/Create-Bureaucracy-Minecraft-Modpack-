@@ -86,6 +86,9 @@ fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()>
         if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()) != Some("js") { continue; }
         let source = fs::read_to_string(path)?;
         let display = path.strip_prefix(repo_root).unwrap_or(path).display().to_string();
+        if path.file_name().and_then(|name| name.to_str()) == Some("entity_sweeper.js") {
+            return Err(format!("{display}: global entity/item sweeper scripts are prohibited by _RULES.md").into());
+        }
         if display != "kubejs/server_scripts/00_syntax_reference.js"
             && !source.lines().last().unwrap_or_default().trim_start().starts_with("// TODO: AI_RESUME")
         {
