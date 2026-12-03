@@ -412,7 +412,6 @@ fn main() {
     std::process::exit(1);
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -431,7 +430,8 @@ mod tests {
     #[test]
     fn snbt_brackets_inside_quoted_strings_are_ignored() {
         let path = Path::new("quoted.snbt");
-        let source = r#"{"id":"0123456789ABCDEF","title":"brackets ] } [ { are text","dependencies":[]}"#;
+        let source =
+            r#"{"id":"0123456789ABCDEF","title":"brackets ] } [ { are text","dependencies":[]}"#;
         let mut ids = HashMap::new();
         let mut dependencies = Vec::new();
         let mut stats = Stats::default();
@@ -487,10 +487,7 @@ mod tests {
     #[test]
     fn unresolved_snbt_dependencies_are_reported() {
         let ids = HashMap::new();
-        let dependencies = vec![(
-            "FFFFFFFFFFFFFFFF".to_owned(),
-            "chapter.snbt".to_owned(),
-        )];
+        let dependencies = vec![("FFFFFFFFFFFFFFFF".to_owned(), "chapter.snbt".to_owned())];
         let mut stats = Stats::default();
 
         validate_dependencies(&ids, &dependencies, &mut stats);
@@ -503,19 +500,11 @@ mod tests {
         let path = fixture_path("create-limit", "toml");
         let mut stats = Stats::default();
 
-        fs::write(
-            &path,
-            "[kinetics.contraptions]\nmaxBlocksMoved = 256\n",
-        )
-        .unwrap();
+        fs::write(&path, "[kinetics.contraptions]\nmaxBlocksMoved = 256\n").unwrap();
         validate_create_config(&path, &mut stats);
         assert_eq!(stats.errors, 0);
 
-        fs::write(
-            &path,
-            "[kinetics.contraptions]\nmaxBlocksMoved = 257\n",
-        )
-        .unwrap();
+        fs::write(&path, "[kinetics.contraptions]\nmaxBlocksMoved = 257\n").unwrap();
         validate_create_config(&path, &mut stats);
         assert_eq!(stats.errors, 1);
         fs::remove_file(path).unwrap();
