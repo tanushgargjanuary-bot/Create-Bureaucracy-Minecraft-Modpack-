@@ -3,7 +3,7 @@
 **Audit procedure:** `COHESION_PROCESS_PROMPT.md`  
 **Branch:** `cohesion/full-repository-audit`  
 **Baseline commit:** `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
-**Audit status:** Static cohesion complete. Full Static Audit, Meta-Chain release staging, and Windows sync executable PR build passed on implementation commit `11bd034fecbfbd64780e6dcf83f64ede31c644fd`. Forge runtime acceptance remains open.
+**Audit status:** Static cohesion complete. Full Static Audit, Meta-Chain release staging, and Windows sync executable PR build all passed on cohesion branch commit `16bebb38`. Forge runtime acceptance remains open.
 
 ## Findings from baseline inspection
 
@@ -58,9 +58,9 @@
 - The native kernel's unsupported array `Default` derive was replaced with an explicit implementation and regression test.
 
 ### Current-branch CI evidence
-- **Full Static Audit #103** (`47064734586`) passed on `11bd034`: Rust formatting, Meta-Chain Clippy/tests/audit, offline validator formatting/tests/repository scan, native-kernel formatting/tests, Biome, and Taplo.
-- **Meta-Chain Rust QA #100** (`47064734578`) passed on `11bd034`: Rust tests, release staging, and generated artifact upload.
-- **Build Bureaucracy Sync EXE #29** (`47064734591`) passed on `11bd034`: Windows PowerShell 5.1 parser check and C# launcher build. Publishing was correctly skipped for the pull request.
+- **Full Static Audit #109** (`47065587368`) passed on `16bebb38`: Rust formatting, Meta-Chain Clippy/tests/audit, offline validator formatting/tests/repository scan, native-kernel formatting/tests, Biome, and Taplo.
+- **Meta-Chain Rust QA #106** (`47065587249`) passed on `16bebb38`: Rust tests, release staging, and generated artifact upload.
+- **Build Bureaucracy Sync EXE #35** (`47065587177`) passed on `16bebb38`: Windows PowerShell 5.1 parser check and C# launcher build. Publishing was correctly skipped for the pull request.
 - These runs verify static/build coherence only. They do not establish Minecraft runtime behavior or release readiness.
 
 ## Remaining runtime acceptance
