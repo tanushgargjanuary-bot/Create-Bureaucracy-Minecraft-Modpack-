@@ -474,6 +474,13 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
         .get("recipes")
         .and_then(|value| value.as_array())
         .ok_or("manifest has no recipes array")?;
+    if recipes.len() != 65 {
+        return Err(format!(
+            "recipe manifest contains {} entries; expected 65 canonical recipes",
+            recipes.len()
+        )
+        .into());
+    }
     let chapter_one = recipes
         .iter()
         .filter(|recipe| recipe.get("chapter").and_then(|value| value.as_u64()) == Some(1))
