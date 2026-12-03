@@ -121,4 +121,14 @@ Passing Rust/JavaScript/TOML static checks proves repository consistency only. I
 - Third-party GitHub Actions are SHA-pinned. Latest Semgrep CE scan reported zero findings; CodeQL Actions and JavaScript/TypeScript jobs passed, Rust analysis is still running.
 - Windows sync CI runs PowerShell 5.1 parser validation, PSScriptAnalyzer 1.25.0, and launcher compilation. No PSScriptAnalyzer errors; expected style and API-design warnings remain.
 - Save ZIPs are first written to a temporary file and only published after successful compression; an active Java process triggers a consistency warning.
-- Latest Full Static Audit is still running after the KubeJS callback lint corrections.
+- Previous verified source snapshot `4a10be96d1f72e1878b43925146182ffe64437aa` passed Full Static Audit, Meta-Chain QA, Security and Code Review, and Windows sync EXE build. The subsequent late-game contract changes require fresh CI on the new head.
+
+
+## Late-game recipe and Corporate Hierarchy contracts
+
+- Static audit now locks 18 Chapter 4–9 and management manifest recipe contracts: Chapter 4 pressing/splashing, Chapter 5 track sequence, Chapter 6 64:1 ore/ration freight and book assembly, Chapter 7 alloy pallet round-trip, Chapter 8 fuel pallet round-trip, Chapter 9 four-loop Monument Core, and all five corporate management recipes.
+- Sequenced assembly checks enforce transitional item, loop count, stage order, per-stage machine, and exact stage inputs; these are source/manifest guarantees, not a substitute for Create runtime serialization or assembly tests.
+- Management recipe checks enforce Crew Boss and Department Manager credential returns, Regional Governor Commission return, VP Council Charter return, and Sovereign CEO Decree return.
+- Corporate Hierarchy static checks lock seven rung order, cross-chapter prerequisites, costs, reward credentials, the Regional Governor elevated-permission command, and all seven repeatable paper reissues.
+- Canonical Corporate Hierarchy coin tasks are 500, 2,500, 15,000, and 50,000 City Coins. The previously recorded 25,000 / 50,000 / 100,000 figures were stale backlog text; the static audit now guards the current canonical values. Earning rate and player-facing balance remain open.
+- Runtime acceptance remains open for recipe reloads, Create assembly consumption/catalyst returns, FTB Quests Edit Mode, FTB Chunks command semantics, and real-world progression playability.
