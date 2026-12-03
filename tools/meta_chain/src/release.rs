@@ -84,6 +84,29 @@ fn hash_file(path: &Path) -> ToolResult<LocalMod> {
     })
 }
 
+fn require_installed_mods(mods_dir: Option<&Path>) -> ToolResult<Vec<LocalMod>> {
+    let directory = mods_dir.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "release staging requires an explicit installed mods directory containing at least one JAR",
+        )
+    })?;
+    if !directory.is_dir() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("installed mods path is not a directory: {}", directory.display()),
+        ).into());
+    }
+    let mods = collect_mods(Some(directory))?;
+    if mods.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("release staging refused: no installed mod JARs found in {}", directory.display()),
+        ).into());
+    }
+    Ok(mods)
+}
+
 fn collect_mods(mods_dir: Option<&Path>) -> ToolResult<Vec<LocalMod>> {
     let Some(directory) = mods_dir else { return Ok(Vec::new()); };
     if !directory.exists() {
@@ -171,19 +194,7 @@ fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Va
 }
 
 pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
-    let mods_path = mods_dir.ok_or(
-        "release staging requires an explicit installed mods directory containing at least one JAR",
-    )?;
-    if !mods_path.is_dir() {
-        return Err(format!("installed mods path is not a directory: {}", mods_path.display()).into());
-    }
-    let mods = collect_mods(Some(mods_path))?;
-    if mods.is_empty() {
-        return Err(format!(
-            "release staging refused: no installed mod JARs found in {}",
-            mods_path.display()
-        ).into());
-    }
+    let mods = require_installed_mods(mods_dir)?;
     println!("[Release] Found {} local mod JAR(s) for Modrinth resolution.", mods.len());
 
     let dist_root = repo_root.join("dist");
@@ -271,7 +282,7 @@ mod tests {
 
     #[test]
     fn release_staging_requires_an_explicit_mods_directory() {
-        let error = run(Path::new("."), None).unwrap_err().to_string();
+        let error = require_installed_mods(None).unwrap_err().to_string();
         assert!(error.contains("requires an explicit installed mods directory"));
     }
 
@@ -283,7 +294,7 @@ mod tests {
         ));
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
-        let error = run(Path::new("."), Some(&directory)).unwrap_err().to_string();
+        let error = require_installed_mods(Some(&directory)).unwrap_err().to_string();
         assert!(error.contains("no installed mod JARs found"));
         fs::remove_dir_all(directory).unwrap();
     }
