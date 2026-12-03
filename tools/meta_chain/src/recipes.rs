@@ -216,6 +216,7 @@ fn normalize_manifest_item(value: &str) -> String {
     value.to_owned()
 }
 
+// The runtime manifest loader remains authoritative for full recipes; this helper intentionally skips inputs beyond the fixed three-slot LUT.
 fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
     let path = repo_root.join("config/bureaucracy/recipes_manifest.json");
     let manifest: RecipeManifest = serde_json::from_str(&fs::read_to_string(path)?)?;
