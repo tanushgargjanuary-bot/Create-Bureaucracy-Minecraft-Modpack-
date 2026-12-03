@@ -118,7 +118,7 @@ Static CI success is not runtime acceptance. Do not tag or describe the project 
 - **Rustfmt** — formatting checks are read-only and apply to Meta-Chain, offline validator, and native kernel.
 - **Clippy** — runs with `-D warnings` on all three Rust crates; all three passed in Full Static Audit on current head `0c5655e`. The test-module ordering issue was corrected and the raw-pointer FFI signature hardened.
 - **Taplo** — TOML validation passed in Full Static Audit on current head `0c5655e`.
-- **Semgrep Community Edition 1.188.0** — on current head `0c5655e`, ran 276 rules across 83 files and reported **0 findings (0 blocking)**; SARIF artifact uploaded successfully.
+- **Semgrep Community Edition 1.188.0** — on `ee5f025`, ran 276 rules across 83 files and reported **0 findings (0 blocking)**; SARIF artifact uploaded successfully. A follow-up review found its exit status was informational by default, so the workflow now uses `--error` and pins `semgrep==1.188.0` to make future findings fail CI.
 - **GitHub CodeQL** — configured for GitHub Actions, JavaScript/TypeScript, and Rust. All three analyses completed successfully on current head `0c5655e`; each uploaded SARIF to GitHub. The GitHub Code Scanning alert inventory was not independently queried, so workflow success is not represented as a zero-alert result.
 - **PSScriptAnalyzer 1.25.0** — on current validation snapshot, completed with zero errors. After adding a UTF-8 BOM for Windows PowerShell 5.1, the remaining 18 warnings are style/API-design advisories (`Write-Host`, `ShouldProcess`, singular noun naming).
 - **Windows PowerShell 5.1 parser and sync EXE build** — passed on current head `0c5655e`; PSScriptAnalyzer is part of that workflow and returned zero errors.
