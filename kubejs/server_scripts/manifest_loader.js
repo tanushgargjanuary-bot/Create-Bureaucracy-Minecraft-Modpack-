@@ -14,9 +14,19 @@ ServerEvents.recipes(event => {
     return
   }
 
+  const registeredIds = new Set()
   manifest.recipes.forEach(recipe => {
     if (!recipe || !recipe.id || !BUREAUCRACY_MANIFEST_MACHINES.has(recipe.machine)) {
       console.error('[Bureaucracy Manifest] Skipping malformed recipe entry.')
+      return
+    }
+    if (registeredIds.has(recipe.id)) {
+      console.error('[Bureaucracy Manifest] Duplicate recipe ID ' + recipe.id + '; skipping duplicate registration.')
+      return
+    }
+    registeredIds.add(recipe.id)
+    if (!Number.isInteger(recipe.chapter) || recipe.chapter < 1 || recipe.chapter > 9) {
+      console.error('[Bureaucracy Manifest] ' + recipe.id + ' has an invalid chapter.')
       return
     }
 
@@ -48,9 +58,12 @@ ServerEvents.recipes(event => {
         if (recipe.heated) registered.heated()
         break
       }
-      case 'compacting':
-        registered = event.recipes.create.compacting(outputs, inputs)
+      case 'compacting': {
+        const compactingInputs = inputs.slice()
+        if (recipe.catalyst) compactingInputs.push(recipe.catalyst)
+        registered = event.recipes.create.compacting(outputs, compactingInputs)
         break
+      }
       case 'sequenced_assembly': {
         if (!recipe.transitional_item || !Array.isArray(recipe.sequence) || recipe.sequence.length === 0) {
           console.error('[Bureaucracy Manifest] ' + recipe.id + ' lacks sequence/transitional_item.')
