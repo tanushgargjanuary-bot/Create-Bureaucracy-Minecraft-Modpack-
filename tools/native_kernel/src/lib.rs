@@ -3,7 +3,7 @@
 //! The caller owns the memory. A future JNI adapter may obtain the address of a
 //! Java DirectByteBuffer and pass it here; this crate does not implement JNI.
 
-use std::mem::{align_of, size_of};
+use std::mem::size_of;
 
 /// Cache-line-sized node for independently scheduled supply-grid workers.
 /// Array elements occupy distinct 64-byte cache lines on supported targets.
