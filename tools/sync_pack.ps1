@@ -364,6 +364,8 @@ function Invoke-PostSyncValidation {
     $unauthorized=@()
     $kube=Join-Path $InstancePath "kubejs"
     if (Test-Path -LiteralPath $kube -PathType Container) {
+        $forbiddenSweeper = @(Get-ChildItem -LiteralPath $kube -Filter "entity_sweeper.js" -File -Recurse)
+        if ($forbiddenSweeper.Count -gt 0) { throw ("Global entity/item sweeper script(s) are forbidden: " + (($forbiddenSweeper | ForEach-Object { $_.FullName }) -join "; ")) }
         foreach ($file in (Get-ChildItem -LiteralPath $kube -Filter "*.js" -File -Recurse)) {
             $code=Remove-JavaScriptCommentsAndStrings ([System.IO.File]::ReadAllText($file.FullName))
             if ($code -match '\b(LevelEvents|PlayerEvents|ServerEvents)\s*\.\s*tick\b|\bTickEvents\b') { $unauthorized += $file.FullName }
