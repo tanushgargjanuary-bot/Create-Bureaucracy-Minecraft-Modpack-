@@ -742,6 +742,471 @@ fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
     Ok(())
 }
 
+
+fn recipe_string_list(recipe: &serde_json::Value, id: &str, field: &str) -> ToolResult<Vec<String>> {
+    let values = recipe
+        .get(field)
+        .and_then(|value| value.as_array())
+        .ok_or_else(|| format!("{id}: {field} must be an array"))?;
+    values
+        .iter()
+        .enumerate()
+        .map(|(index, value)| {
+            value
+                .as_str()
+                .map(str::to_owned)
+                .ok_or_else(|| format!("{id}: {field}[{index}] must be a string").into())
+        })
+        .collect()
+}
+
+fn check_recipe_contract(
+    recipes: &[serde_json::Value],
+    id: &str,
+    chapter: u64,
+    machine: &str,
+    inputs: &[&str],
+    outputs: &[&str],
+) -> ToolResult<()> {
+    let recipe = recipe_by_id(recipes, id)?;
+    if recipe.get("chapter").and_then(|value| value.as_u64()) != Some(chapter)
+        || recipe.get("machine").and_then(|value| value.as_str()) != Some(machine)
+    {
+        return Err(format!("{id}: expected Chapter {chapter} {machine} recipe").into());
+    }
+    let actual_inputs = recipe_string_list(recipe, id, "inputs")?;
+    let actual_outputs = recipe_string_list(recipe, id, "outputs")?;
+    let expected_inputs = inputs.iter().map(|value| (*value).to_owned()).collect::<Vec<_>>();
+    let expected_outputs = outputs.iter().map(|value| (*value).to_owned()).collect::<Vec<_>>();
+    if actual_inputs != expected_inputs || actual_outputs != expected_outputs {
+        return Err(format!(
+            "{id}: recipe inputs/outputs changed; expected {expected_inputs:?} -> {expected_outputs:?}, got {actual_inputs:?} -> {actual_outputs:?}"
+        )
+        .into());
+    }
+    Ok(())
+}
+
+fn check_sequenced_recipe_contract(
+    recipes: &[serde_json::Value],
+    id: &str,
+    chapter: u64,
+    inputs: &[&str],
+    outputs: &[&str],
+    loops: u64,
+    transitional_item: &str,
+    expected_steps: &[(&str, &[&str])],
+) -> ToolResult<()> {
+    check_recipe_contract(
+        recipes,
+        id,
+        chapter,
+        "sequenced_assembly",
+        inputs,
+        outputs,
+    )?;
+    let recipe = recipe_by_id(recipes, id)?;
+    if recipe.get("loops").and_then(|value| value.as_u64()) != Some(loops)
+        || recipe
+            .get("transitional_item")
+            .and_then(|value| value.as_str())
+            != Some(transitional_item)
+    {
+        return Err(format!(
+            "{id}: expected {loops} loops and transitional item {transitional_item}"
+        )
+        .into());
+    }
+    let steps = recipe
+        .get("sequence")
+        .and_then(|value| value.as_array())
+        .ok_or_else(|| format!("{id}: sequence must be an array"))?;
+    if steps.len() != expected_steps.len() {
+        return Err(format!(
+            "{id}: expected {} sequence steps, found {}",
+            expected_steps.len(),
+            steps.len()
+        )
+        .into());
+    }
+    for (index, (step, (expected_machine, expected_inputs))) in
+        steps.iter().zip(expected_steps).enumerate()
+    {
+        let machine = step.get("machine").and_then(|value| value.as_str());
+        let actual_inputs = recipe_string_list(step, id, "inputs")?;
+        let expected_inputs = expected_inputs
+            .iter()
+            .map(|value| (*value).to_owned())
+            .collect::<Vec<_>>();
+        if machine != Some(*expected_machine) || actual_inputs != expected_inputs {
+            return Err(format!(
+                "{id}: sequence step {index} expected {expected_machine} {expected_inputs:?}, got {machine:?} {actual_inputs:?}"
+            )
+            .into());
+        }
+    }
+    Ok(())
+}
+
+fn check_recipe_catalyst(
+    recipes: &[serde_json::Value],
+    id: &str,
+    expected_catalyst: &str,
+) -> ToolResult<()> {
+    let recipe = recipe_by_id(recipes, id)?;
+    if recipe.get("catalyst").and_then(|value| value.as_str()) != Some(expected_catalyst) {
+        return Err(format!("{id}: expected catalyst {expected_catalyst}").into());
+    }
+    Ok(())
+}
+
+fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize> {
+    let manifest: serde_json::Value = serde_json::from_str(&fs::read_to_string(
+        repo_root.join("config/bureaucracy/recipes_manifest.json"),
+    )?)?;
+    let recipes = manifest
+        .get("recipes")
+        .and_then(|value| value.as_array())
+        .ok_or("manifest has no recipes array")?;
+
+    // Chapter 4: the manifest remains the sole owner of the two custom processing recipes.
+    check_recipe_contract(
+        recipes,
+        "ch4_steam_press",
+        4,
+        "pressing",
+        &["create:andesite_alloy"],
+        &["create:iron_sheet"],
+    )?;
+    check_recipe_contract(
+        recipes,
+        "ch4_splashing",
+        4,
+        "splashing",
+        &["minecraft:gravel"],
+        &["minecraft:flint"],
+    )?;
+
+    // Chapter 5: one track recipe consumes one slab and a nugget per looped sequence.
+    check_sequenced_recipe_contract(
+        recipes,
+        "ch5_track",
+        5,
+        &["minecraft:smooth_stone_slab", "minecraft:iron_nugget"],
+        &["8x create:track"],
+        1,
+        "minecraft:smooth_stone_slab",
+        &[
+            ("deploying", &["minecraft:smooth_stone_slab", "minecraft:iron_nugget"]),
+            ("deploying", &["minecraft:smooth_stone_slab", "minecraft:iron_nugget"]),
+            ("pressing", &["minecraft:smooth_stone_slab"]),
+        ],
+    )?;
+
+    // Chapter 6: freight packing and unpacking must conserve their 64-item payloads.
+    check_recipe_contract(
+        recipes,
+        "ch6_ore_crate_pack",
+        6,
+        "compacting",
+        &["64x minecraft:raw_iron"],
+        &["kubejs:sealed_ore_crate"],
+    )?;
+    check_recipe_contract(
+        recipes,
+        "ch6_ore_crate_unpack",
+        6,
+        "cutting",
+        &["kubejs:sealed_ore_crate"],
+        &["64x minecraft:raw_iron"],
+    )?;
+    check_recipe_contract(
+        recipes,
+        "ch6_ration_pack",
+        6,
+        "compacting",
+        &["64x minecraft:bread"],
+        &["kubejs:sealed_ration_crate"],
+    )?;
+    check_recipe_contract(
+        recipes,
+        "ch6_ration_unpack",
+        6,
+        "cutting",
+        &["kubejs:sealed_ration_crate"],
+        &["64x minecraft:bread"],
+    )?;
+    check_sequenced_recipe_contract(
+        recipes,
+        "ch6_books",
+        6,
+        &["minecraft:leather", "minecraft:paper"],
+        &["2x minecraft:book"],
+        1,
+        "minecraft:leather",
+        &[
+            ("deploying", &["minecraft:leather", "minecraft:paper"]),
+            ("deploying", &["minecraft:leather", "minecraft:paper"]),
+            ("pressing", &["minecraft:leather"]),
+        ],
+    )?;
+
+    // Chapter 7 and 8 pallet pairs must round-trip their exact bulk inputs.
+    check_recipe_contract(
+        recipes,
+        "ch7_alloy_pallet",
+        7,
+        "compacting",
+        &["32x create:brass_ingot", "32x create:sturdy_sheet"],
+        &["kubejs:industrial_alloy_pallet"],
+    )?;
+    check_recipe_contract(
+        recipes,
+        "ch7_alloy_unpack",
+        7,
+        "cutting",
+        &["kubejs:industrial_alloy_pallet"],
+        &["32x create:brass_ingot", "32x create:sturdy_sheet"],
+    )?;
+    check_recipe_contract(
+        recipes,
+        "ch8_fuel_pallet",
+        8,
+        "compacting",
+        &["32x minecraft:coal_block", "32x minecraft:dried_kelp_block"],
+        &["kubejs:solid_fuel_pallet"],
+    )?;
+    check_recipe_contract(
+        recipes,
+        "ch8_fuel_unpack",
+        8,
+        "cutting",
+        &["kubejs:solid_fuel_pallet"],
+        &["32x minecraft:coal_block", "32x minecraft:dried_kelp_block"],
+    )?;
+
+    // Chapter 9: the final monument core is a four-loop, four-stage assembly.
+    check_sequenced_recipe_contract(
+        recipes,
+        "ch9_monument_core",
+        9,
+        &[
+            "create:railway_casing",
+            "kubejs:industrial_alloy_pallet",
+            "kubejs:solid_fuel_pallet",
+            "create:precision_mechanism",
+        ],
+        &["kubejs:capital_monument_core"],
+        4,
+        "create:railway_casing",
+        &[
+            ("deploying", &["create:railway_casing", "kubejs:industrial_alloy_pallet"]),
+            ("deploying", &["create:railway_casing", "kubejs:solid_fuel_pallet"]),
+            ("deploying", &["create:railway_casing", "create:precision_mechanism"]),
+            ("pressing", &["create:railway_casing"]),
+        ],
+    )?;
+
+    // The corporate management recipes retain their credentials as returned catalysts.
+    check_recipe_contract(
+        recipes,
+        "mgmt_crew_ration_unpack",
+        2,
+        "mixing",
+        &["kubejs:sealed_ration_crate"],
+        &["64x minecraft:bread", "8x minecraft:cooked_beef", "kubejs:crew_boss_badge"],
+    )?;
+    check_recipe_catalyst(recipes, "mgmt_crew_ration_unpack", "kubejs:crew_boss_badge")?;
+
+    check_recipe_contract(
+        recipes,
+        "mgmt_department_ration_unpack",
+        3,
+        "mixing",
+        &["kubejs:sealed_ration_crate"],
+        &["64x minecraft:bread", "8x minecraft:cooked_beef", "kubejs:dept_manager_seal"],
+    )?;
+    check_recipe_catalyst(
+        recipes,
+        "mgmt_department_ration_unpack",
+        "kubejs:dept_manager_seal",
+    )?;
+
+    check_recipe_contract(
+        recipes,
+        "mgmt_provincial_imports",
+        5,
+        "mixing",
+        &["kubejs:sealed_ration_crate", "16x kubejs:city_coin"],
+        &[
+            "2x kubejs:sealed_ore_crate",
+            "kubejs:provincial_tribute",
+            "kubejs:regional_governor_commission",
+        ],
+    )?;
+    check_recipe_catalyst(
+        recipes,
+        "mgmt_provincial_imports",
+        "kubejs:regional_governor_commission",
+    )?;
+
+    check_recipe_contract(
+        recipes,
+        "mgmt_vp_executive_tribute",
+        7,
+        "compacting",
+        &["4x kubejs:provincial_tribute"],
+        &[
+            "kubejs:industrial_alloy_pallet",
+            "128x kubejs:city_coin",
+            "kubejs:vp_council_charter",
+        ],
+    )?;
+    check_recipe_catalyst(
+        recipes,
+        "mgmt_vp_executive_tribute",
+        "kubejs:vp_council_charter",
+    )?;
+
+    check_sequenced_recipe_contract(
+        recipes,
+        "mgmt_sovereign_fuel_assembly",
+        9,
+        &["kubejs:provincial_tribute"],
+        &["kubejs:solid_fuel_pallet", "kubejs:sovereign_ceo_decree"],
+        1,
+        "kubejs:provincial_tribute",
+        &[
+            ("deploying", &["kubejs:provincial_tribute", "kubejs:sovereign_ceo_decree"]),
+            ("deploying", &["kubejs:provincial_tribute", "kubejs:city_coin"]),
+            ("pressing", &["kubejs:provincial_tribute"]),
+        ],
+    )?;
+    check_recipe_catalyst(
+        recipes,
+        "mgmt_sovereign_fuel_assembly",
+        "kubejs:sovereign_ceo_decree",
+    )?;
+
+    Ok(18)
+}
+
+fn quest_block<'a>(markdown: &'a str, slug: &str) -> ToolResult<&'a str> {
+    markdown
+        .split("### @")
+        .find(|block| block.starts_with(slug))
+        .ok_or_else(|| format!("canonical quests are missing {slug}").into())
+}
+
+fn require_quest_lines(slug: &str, block: &str, required: &[&str]) -> ToolResult<()> {
+    for line in required {
+        if !block.lines().any(|actual| actual.trim() == *line) {
+            return Err(format!("{slug}: missing canonical quest line: {line}").into());
+        }
+    }
+    Ok(())
+}
+
+fn check_corporate_quest_contract(markdown: &str) -> ToolResult<usize> {
+    let rungs = [
+        (
+            "corp:rung_1_solo_founder",
+            &["task: minecraft:bread x 16", "reward: minecraft:emerald x 8", "reward: minecraft:bread x 16"][..],
+        ),
+        (
+            "corp:rung_2_crew_boss",
+            &[
+                "requires: @corp:rung_1_solo_founder, @ch2:hamlet_22",
+                "task: minecraft:bread x 128",
+                "task: minecraft:oak_planks x 64",
+                "reward: kubejs:crew_boss_badge x 1",
+            ][..],
+        ),
+        (
+            "corp:rung_3_department_manager",
+            &[
+                "requires: @corp:rung_2_crew_boss, @ch3:town_22",
+                "task: kubejs:city_coin x 500",
+                "task: minecraft:bread x 256",
+                "reward: kubejs:dept_manager_seal x 1",
+            ][..],
+        ),
+        (
+            "corp:rung_4_plant_director",
+            &[
+                "requires: @corp:rung_3_department_manager, @ch4:factory_22",
+                "task: create:precision_mechanism x 32",
+                "task: create:stockpile_switch x 4",
+                "reward: kubejs:plant_director_warrant x 1",
+            ][..],
+        ),
+        (
+            "corp:rung_5_regional_governor",
+            &[
+                "requires: @corp:rung_4_plant_director, @ch5:railway_22",
+                "task: kubejs:city_coin x 2500",
+                "task: kubejs:sealed_ration_crate x 16",
+                "reward: kubejs:regional_governor_commission x 1",
+                "command: /ftbchunks admin extra_force_load_chunks @p add 8",
+                "elevate_perms: true",
+            ][..],
+        ),
+        (
+            "corp:rung_6_vp_council",
+            &[
+                "requires: @corp:rung_5_regional_governor, @ch7:metropolis_22",
+                "task: kubejs:city_coin x 15000",
+                "task: kubejs:provincial_tribute x 32",
+                "reward: kubejs:vp_council_charter x 1",
+            ][..],
+        ),
+        (
+            "corp:rung_7_sovereign_ceo",
+            &[
+                "requires: @corp:rung_6_vp_council, @ch9:capital_22",
+                "task: kubejs:city_coin x 50000",
+                "task: kubejs:provincial_tribute x 64",
+                "reward: kubejs:sovereign_ceo_decree x 1",
+            ][..],
+        ),
+    ];
+    let mut previous_position = 0usize;
+    for (slug, required) in rungs {
+        let block = quest_block(markdown, slug)?;
+        require_quest_lines(slug, block, required)?;
+        let position = markdown
+            .find(&format!("### @{slug}"))
+            .ok_or_else(|| format!("canonical quests are missing {slug}"))?;
+        if position < previous_position {
+            return Err("Corporate Hierarchy rungs are not ordered from Founder to Sovereign CEO".into());
+        }
+        previous_position = position;
+    }
+
+    let reissues = [
+        ("corp:reissue_crew_boss", "kubejs:crew_boss_badge"),
+        ("corp:reissue_department_manager", "kubejs:dept_manager_seal"),
+        ("corp:reissue_plant_director", "kubejs:plant_director_warrant"),
+        ("corp:reissue_regional_governor", "kubejs:regional_governor_commission"),
+        ("corp:reissue_vp_council", "kubejs:vp_council_charter"),
+        ("corp:reissue_sovereign_ceo", "kubejs:sovereign_ceo_decree"),
+        ("corp:reissue_founder_charter", "kubejs:stamped_charter"),
+    ];
+    for (slug, credential) in reissues {
+        let block = quest_block(markdown, slug)?;
+        require_quest_lines(
+            slug,
+            block,
+            &[
+                "task: minecraft:paper x 1",
+                &format!("reward: {credential} x 1"),
+                "repeatable: true",
+            ],
+        )?;
+    }
+    Ok(14)
+}
+
 fn check_quest_ids(repo_root: &Path) -> ToolResult<usize> {
     let dir = repo_root.join("config/ftbquests/quests/chapters");
     let mut ids = BTreeMap::<String, String>::new();
