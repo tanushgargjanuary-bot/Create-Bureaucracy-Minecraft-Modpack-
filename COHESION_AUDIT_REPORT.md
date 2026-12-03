@@ -3,7 +3,7 @@
 **Audit procedure:** `COHESION_PROCESS_PROMPT.md`  
 **Branch:** `cohesion/full-repository-audit`  
 **Baseline commit:** `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
-**Audit status:** Static cohesion complete. On CI-validated cohesion commit `146ceb9022d133e7fdf60abd8ecffc30bca7feb8`, Full Static Audit #123, Meta-Chain QA #120, and Windows sync executable build #49 passed. Release staging was skipped because no installed mod JARs were supplied; Forge runtime acceptance remains open.
+**Audit status:** Earlier static cohesion checks passed on `146ceb9022d133e7fdf60abd8ecffc30bca7feb8`. A follow-up implementation batch now consolidates first-join onboarding, adds `/bureaucracy_bench verify_all`, and corrects adaptive-memory `OptionInstance()` accessors. CI for this newer batch is pending. Release staging was skipped because no installed mod JARs were supplied; Forge runtime acceptance remains open.
 
 ## Findings from baseline inspection
 
@@ -91,3 +91,13 @@ These are scope/status findings, not claims that the features have been complete
 - Real mod inventory, Modrinth resolution, CurseForge identifiers and import testing.
 
 Static CI success is not runtime acceptance. Do not tag or describe the project as release-ready while these checks remain open.
+
+
+## Follow-up implementation batch — 2026-12-03
+
+| ID | Severity | Finding | Correction / remaining acceptance |
+|---|---|---|---|
+| C-019 | Medium | First-join onboarding was split between `starter_kit.js` and `auto_setup.js`; the requested FTB Quests book and emerald starter items were absent. | Centralize the requested cold-open kit in `auto_setup.js` under `bureaucracy_starter_given`; retain `starter_kit.js` as a non-executing compatibility placeholder. Verify fresh-world delivery and idempotency in Forge. |
+| C-020 | Medium | `/bureaucracy_bench verify_all` was absent despite the specification requiring a runtime integrity entry point. | Add operator-only checks for the 21 core custom items, custom item references in the recipe manifest, nine generated schematic NBT files, eleven generated FTB Quests chapter files, and FTB Quests mod presence. This checks artifact presence, not live quest progression or Create physics. |
+| C-021 | Medium | Adaptive memory read Minecraft `OptionInstance` options as fields rather than method accessors. | Change to `renderDistance()`, `simulationDistance()`, and `entityDistanceScaling()` accessors. Confirm exact behavior in the installed Forge client. |
+| C-022 | High | The uploaded prompt requested a global item/entity sweeper using `ServerEvents.tick`, directly conflicting with `_RULES.md`'s prohibition on gameplay tick polling and global item deletion. | Intentionally do not implement the sweeper; retain Clumps and the narrow allowlist-only disposal design. |
