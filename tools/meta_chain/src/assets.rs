@@ -152,7 +152,7 @@ mod tests {
     #[test]
     fn generated_icons_are_transparent_16_by_16_png_sources() {
         let image = draw_icon("sovereign_ceo_decree");
-        assert_eq!(image.dimensions(), (16, 16));
+        assert_eq!((image.width(), image.height()), (16, 16));
         assert_eq!(image.get_pixel(0, 0).0[3], 0);
         assert!(image.pixels().any(|pixel| pixel.0[3] == 255));
     }
