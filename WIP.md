@@ -337,8 +337,8 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Normalize management manifest catalysts; provincial imports use Regional Governor Commission only, returned in outputs.
 - [x] Add City Coin as a deployed input in Sovereign CEO sequenced assembly and return the CEO Decree.
 - [x] Align FancyMenu title metadata with the requested v3 `layout_meta` / `renderorder` fields.
-- [x] Complete GitHub Actions Full Static Audit through Clippy, tests, Meta-Chain audit, Biome, and Taplo (run #29; code commit `be03e913`).
-- [x] Meta-Chain release build and artifact upload passed in GitHub Actions run #42 (`47044067306`, commit `8471718`).
+- [x] Historical baseline: Full Static Audit #29 passed Clippy, tests, Meta-Chain audit, Biome, and Taplo (pre-cohesion commit `be03e913`).
+- [x] Historical baseline: Meta-Chain Rust QA #42 passed release staging and artifact upload (`47044067306`, pre-cohesion commit `8471718`).
 - [ ] Generate per-manifest-entry physical Create schematics and BOM; current nine assets remain chunk-aligned structural layout templates, not working contraptions.
 - [ ] Implement `/bureaucracy_bench verify_all` only after exact StructureTemplateManager and inventory-inspection APIs are verified against installed KubeJS/Forge; do not fake physics results.
 - [ ] Verify the FTB Chunks +8 command reward, Create catalyst return, recipe reload, and FTB Quests Group 2 rendering in-game.
@@ -348,7 +348,4 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 
 **Constraint decisions:** Do not implement the global item-drop sweeper because `_RULES.md` prohibits aggressive global item despawn. Keep the repository-mandated 16x16 / 32x32 chunk-aligned blueprint footprints rather than the conflicting 16x6x10 master-spec dimensions. Do not claim `v1.0.0-audited-release-ready` until all remaining static and runtime checks pass.
 
-**CI evidence:** Meta-Chain Rust QA run #42 passed formatting, unit tests, release staging, and artifact upload. Full Static Audit run #29 completed successfully, including Rust formatting, Clippy, tests, Meta-Chain audit, Biome, and Taplo. Run #29 audited code commit `be03e913`; the current `main` head is a subsequent documentation-only commit. These are static/build checks, not Forge runtime validation.
-
-**Verified CI runs:** Full Static Audit #29 (`47044284322`) passed all jobs; Meta-Chain Rust QA #42 (`47044067306`) passed unit tests, release staging, and artifact upload. Runtime Forge/Create/FTB Quests/FancyMenu validation remains outstanding.
-
+**Historical CI baseline (pre-cohesion):** Meta-Chain Rust QA #42 (`47044067306`) passed formatting, tests, release staging, and artifact upload. Full Static Audit #29 (`47044284322`) passed formatting, Clippy, tests, Meta-Chain audit, Biome, and Taplo on code commit `be03e913`. These runs predate the current repository-wide cohesion branch and do not validate its changes. See `COHESION_AUDIT_REPORT.md` and the current pull-request checks for current validation. Forge/Create/FTB Quests/FancyMenu runtime acceptance remains outstanding.
