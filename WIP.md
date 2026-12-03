@@ -130,7 +130,9 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Build and inspect the release cdylib for each target OS/architecture before any JNI integration.
 - [ ] Implement and review the future Forge JNI bridge, including direct-buffer lifetime, pointer bounds, synchronization, native library loading, and failure handling.
 - [ ] Verify availability and compatibility of Radium Reforged, Recipe Essentials, and LinearReader for Minecraft 1.20.1 Forge.
-- [ ] Benchmark Windows timer resolution, dynamic tick, CPMINCORES, and javaw.exe GPU settings individually; record rollback values and reject regressions.## Meta-Chain Rust Pre-Flight Toolchain
+- [ ] Benchmark Windows timer resolution, dynamic tick, CPMINCORES, and javaw.exe GPU settings individually; record rollback values and reject regressions.
+
+## Meta-Chain Rust Pre-Flight Toolchain
 - [x] Create the `tools/meta_chain` Rust package with the specified image, serde, serde_json, walkdir, and rayon dependencies.
 - [x] Add the VRAM Squasher: recursively scan `kubejs/assets/` and `resourcepacks/`, resize PNGs exceeding 64px in either dimension with Nearest filtering, and overwrite originals.
 - [x] Add the static Recipe LUT generator at `kubejs/server_scripts/generated_recipe_lut.js`.
@@ -183,7 +185,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Validate the recipe reload and confirm the license remains in the crafting grid after crafting in Forge 1.20.1.
 - [ ] Validate Chapter 4 SNBT in FTB Quests Edit Mode; confirm every item ID and reward is available in the installed Create build.
 - [ ] Confirm whether the Steam Engine task can enforce a Level 9 assembled engine; current item task checks possession of a Steam Engine item, not its assembled structure/level.
-- [ ] Confirm the Precision Mechanism quest's Sequenced Assembly subtitle matches the actual installed Create recipe and its required steps.
+- [x] Supersede obsolete Precision Mechanism quest subtitle check: the current canonical 227-quest Markdown source and generated quest localization contain no Precision Mechanism quest/subtitle to validate. Re-open only if a dedicated quest is added.
 
 
 ## Chapter 5 — Railway Boom
@@ -470,3 +472,23 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - Chapter 1 five-worker food/upkeep design is documented in `CHAPTER1_WORKER_FOOD_LOOP.md`. It uses Villager Workers/Recruits native Crop Farm and Storage Area upkeep; it adds no KubeJS worker AI. Exact installed mod versions, consumption rates, food-strike/resume behaviour and five-worker throughput remain unverified.
 - Chapter 2 water-wheel/agriculture baseline is documented in `CHAPTER2_AGRICULTURE_BASELINE.md`. Nine canonical quest item tasks, generated Chapter 2 SNBT tasks and the changed Plough objective localization are synchronized. Meta-Chain statically checks source/generated/localization parity.
 - The 25 original unchecked acceptance entries were reviewed. Runtime-, JAR-, FTB Quests Edit Mode-, multiplayer-, schematic- and target-host-dependent entries remain unchecked. Do not close them using source edits or CI status.
+
+
+## Backlog batch 26–50 — implementation record
+
+The implementation choices, public compatibility sources, changed files and acceptance limits are recorded in `BATCH_26_50_EXECUTION_LOG.md`.
+
+Source-level changes in this batch:
+- Added explicit Meta-Chain `cargo check --all-targets` to Full Static Audit.
+- Added disposable Meta-Chain generation review CI. It captures generated diffs and changed-tree content from an ephemeral checkout; it does not modify the PR.
+- Added Windows x64 and Linux x64 release cdylib builds and symbol/architecture checks. The Windows job is still the relevant acceptance gate until it passes.
+- Aligned 20 Chapter 4–6 quest item/count requirements with their named Create/freight/book milestones and added a Rust source/generated/localization parity contract.
+- Corrected the optional Tom's Storage terminal item ID to `toms_storage:storage_terminal` and added a static guard for the current ID and optional-mod check.
+- Public availability research was recorded for Radium Re-Reforged, Recipe Essentials and LinearReader; compatibility with the installed pack remains unverified.
+
+Deferrals and runtime boundaries:
+- JNI remains **deferred** until Chapter 6 profiling proves a measurable bottleneck, as required by `_RULES.md`. Do not add Java/native/KubeJS bridge code before that evidence and approval.
+- The recipe LUT remains a helper and is not wired into live recipe execution.
+- CPU/IRQ affinity, Windows timer/GPU tuning, GraalVM/AppCDS flags, LinearReader world conversion, mod compatibility, FTB Quests Edit Mode, Forge recipe reloads, freight stations/chunk boundaries, Edict effects, and manual visual review of generated assets remain open.
+- The Steam Engine quest now checks for `create:steam_engine`; an item task cannot certify a Level 9 assembled engine.
+- Tom's Storage's corrected source ID is not a substitute for recipe reload against the exact installed 1.20.1 JAR.
