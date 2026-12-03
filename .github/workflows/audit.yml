@@ -21,6 +21,12 @@ on:
     paths:
       - "kubejs/**"
       - "config/**"
+      - "README.md"
+      - "WIP.md"
+      - "_AI_SYNC.md"
+      - "_RULES.md"
+      - "MASTER_SPEC_V1.md"
+      - "schematics/**"
       - "tools/meta_chain/**"
       - "tools/audit_all.ps1"
       - "biome.json"
