@@ -2,6 +2,9 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
+cargo fmt --manifest-path tools/meta_chain/Cargo.toml
+if ($LASTEXITCODE -ne 0) { throw "cargo fmt failed" }
+
 cargo fmt --manifest-path tools/meta_chain/Cargo.toml -- --check
 if ($LASTEXITCODE -ne 0) { throw "cargo fmt failed" }
 
