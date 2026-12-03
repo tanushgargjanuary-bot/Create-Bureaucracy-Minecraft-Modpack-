@@ -56,7 +56,7 @@ fn mask_comments(source: &str) -> String {
         match mode {
             ScanMode::SingleQuoted | ScanMode::DoubleQuoted => {
                 let delimiter = if matches!(mode, ScanMode::SingleQuoted) {
-                    b'\\''
+                    b'\''
                 } else {
                     b'"'
                 };
