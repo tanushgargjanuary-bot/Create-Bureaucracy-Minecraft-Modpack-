@@ -127,9 +127,9 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Document the planned DirectByteBuffer/JNI boundary and Windows 11 timer, dynamic-tick, core-parking, and GPU driver overrides.
 - [x] Run `cargo fmt` and `cargo test` for `tools/native_kernel` in Full Static Audit CI.
 - [x] Replace unsupported derived `Default` for the 60-byte padding array with explicit zero initialization and a regression test.
-- [ ] Build and inspect the release cdylib for each target OS/architecture before any JNI integration.
+- [x] Build and inspect the release cdylib for the declared Windows x64 and Linux x64 targets. CI verifies PE/ELF architecture and the exported `solve_supply_grid` symbol; this does not authorize JNI integration or claim macOS/ARM support.
 - [ ] Implement and review the future Forge JNI bridge, including direct-buffer lifetime, pointer bounds, synchronization, native library loading, and failure handling.
-- [ ] Verify availability and compatibility of Radium Reforged, Recipe Essentials, and LinearReader for Minecraft 1.20.1 Forge.
+- [ ] Verify exact installed builds, dependencies, mixin/load compatibility, backup/restore and benchmarks for Radium Reforged, Recipe Essentials, and LinearReader. Public 1.20.1 candidate releases are documented in `BATCH_26_50_EXECUTION_LOG.md`; availability alone is not pack compatibility.
 - [ ] Benchmark Windows timer resolution, dynamic tick, CPMINCORES, and javaw.exe GPU settings individually; record rollback values and reject regressions.
 
 ## Meta-Chain Rust Pre-Flight Toolchain
@@ -244,7 +244,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Add README hardware/GPU compatibility instructions.
 - [x] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml in CI.
 - [x] Run native-kernel formatting and unit tests in Full Static Audit CI.
-- [ ] Build the cdylib for supported target architectures and review the ABI before JNI integration.
+- [x] Build the cdylib for the declared Windows x64 and Linux x64 targets and inspect the PE/ELF architecture plus exported C symbol. JNI remains deferred until Chapter 6 profiling proves a bottleneck.
 - [ ] Run Meta-Chain on a disposable pack copy; review generated integer LUT, minified SNBT previews, texture changes, and model changes.
 - [ ] Verify the LUT's item-ID contract with a real KubeJS recipe consumer before wiring it into runtime lookups.
 - [ ] Validate every expanded performance mod against exact Forge 1.20.1 versions, side requirements, dependencies, and mixin conflicts.
