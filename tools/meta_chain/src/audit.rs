@@ -693,9 +693,7 @@ fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        if actual_machine != Some(*machine)
-            || actual_inputs != expected_inputs.to_vec()
-        {
+        if actual_machine != Some(*machine) || actual_inputs != expected_inputs.to_vec() {
             return Err(format!("ch3_city_coin sequence step {index} does not match the approved Deploying/Pressing contract").into());
         }
     }
