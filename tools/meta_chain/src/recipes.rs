@@ -137,8 +137,8 @@ fn mask_comments(source: &str) -> String {
 
                 if bytes[index] == b'/' && index + 1 < bytes.len() {
                     if bytes[index + 1] == b'/' {
-                        while index < bytes.len() && bytes[index] != b'\\n' {
-                            if bytes[index] != b'\\r' {
+                        while index < bytes.len() && bytes[index] != b'\n' {
+                            if bytes[index] != b'\r' {
                                 masked[index] = b' ';
                             }
                             index += 1;
@@ -159,7 +159,7 @@ fn mask_comments(source: &str) -> String {
                                 index += 2;
                                 break;
                             }
-                            if bytes[index] != b'\\n' && bytes[index] != b'\\r' {
+                            if bytes[index] != b'\n' && bytes[index] != b'\r' {
                                 masked[index] = b' ';
                             }
                             index += 1;
