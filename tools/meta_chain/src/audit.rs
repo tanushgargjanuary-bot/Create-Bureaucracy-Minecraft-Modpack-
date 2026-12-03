@@ -1751,3 +1751,85 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} Chapter 1 recipes, Chapter 3 minting/catalyst contract, {} late-chapter/management recipe contracts, 14 Corporate Hierarchy rung/reissue contracts, {} unique SNBT IDs, {} PNG textures <=64x64, {} schematic footprints <=32x32, maxBlocksMoved/maxBogeyCount limits, banned API scan clean.", registry.len(), chapter_one_recipes, late_chapter_recipes, ids, textures, schematics);
     Ok(())
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::{check_corporate_quest_contract, check_late_chapter_processing_contract};
+    use std::path::Path;
+
+    fn repo_root() -> &'static Path {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .and_then(|path| path.parent())
+            .expect("Meta-Chain must be nested under tools/")
+    }
+
+    fn canonical_quests() -> &'static str {
+        include_str!("../../../config/bureaucracy/Quests.md")
+    }
+
+    #[test]
+    fn all_eighteen_late_chapter_and_management_recipe_contracts_match() {
+        assert_eq!(check_late_chapter_processing_contract(repo_root()).unwrap(), 18);
+    }
+
+    #[test]
+    fn all_fourteen_corporate_rung_and_reissue_contracts_match() {
+        assert_eq!(check_corporate_quest_contract(canonical_quests()).unwrap(), 14);
+    }
+
+    #[test]
+    fn corporate_audit_rejects_a_stale_city_coin_cost() {
+        let changed = canonical_quests().replace(
+            "task: kubejs:city_coin x 500",
+            "task: kubejs:city_coin x 501",
+        );
+        assert!(check_corporate_quest_contract(&changed).is_err());
+    }
+
+    #[test]
+    fn corporate_audit_rejects_a_missing_promotion_prerequisite() {
+        let changed = canonical_quests().replace(
+            "requires: @corp:rung_2_crew_boss, @ch3:town_22",
+            "requires: @corp:rung_2_crew_boss",
+        );
+        assert!(check_corporate_quest_contract(&changed).is_err());
+    }
+
+    #[test]
+    fn corporate_audit_rejects_a_missing_promotion_credential() {
+        let changed = canonical_quests().replace(
+            "reward: kubejs:plant_director_warrant x 1",
+            "reward: kubejs:brass_permit x 1",
+        );
+        assert!(check_corporate_quest_contract(&changed).is_err());
+    }
+
+    #[test]
+    fn corporate_audit_rejects_an_unprivileged_governor_command() {
+        let changed = canonical_quests().replace(
+            "elevate_perms: true",
+            "elevate_perms: false",
+        );
+        assert!(check_corporate_quest_contract(&changed).is_err());
+    }
+
+    #[test]
+    fn corporate_audit_rejects_nonrepeatable_promotion_reissues() {
+        let changed = canonical_quests().replace(
+            "reward: kubejs:crew_boss_badge x 1\nrepeatable: true",
+            "reward: kubejs:crew_boss_badge x 1",
+        );
+        assert!(check_corporate_quest_contract(&changed).is_err());
+    }
+
+    #[test]
+    fn corporate_audit_rejects_a_reissue_without_paper_payment() {
+        let changed = canonical_quests().replace(
+            "task: minecraft:paper x 1\nreward: kubejs:regional_governor_commission x 1",
+            "task: minecraft:dirt x 1\nreward: kubejs:regional_governor_commission x 1",
+        );
+        assert!(check_corporate_quest_contract(&changed).is_err());
+    }
+}
