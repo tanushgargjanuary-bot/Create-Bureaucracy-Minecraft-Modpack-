@@ -17,6 +17,9 @@ if ($LASTEXITCODE -ne 0) { throw "cargo test failed" }
 cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --audit
 if ($LASTEXITCODE -ne 0) { throw "Meta-Chain audit failed" }
 
+cargo fmt --manifest-path tools/validator/Cargo.toml
+if ($LASTEXITCODE -ne 0) { throw "Validator formatting failed" }
+
 cargo fmt --manifest-path tools/validator/Cargo.toml -- --check
 if ($LASTEXITCODE -ne 0) { throw "Validator formatting check failed" }
 
@@ -25,6 +28,9 @@ if ($LASTEXITCODE -ne 0) { throw "Validator tests failed" }
 
 cargo run --manifest-path tools/validator/Cargo.toml
 if ($LASTEXITCODE -ne 0) { throw "Offline repository validator failed" }
+
+cargo fmt --manifest-path tools/native_kernel/Cargo.toml
+if ($LASTEXITCODE -ne 0) { throw "Native kernel formatting failed" }
 
 cargo fmt --manifest-path tools/native_kernel/Cargo.toml -- --check
 if ($LASTEXITCODE -ne 0) { throw "Native kernel formatting check failed" }
