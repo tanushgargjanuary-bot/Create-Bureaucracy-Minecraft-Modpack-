@@ -366,11 +366,11 @@ function Invoke-PostSyncValidation {
     if (Test-Path -LiteralPath $kube -PathType Container) {
         foreach ($file in (Get-ChildItem -LiteralPath $kube -Filter "*.js" -File -Recurse)) {
             $code=Remove-JavaScriptCommentsAndStrings ([System.IO.File]::ReadAllText($file.FullName))
-            if ($code -match '\bLevelEvents\s*\.\s*tick\b') { $unauthorized += $file.FullName }
+            if ($code -match '\b(LevelEvents|PlayerEvents|ServerEvents)\s*\.\s*tick\b|\bTickEvents\b') { $unauthorized += $file.FullName }
         }
     }
     if ($unauthorized.Count -gt 0) { throw ("Unauthorized LevelEvents.tick hook(s): " + ($unauthorized -join "; ")) }
-    Write-Host "Integrity audit passed: $($snbt.Count) SNBT file(s); no unauthorized LevelEvents.tick hooks."
+    Write-Host "Integrity audit passed: $($snbt.Count) SNBT file(s); no unauthorized gameplay tick hooks."
 }
 function Invoke-GpuGuard {
     param([string]$InstancePath)
