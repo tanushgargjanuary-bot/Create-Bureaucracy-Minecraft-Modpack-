@@ -1,0 +1,22 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.0.0/schema.json",
+  "files": {
+    "includes": ["kubejs/**/*.js", "config/**/*.json"]
+  },
+  "javascript": {
+    "globals": [
+      "Client", "ClientEvents", "StartupEvents", "ServerEvents", "PlayerEvents",
+      "ItemEvents", "BlockEvents", "LevelEvents", "JsonIO", "Platform", "Java",
+      "Item", "Text", "Utils", "NBT", "console"
+    ]
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true
+    }
+  },
+  "formatter": {
+    "enabled": false
+  }
+}
