@@ -24,7 +24,7 @@ fn interior_face(direction: &str, from: &Value, to: &Value) -> bool {
     };
 
     match plane_value {
-        Some(value) if value >= 1.0 && value <= 15.0 => {}
+        Some(value) if (1.0..=15.0).contains(&value) => {}
         _ => return false,
     }
 
@@ -44,32 +44,7 @@ fn interior_face(direction: &str, from: &Value, to: &Value) -> bool {
 
 }
 
-#[cfg(test)]
-mod tests {
-    use super::interior_face;
-    use serde_json::json;
 
-    #[test]
-    fn all_six_interior_faces_are_eligible() {
-        let from = json!([1, 1, 1]);
-        let to = json!([15, 15, 15]);
-        for direction in ["up", "down", "north", "south", "east", "west"] {
-            assert!(interior_face(direction, &from, &to), "{direction}");
-        }
-    }
-
-    #[test]
-    fn faces_touching_outer_border_are_preserved() {
-        let from = json!([0, 0, 0]);
-        let to = json!([16, 16, 16]);
-        assert!(!interior_face("up", &from, &to));
-        assert!(!interior_face("down", &from, &to));
-        assert!(!interior_face("north", &from, &to));
-        assert!(!interior_face("south", &from, &to));
-        assert!(!interior_face("east", &from, &to));
-        assert!(!interior_face("west", &from, &to));
-    }
-}
 
 fn cull_model(path: &Path) -> ToolResult<usize> {
     let source = fs::read_to_string(path)?;
@@ -135,4 +110,31 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
         files.len(), total_removed
     );
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::interior_face;
+    use serde_json::json;
+
+    #[test]
+    fn all_six_interior_faces_are_eligible() {
+        let from = json!([1, 1, 1]);
+        let to = json!([15, 15, 15]);
+        for direction in ["up", "down", "north", "south", "east", "west"] {
+            assert!(interior_face(direction, &from, &to), "{direction}");
+        }
+    }
+
+    #[test]
+    fn faces_touching_outer_border_are_preserved() {
+        let from = json!([0, 0, 0]);
+        let to = json!([16, 16, 16]);
+        assert!(!interior_face("up", &from, &to));
+        assert!(!interior_face("down", &from, &to));
+        assert!(!interior_face("north", &from, &to));
+        assert!(!interior_face("south", &from, &to));
+        assert!(!interior_face("east", &from, &to));
+        assert!(!interior_face("west", &from, &to));
+    }
 }
