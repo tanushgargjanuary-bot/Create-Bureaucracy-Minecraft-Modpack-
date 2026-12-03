@@ -742,7 +742,6 @@ fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
     Ok(())
 }
 
-
 fn recipe_string_list(
     recipe: &serde_json::Value,
     id: &str,
