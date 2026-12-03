@@ -1239,6 +1239,21 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
         .and_then(|value| value.as_array())
         .ok_or("manifest has no recipes array")?;
 
+    // Tom's Simple Storage is an optional external integration. Keep the
+    // recipe behind Platform.isLoaded and use the registry ID, not the old
+    // pre-rename ts.storage_terminal identifier.
+    let logistics_script =
+        fs::read_to_string(repo_root.join("kubejs/server_scripts/chapter6_logistics.js"))?;
+    if !logistics_script.contains("Platform.isLoaded('toms_storage')")
+        || logistics_script.matches("toms_storage:storage_terminal").count() != 3
+        || logistics_script.contains("toms_storage:ts.storage_terminal")
+    {
+        return Err(
+            "Chapter 6 optional Tom's Storage recipe must be mod-guarded and use toms_storage:storage_terminal"
+                .into(),
+        );
+    }
+
     // Chapter 4: the manifest remains the sole owner of the two custom processing recipes.
     check_recipe_contract(
         recipes,
