@@ -33,7 +33,7 @@ The baseline chain is:
 
 Upstream references:
 - [Wheat milling](https://github.com/Creators-of-Create/Create/blob/1a1a9a2819b4f89f78caec41b55ed8cb222fa24/src/generated/resources/data/create/recipes/milling/wheat.json)
-- [Wheat flour splashing](https://github.com/Creators-of-Create/Create/blob/1a1a9a2819b4f89f78caec41b55ed8cb222fa24/src/generated/resources/data/create/recipes/splashing/wheat_flour.json)
+- [Wheat flour splashing](https://github.com/Creators-of-Create/Create/blob/1a1a9a2819b4f89f78caec41b55ed8cb222fa24/src/generated/resources/data/create/recipes/splashing/wheat_flour.json) — upstream recipe ID: `create:splashing/wheat_flour`.
 
 KubeJS registers the manifest's `smoking` machine through the Minecraft 1.20.1 `RecipesEventJS.smoking(result, ingredient)` helper. The Create KubeJS addon does not define `event.recipes.create.smoking`; using that nonexistent Create method would prevent the bread recipe from registering correctly. Create's Encased Fan can process smoker recipes when supplied with the relevant heat source; validate the exact fan/heat setup in-game.
 
