@@ -65,6 +65,23 @@
 | FancyMenu | `title_screen_layout.txt` | Implemented, runtime validation pending | Validate exact FancyMenu v3 syntax and layout in client |
 | Mod lockfile | No verified installed-mod inventory | Blocked by missing evidence/environment | Populate only from actual JARs and verified project identifiers |
 
+## Additional v1.0.0 implementation-prompt delta
+
+The uploaded v1.0.0 prompt introduces requirements that are not all present in the current repository. Track them separately from the existing cohesion fixes; do not silently treat them as implemented.
+
+| Requested system | Repository evidence | Status | Safe next action |
+|---|---|---|---|
+| Ferium downloader and verified Modrinth/CurseForge lockfile | No `mods_lock.json`, Ferium profile, or downloader exists in the tracked tree. No installed mod inventory or verified CurseForge project/file IDs are supplied. | Blocked by missing evidence/environment | Inventory the actual shipped JARs and verify project/version identifiers before generating a lockfile or downloader. |
+| Distant Horizons 48-chunk preset and LinearReader Zstd conversion | No `DistantHorizons.toml`, `linearreader-common.toml`, or conversion-backup workflow exists. | Not implemented; runtime/config schema evidence required | Verify exact mod builds and config keys first; test conversion and rollback on a disposable world copy before enabling. |
+| Java 21 Generational ZGC preset | No `jvm_args_java21.txt` exists. The prompt's zero-pause wording is not an acceptance criterion supported by repository tests. | Not implemented; compatibility evidence required | Verify the exact Forge/Java/mod compatibility matrix and benchmark pause/tick behavior before recommending flags. |
+| EMI transitional-item hiding and information pages | No `kubejs/assets/emi/index/stacks/hidden.json` or EMI info JSON exists. | Not implemented | Validate the exact EMI 1.20.1 resource schema, then generate these from canonical recipe/item data and audit parity. |
+| Procedural custom-item texture generator | No `tools/meta_chain/src/assets.rs` exists; custom item registration is in `01_custom_items.js`. | Not implemented | Add a deterministic generator only after defining icon mapping and validating generated PNG dimensions/alpha. |
+| Corporate promotion celebrations | No dedicated `promotion_feedback.js` exists. The hierarchy items and quest data exist, but live event signatures are unverified. | Not implemented; runtime API evidence required | Confirm KubeJS/FTB XMod event signatures in the installed build before adding event handlers. |
+| Bench commands | `dev_benchmark.js` contains `kit` and `pregen`; `verify_all` is absent. | Partially implemented | Keep `verify_all` blocked until safe structure placement, inventory injection and output inspection APIs are proven. |
+| First-login kit and FTB Chunks claim | `starter_kit.js` grants a different kit from the uploaded prompt. `auto_setup.js` separately attempts FTB Chunks capacity and claim commands, with an explicit runtime TODO. | Implemented, runtime validation pending; requested kit variant differs | Decide whether the alternate kit is intended; verify FTB Chunks command syntax and actual claimed footprint before changing behavior. |
+| Adaptive-memory option API | `adaptive_memory.js` currently uses `options.renderDistance.get()/set()` property access and a one-shot `ClientEvents.tick` guard, not the uploaded prompt's `renderDistance().set()` form. | Requires exact KubeJS/Minecraft API reconciliation | Check the installed KubeJS/Minecraft API before changing the call shape; preserve the one-shot guard and do not introduce ongoing polling. |
+| Global entity sweeper | The uploaded prompt requests `ServerEvents.tick` sweeping, while `_RULES.md` explicitly prohibits gameplay `ServerEvents.tick` polling and the cohesion policy excludes global item deletion. | Intentionally excluded | Do not implement; retain only explicitly designed, player-controlled disposal mechanisms allowed by `_RULES.md`. |
+
 ## Known normative conflict decisions
 
 1. **Global item despawn:** excluded. `_RULES.md` forbids aggressive global item-despawn logic; do not implement the older broad cleanup request.
