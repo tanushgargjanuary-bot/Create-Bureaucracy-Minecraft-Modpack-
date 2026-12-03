@@ -88,3 +88,11 @@ Zero-touch and release-export implementation update:
 - Remaining critical work: manifest recipe reload validation; per-recipe physical NBT archetypes with Create BlockEntity filter/threshold data; verified Smart Halt wiring/containment; generated BOM; and /bureaucracy_bench verify_all with a real one-shot 100-tick physics check. Existing schematic assets remain layout templates until these are implemented and tested.
 
 - Meta-Chain recipe LUT now reads the JSON manifest; recipes with more than three independent inputs are explicitly skipped by the fixed three-input LUT (the four-input Capital Monument sequence is one such entry). The KubeJS manifest loader still registers those full recipes; the LUT is a helper, not the recipe authority.
+
+## Corporate Management Hierarchy — Seven-Rung Delegation
+
+Added six stateless promotion items (Crew Boss through Sovereign CEO) and Provincial Tribute; added display names/tooltips, with only the Sovereign CEO Decree glowing. Five Create recipes were added to the single JSON recipe manifest and are registered by the existing manifest loader. Promotion credentials are returned as recipe outputs where used as catalysts.
+
+Added a separate Group 2 Corporate Hierarchy FTB Quests chapter: seven FNV-1a slug-derived promotion quests plus seven repeatable Lost Promotion Reissue quests. The branch references the specified existing chapter gates and spans Chapters 1, 2, 3, 4, 5, 7 and 9. Chapter QA kits 2–9 now include the corresponding credentials and Provincial Tribute. Static audit found 268 unique 16-character structural IDs across the chapter SNBT files, no duplicates, and balanced corporate chapter braces/brackets. No additional NPCs or pathfinding entities were introduced.
+
+Runtime recipe registration, item display names, FTB Quests command reward, repeatability, dependency rendering, and catalyst-return behavior remain unverified. The requested Crew/Department ration operation is implemented as Create Mixing rather than Cutting/Pressing because it requires two inputs and returning the badge; a Cutting/Pressing recipe cannot safely model that returned catalyst in the current manifest loader.
