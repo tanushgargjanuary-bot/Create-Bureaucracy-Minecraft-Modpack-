@@ -60,7 +60,7 @@ fn mask_comments(source: &str) -> String {
                 } else {
                     b'"'
                 };
-                if bytes[index] == b'\\\\' {
+                if bytes[index] == b'\\' {
                     index = (index + 2).min(bytes.len());
                     continue;
                 }
@@ -70,11 +70,11 @@ fn mask_comments(source: &str) -> String {
                 index += 1;
             }
             ScanMode::TemplateRaw => {
-                if bytes[index] == b'\\\\' {
+                if bytes[index] == b'\\' {
                     masked[index] = b' ';
                     index += 1;
                     if index < bytes.len() {
-                        if bytes[index] != b'\\n' && bytes[index] != b'\\r' {
+                        if bytes[index] != b'\n' && bytes[index] != b'\r' {
                             masked[index] = b' ';
                         }
                         index += 1;
@@ -94,13 +94,13 @@ fn mask_comments(source: &str) -> String {
                     index += 2;
                     continue;
                 }
-                if bytes[index] != b'\\n' && bytes[index] != b'\\r' {
+                if bytes[index] != b'\n' && bytes[index] != b'\r' {
                     masked[index] = b' ';
                 }
                 index += 1;
             }
             ScanMode::Code | ScanMode::TemplateExpression(_) => {
-                if bytes[index] == b'\\'' {
+                if bytes[index] == b'\'' {
                     modes.push(ScanMode::SingleQuoted);
                     index += 1;
                     continue;
