@@ -1,0 +1,195 @@
+use std::collections::{BTreeMap, BTreeSet};
+use std::error::Error;
+use std::fs;
+use std::path::Path;
+use walkdir::WalkDir;
+
+type ToolResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
+
+const CATALYSTS: [&str; 13] = [
+    "stamped_charter", "brass_permit", "boiler_license", "railway_charter",
+    "storage_charter", "metropolis_charter", "megalopolis_mandate",
+    "crew_boss_badge", "dept_manager_seal", "plant_director_warrant",
+    "regional_governor_commission", "vp_council_charter", "sovereign_ceo_decree",
+];
+
+const BULK_ITEMS: [&str; 5] = [
+    "kubejs:sealed_ore_crate", "kubejs:sealed_ration_crate",
+    "kubejs:city_coin", "kubejs:blank_scrip",
+    "kubejs:industrial_alloy_pallet",
+];
+
+fn item_tokens(source: &str) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    let mut rest = source;
+    while let Some(index) = rest.find("kubejs:") {
+        rest = &rest[index..];
+        let token = rest.split(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | ':')))
+            .next().unwrap_or_default();
+        if token.len() > "kubejs:".len() {
+            found.insert(token.to_owned());
+        }
+        rest = &rest["kubejs:".len().min(rest.len())..];
+    }
+    found
+}
+
+fn registered_items(source: &str) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    let mut rest = source;
+    while let Some(index) = rest.find("event.create('") {
+        rest = &rest[index + "event.create('".len()..];
+        if let Some(end) = rest.find('\'') {
+            found.insert(format!("kubejs:{}", &rest[..end]));
+            rest = &rest[end + 1..];
+        } else { break; }
+    }
+    found
+}
+
+fn normalize_item(value: &str) -> &str {
+    let value = value.trim();
+    if let Some((count, item)) = value.split_once('x') {
+        if count.trim().parse::<u32>().is_ok() { return item.trim(); }
+    }
+    value
+}
+
+fn check_recovery_quests(markdown: &str) -> ToolResult<()> {
+    for catalyst in CATALYSTS {
+        let reward = format!("reward: kubejs:{catalyst} x ");
+        let mut covered = false;
+        for block in markdown.split("### @").skip(1) {
+            if block.contains(&reward) && block.lines().any(|line| line.trim() == "repeatable: true") {
+                covered = true;
+                break;
+            }
+        }
+        if !covered {
+            return Err(format!("catalyst kubejs:{catalyst} has no repeatable paper recovery quest").into());
+        }
+    }
+    Ok(())
+}
+
+fn scan_scripts(repo_root: &Path) -> ToolResult<()> {
+    for entry in WalkDir::new(repo_root.join("kubejs")).into_iter().filter_map(Result::ok) {
+        let path = entry.path();
+        if !entry.file_type().is_file() || path.extension().and_then(|s| s.to_str()) != Some("js") { continue; }
+        let source = fs::read_to_string(path)?;
+        let display = path.strip_prefix(repo_root).unwrap_or(path).display().to_string();
+        let lower = source.to_lowercase();
+        if lower.contains("minecolonies") { return Err(format!("{display}: banned MineColonies reference").into()); }
+        if source.contains("ClientEvents.loggedIn") { return Err(format!("{display}: unsupported ClientEvents.loggedIn API").into()); }
+        if source.contains("Age:600s") { return Err(format!("{display}: exact-age NBT sweeper predicate is forbidden").into()); }
+        if source.contains(".withNBT(") && BULK_ITEMS.iter().any(|item| source.contains(item)) {
+            return Err(format!("{display}: NBT attached to a stateless bulk item").into());
+        }
+        if source.contains("TickEvents") && !["kubejs/server_scripts/entity_sweeper.js", "kubejs/client_scripts/adaptive_memory.js"].contains(&display.as_str()) {
+            return Err(format!("{display}: TickEvents polling is outside the allowed modules").into());
+        }
+        let mut offset = 0usize;
+        while let Some(index) = source[offset..].find(".keepIngredient(") {
+            let absolute = offset + index;
+            let start = absolute.saturating_sub(600);
+            if source[start..absolute].contains("recipes.create") {
+                return Err(format!("{display}: .keepIngredient() used in a Create recipe chain").into());
+            }
+            offset = absolute + ".keepIngredient(".len();
+        }
+    }
+    Ok(())
+}
+
+fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()> {
+    let path = repo_root.join("config/bureaucracy/recipes_manifest.json");
+    let value: serde_json::Value = serde_json::from_str(&fs::read_to_string(path)?)?;
+    let recipes = value.get("recipes").and_then(|v| v.as_array()).ok_or("manifest has no recipes array")?;
+    let mut ids = BTreeSet::new();
+    for recipe in recipes {
+        let id = recipe.get("id").and_then(|v| v.as_str()).ok_or("manifest recipe is missing id")?;
+        if !ids.insert(id.to_owned()) { return Err(format!("duplicate manifest recipe ID {id}").into()); }
+        let outputs = recipe.get("outputs").and_then(|v| v.as_array()).ok_or_else(|| format!("{id}: outputs must be an array"))?;
+        let catalyst = recipe.get("catalyst").and_then(|v| v.as_str());
+        if let Some(catalyst) = catalyst {
+            if !outputs.iter().filter_map(|v| v.as_str()).any(|v| normalize_item(v) == catalyst) {
+                return Err(format!("{id}: catalyst {catalyst} is not returned in outputs").into());
+            }
+        }
+        for field in ["inputs", "outputs"] {
+            if let Some(items) = recipe.get(field).and_then(|v| v.as_array()) {
+                for item in items.iter().filter_map(|v| v.as_str()) {
+                    let item = normalize_item(item);
+                    if item.starts_with("kubejs:") && !registry.contains(item) {
+                        return Err(format!("{id}: unregistered item {item}").into());
+                    }
+                    if !(item.starts_with("minecraft:") || item.starts_with("create:") || item.starts_with("kubejs:") || item.starts_with('#')) {
+                        return Err(format!("{id}: invalid item namespace in {item}").into());
+                    }
+                }
+            }
+        }
+        if let Some(sequence) = recipe.get("sequence").and_then(|v| v.as_array()) {
+            for step in sequence {
+                if let Some(items) = step.get("inputs").and_then(|v| v.as_array()) {
+                    for item in items.iter().filter_map(|v| v.as_str()) {
+                        let item = normalize_item(item);
+                        if item.starts_with("kubejs:") && !registry.contains(item) {
+                            return Err(format!("{id}: unregistered sequence item {item}").into());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn check_quest_ids(repo_root: &Path) -> ToolResult<usize> {
+    let dir = repo_root.join("config/ftbquests/quests/chapters");
+    let mut ids = BTreeMap::<String, String>::new();
+    for entry in WalkDir::new(dir).into_iter().filter_map(Result::ok) {
+        let path = entry.path();
+        if path.extension().and_then(|s| s.to_str()) != Some("snbt") { continue; }
+        let source = fs::read_to_string(path)?;
+        for line in source.lines() {
+            let trimmed = line.trim();
+            if let Some(value) = trimmed.strip_prefix("id: \"").and_then(|s| s.strip_suffix('"')) {
+                if value.len() != 16 || !value.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_lowercase()) {
+                    return Err(format!("{}: invalid 16-character uppercase hex ID {value}", path.display()).into());
+                }
+                let label = format!("{}:{}", path.display(), line.trim());
+                if let Some(previous) = ids.insert(value.to_owned(), label.clone()) {
+                    return Err(format!("duplicate quest/SNBT ID {value}: {previous} and {label}").into());
+                }
+            }
+        }
+    }
+    Ok(ids.len())
+}
+
+pub fn run(repo_root: &Path) -> ToolResult<()> {
+    let startup = fs::read_to_string(repo_root.join("kubejs/startup_scripts/01_custom_items.js"))?;
+    let registry = registered_items(&startup);
+    let markdown = fs::read_to_string(repo_root.join("config/bureaucracy/Quests.md"))?;
+    check_recovery_quests(&markdown)?;
+    check_manifest(repo_root, &registry)?;
+
+    for relative in [
+        "config/bureaucracy/Quests.md",
+        "kubejs/client_scripts/ui_tooltips.js",
+        "kubejs/server_scripts/dev_benchmark.js",
+    ] {
+        let source = fs::read_to_string(repo_root.join(relative))?;
+        for item in item_tokens(&source) {
+            if !registry.contains(&item) {
+                return Err(format!("{relative}: {item} is referenced but not registered in 01_custom_items.js").into());
+            }
+        }
+    }
+
+    scan_scripts(repo_root)?;
+    let ids = check_quest_ids(repo_root)?;
+    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} unique SNBT IDs, banned API scan clean.", registry.len(), ids);
+    Ok(())
+}
