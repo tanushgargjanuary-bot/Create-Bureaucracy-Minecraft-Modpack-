@@ -1,4 +1,4 @@
-Chapters 1–6 KubeJS progression logic and FTB Quests SNBT files are implemented. Chapter 4 adds the Industrial Boiler License, a reusable-catalyst Steam Engine recipe gate, and four sequential Factory District quests. Runtime validation of recipes, quest SNBT, item IDs, and actual Create assembly behavior remains pending.
+Current implementation spans Chapters 1–9, Governance & Recovery, and the seven-rung Corporate Hierarchy. The canonical 227-quest Markdown source compiles into the chapter, Governance, and Corporate FTB Quests files; the 65-entry recipe manifest is registered through the shared KubeJS loader. Static CI passes, while Forge runtime acceptance remains pending.
 
 Performance-First Polyglot Architecture is active: the zero-dependency Rust offline repository validator lives in tools/validator, and _RULES.md defines the four execution tiers. Run cargo run --manifest-path tools/validator/Cargo.toml from the repository root before launching Minecraft.
 
@@ -81,7 +81,7 @@ Zero-touch and release-export implementation update:
 
 ## v1.0.0 Data-Driven Compiler Foundation
 
-- Added a 60-entry config/bureaucracy/recipes_manifest.json and manifest_loader.js. Migrated Create processing registrations from Chapter 1–3 and 5–7/9 scripts into the manifest; vanilla recipe removals, shaped/shapeless gates and charter logic remain in chapter scripts. Sequenced Assembly records carry sequence and transitional_item; Brass Permit is included in both mixing inputs and outputs to preserve catalyst return.
+- Added a 65-entry config/bureaucracy/recipes_manifest.json and manifest_loader.js. Migrated Create processing registrations from Chapter 1–3 and 5–7/9 scripts into the manifest; vanilla recipe removals, shaped/shapeless gates and charter logic remain in chapter scripts. Sequenced Assembly records carry sequence and transitional_item; Brass Permit is included in both mixing inputs and outputs to preserve catalyst return.
 - Added config/bureaucracy/Quests.md with 227 permanent-slug quests: 22 in each main chapter, 15 Governance/recovery quests, and 14 Corporate Hierarchy quests.
 - Added quest_compiler.rs and wired it into main.rs. It derives 16-character uppercase FNV-1a IDs from permanent slugs (and task/reward suffixes), detects collisions, broken requirements, invalid namespace prefixes and dependency cycles, computes depth/sibling layout, and emits chapter SNBT plus localization.
 - This is an implementation foundation, not v1.0.0 runtime completion. Rust CI for the compiler revision is pending. Generated quest IDs replace prior sequential quest IDs, so existing-world migration and backups must be tested before deployment.
@@ -119,4 +119,4 @@ Constraints and deferred work:
 
 Do not label this release `v1.0.0-audited-release-ready` until Full Static Audit, Meta-Chain release staging, Create/FTB Quests reload tests, FTB Chunks command tests, and in-game schematic physics tests pass.
 
-CI checkpoint: Meta-Chain Rust QA run #42 (commit `8471718`) completed successfully, including Rust formatting, unit tests, release staging, and artifact upload. Full Static Audit run #28 passed Rust formatting, Clippy, unit tests, Meta-Chain audit, and Biome; Taplo install/check was still running at the time of this note. Full Static Audit run #29 is validating the subsequent tooltip and documentation correction. Runtime Forge/Create/FTB Quests tests remain unperformed.
+CI checkpoint: Meta-Chain Rust QA run #42 (`47044067306`, code commit `8471718`) passed formatting, tests, release staging, and artifact upload. Full Static Audit run #29 (`47044284322`, code commit `be03e913`) passed formatting, Clippy, tests, Meta-Chain audit, Biome, and Taplo. The current `main` head includes later documentation-only updates. Runtime Forge/Create/FTB Quests/FancyMenu tests remain unperformed.
