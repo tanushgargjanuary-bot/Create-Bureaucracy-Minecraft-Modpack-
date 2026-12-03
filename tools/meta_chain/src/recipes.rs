@@ -32,59 +32,144 @@ const RECIPES: [([&str; 3], &str); 2] = [
 ];
 
 /// Mask JavaScript comments without changing byte offsets or line numbers.
+///
+/// Template literal raw text is masked as non-executable text, while `${...}`
+/// expressions are scanned as code. This keeps code examples in UI strings
+/// from looking like runtime NBT construction and still audits interpolations.
+#[derive(Clone, Copy)]
+enum ScanMode {
+    Code,
+    SingleQuoted,
+    DoubleQuoted,
+    TemplateRaw,
+    TemplateExpression(usize),
+}
+
 fn mask_comments(source: &str) -> String {
     let bytes = source.as_bytes();
     let mut masked = bytes.to_vec();
+    let mut modes = vec![ScanMode::Code];
     let mut index = 0;
-    let mut quote: Option<u8> = None;
 
     while index < bytes.len() {
-        if let Some(delimiter) = quote {
-            if bytes[index] == b'\\' {
-                index = (index + 2).min(bytes.len());
-                continue;
+        let mode = *modes.last().unwrap_or(&ScanMode::Code);
+        match mode {
+            ScanMode::SingleQuoted | ScanMode::DoubleQuoted => {
+                let delimiter = if matches!(mode, ScanMode::SingleQuoted) {
+                    b'\\''
+                } else {
+                    b'"'
+                };
+                if bytes[index] == b'\\\\' {
+                    index = (index + 2).min(bytes.len());
+                    continue;
+                }
+                if bytes[index] == delimiter {
+                    modes.pop();
+                }
+                index += 1;
             }
-            if bytes[index] == delimiter {
-                quote = None;
-            }
-            index += 1;
-            continue;
-        }
-
-        if matches!(bytes[index], b'\'' | b'"' | 96) {
-            quote = Some(bytes[index]);
-            index += 1;
-            continue;
-        }
-
-        if bytes[index] == b'/' && index + 1 < bytes.len() {
-            if bytes[index + 1] == b'/' {
-                while index < bytes.len() && bytes[index] != b'\n' {
+            ScanMode::TemplateRaw => {
+                if bytes[index] == b'\\\\' {
                     masked[index] = b' ';
                     index += 1;
+                    if index < bytes.len() {
+                        if bytes[index] != b'\\n' && bytes[index] != b'\\r' {
+                            masked[index] = b' ';
+                        }
+                        index += 1;
+                    }
+                    continue;
                 }
-                continue;
+                if bytes[index] == b'`' {
+                    masked[index] = b' ';
+                    modes.pop();
+                    index += 1;
+                    continue;
+                }
+                if bytes[index] == b'$' && bytes.get(index + 1) == Some(&b'{') {
+                    masked[index] = b' ';
+                    masked[index + 1] = b' ';
+                    modes.push(ScanMode::TemplateExpression(1));
+                    index += 2;
+                    continue;
+                }
+                if bytes[index] != b'\\n' && bytes[index] != b'\\r' {
+                    masked[index] = b' ';
+                }
+                index += 1;
             }
-            if bytes[index + 1] == b'*' {
-                masked[index] = b' ';
-                masked[index + 1] = b' ';
-                index += 2;
-                while index < bytes.len() {
-                    if bytes[index] == b'*' && index + 1 < bytes.len() && bytes[index + 1] == b'/' {
+            ScanMode::Code | ScanMode::TemplateExpression(_) => {
+                if bytes[index] == b'\\'' {
+                    modes.push(ScanMode::SingleQuoted);
+                    index += 1;
+                    continue;
+                }
+                if bytes[index] == b'"' {
+                    modes.push(ScanMode::DoubleQuoted);
+                    index += 1;
+                    continue;
+                }
+                if bytes[index] == b'`' {
+                    modes.push(ScanMode::TemplateRaw);
+                    index += 1;
+                    continue;
+                }
+
+                if let ScanMode::TemplateExpression(depth) = mode {
+                    if bytes[index] == b'{' {
+                        if let Some(ScanMode::TemplateExpression(current)) = modes.last_mut() {
+                            *current = current.saturating_add(1);
+                        }
+                        index += 1;
+                        continue;
+                    }
+                    if bytes[index] == b'}' {
+                        if depth == 1 {
+                            modes.pop();
+                        } else if let Some(ScanMode::TemplateExpression(current)) = modes.last_mut() {
+                            *current -= 1;
+                        }
+                        index += 1;
+                        continue;
+                    }
+                }
+
+                if bytes[index] == b'/' && index + 1 < bytes.len() {
+                    if bytes[index + 1] == b'/' {
+                        while index < bytes.len() && bytes[index] != b'\\n' {
+                            if bytes[index] != b'\\r' {
+                                masked[index] = b' ';
+                            }
+                            index += 1;
+                        }
+                        continue;
+                    }
+                    if bytes[index + 1] == b'*' {
                         masked[index] = b' ';
                         masked[index + 1] = b' ';
                         index += 2;
-                        break;
+                        while index < bytes.len() {
+                            if bytes[index] == b'*'
+                                && index + 1 < bytes.len()
+                                && bytes[index + 1] == b'/'
+                            {
+                                masked[index] = b' ';
+                                masked[index + 1] = b' ';
+                                index += 2;
+                                break;
+                            }
+                            if bytes[index] != b'\\n' && bytes[index] != b'\\r' {
+                                masked[index] = b' ';
+                            }
+                            index += 1;
+                        }
+                        continue;
                     }
-                    if bytes[index] != b'\n' && bytes[index] != b'\r' {
-                        masked[index] = b' ';
-                    }
-                    index += 1;
                 }
-                continue;
+                index += 1;
             }
         }
-        index += 1;
     }
 
     String::from_utf8(masked).expect("comment masking preserves UTF-8 bytes")
@@ -466,6 +551,36 @@ mod tests {
         let findings = audit_source("Item.of('kubejs:city_coin', { serial: 42 })");
         assert_eq!(findings.len(), 1);
         assert_eq!(findings[0].1, "kubejs:city_coin");
+    }
+
+    #[test]
+    fn flags_multiline_item_construction_with_inline_nbt() {
+        let source = "Item.of(\\n    'kubejs:city_coin',\\n    {\\n        serial: 42\\n    }\\n)";
+        let findings = audit_source(source);
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].1, "kubejs:city_coin");
+    }
+
+    #[test]
+    fn flags_bulk_item_nbt_inside_template_interpolation() {
+        let source = "const item = `${Item.of('kubejs:blank_scrip', { serial: 42 })}`;";
+        let findings = audit_source(source);
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].1, "kubejs:blank_scrip");
+    }
+
+    #[test]
+    fn ignores_bulk_item_examples_in_template_literal_text() {
+        let source = "const docs = `Item.of('kubejs:city_coin', { serial: 42 })`;";
+        assert!(audit_source(source).is_empty());
+    }
+
+    #[test]
+    fn flags_multiline_with_nbt_helper_chain() {
+        let source = "Item.of('kubejs:sealed_ration_crate')\\n    .withNBT(\\n        { batch: 7 }\\n    )";
+        let findings = audit_source(source);
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].1, "kubejs:sealed_ration_crate");
     }
 
     #[test]
