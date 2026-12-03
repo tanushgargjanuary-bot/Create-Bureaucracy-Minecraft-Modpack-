@@ -20,7 +20,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Confirm exact installed Minecraft, Forge, KubeJS, Create, Villager Workers, and FTB Quests versions. No manifest/version lockfile is currently present in the repository.
 - [ ] Run a clean server recipe reload and inspect the KubeJS log for script or recipe errors.
 - [ ] Test first login, repeat login, inventory-full delivery, and persistent flag behavior in a fresh world.
-- [ ] Test all Overworld, Nether, and bamboo cutting recipes and confirm their output counts.
+- [x] Static contract verifies all 43 Overworld/Nether/bamboo/stick cutting entries and their exact output counts. In-game recipe registration and actual output tests remain open below.
 - [ ] Audit other mod/datapack recipes and Villager Workers job pathways for unintended progression bypasses.
 - [x] Record the upstream Create 6.0.8 raw-iron crushing and splashing baseline, with pinned source paths and installed-version caveat, in `CHAPTER1_CREATE_RECIPE_BASELINE.md`.
 - [x] Record the upstream Create 6.0.8 raw-copper crushing and splashing baseline, with the same version caveat and pinned source paths.
@@ -35,10 +35,12 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Extend the static audit to verify manual plank, stick and bread crafting removal plus raw iron/copper furnace and blasting gates.
 
 ### Automation pipeline and failsafes
-- [ ] Implement and test the Chapter 1 raw-ore Create crushing/washing chain.
+- [ ] Runtime-validate Create's built-in raw iron and copper crushing/splashing chains in the installed pack. Create already supplies these recipes in the documented 6.0.8 baseline; do not duplicate them in the manifest unless the installed build is missing them.
 - [ ] Build the first food and worker-supply production loop for the five-villager Outpost.
-- [ ] Draft the Chapter 1 factory blueprint standard: Stockpile Switch at 95% -> Clutch -> Display Board showing exact text `!! OUTPUT FULL !!`.
-- [ ] Confirm the starter Outpost layout respects a 16x16 or 32x32 FTB Chunks grid.
+- [x] Draft the Chapter 1 Smart Halt commissioning standard in `BLUEPRINT_MANIFEST.md`: Stockpile Switch at 95% -> Clutch -> restart at 75% -> Display Board showing exact text `!! OUTPUT FULL !!`.
+- [ ] Configure and test the filter, thresholds, redstone wiring, Display Link and Display Board in a printed Forge schematic.
+- [x] Static template contract uses a 16x16 Chapter 1 footprint and tests chunk-sized footprint dimensions plus in-bounds unique block positions.
+- [ ] Print the Outpost template with the Schematicannon and verify its origin/placement aligns to the claimed FTB Chunks grid in-game.
 - [x] Add an explicit Smart Halt commissioning standard to the generated blueprint manifest: Stockpile Switch stop at 95%, Clutch disengagement, restart at 75%, and exact Display Board text `!! OUTPUT FULL !!`.
 - [x] Test that all nine structural template definitions include the Item Vault, Stockpile Switch, Clutch, Display Link and Display Board placement scaffold.
 - [x] Test the Chapter 1 Outpost's 16x16 footprint and ensure generated blueprint block positions are unique and within declared template bounds.
@@ -65,7 +67,8 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Implement City Coin sequenced assembly with deploying and pressing steps.
 - [x] Gate Create brass mixing behind the Brass Industrial Permit and return the permit as a catalyst.
 - [x] Implement the Overtime Edict right-click effect: Haste II and Speed I for 60 minutes, consuming one edict.
-- [ ] Confirm all custom item registrations load and placeholder textures are generated.
+- [x] Source-level custom item texture generator tests verify PNG creation for registered items and preservation of authored textures.
+- [ ] Confirm custom item registration and generated texture loading in a clean Forge client.
 - [ ] Test minting and brass recipes in-world, including permit return and sequenced assembly completion.
 - [x] Extend the static recipe audit to require the two-stage City Coin Blank Scrip Deploying/Pressing sequence and the heated copper/zinc Brass Permit Mixing recipe with catalyst return.
 - [x] Add item-texture generator integration tests for generating icons from registered items and preserving existing authored PNGs.
