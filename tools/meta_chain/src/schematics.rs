@@ -9,6 +9,18 @@ use std::path::{Path, PathBuf};
 
 type ToolResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 
+const SMART_HALT_COMMISSIONING_STANDARD: &str = r#"## Smart Halt commissioning standard
+
+Every printed factory template is a placement scaffold, not a live-certified contraption. After printing, commission the panel as follows:
+
+1. Configure the Stockpile Switch against the output Item Vault to stop production at **95% capacity**.
+2. Wire its signal to the Clutch so the production drive disengages when the stop threshold is reached.
+3. Configure the restart threshold to **75% capacity** so production resumes only after sufficient space is available.
+4. Pair the Display Link with the Display Board and configure the exact full-output warning text: **!! OUTPUT FULL !!**.
+5. Test both transitions with a controlled fill/drain cycle. Verify the Clutch disengages at 95%, remains halted through the hysteresis band, and re-engages at 75%.
+
+The generated NBT includes the Item Vault, Stockpile Switch, Clutch, Display Link and Display Board blocks as placement markers. It does not encode block-entity filters, threshold settings, text configuration, redstone connections or live machine state. Those remain manual commissioning and in-game acceptance work."#;
+
 // Generates standard Minecraft structure-format NBT files named
 // "Structural Layout Templates": 16x16 single-chunk or 32x32 2x2-chunk
 // footprints with block palettes and machine-placement markers. These are
@@ -294,7 +306,8 @@ fn write_blueprint_manifest(repo_root: &Path, output: &Path) -> ToolResult<()> {
         .ok_or("recipe manifest has no recipes array")?;
     let mut document = String::from("# Generated Blueprint Manifest\n\n");
     document.push_str("> Structural layout templates only. Create BlockEntity filters, stockpile thresholds, redstone wiring, and live physics are not encoded or certified by this generator. Footprints remain chunk-aligned per project rules.\n\n");
-    document.push_str("## Manifest recipes marked for schematic support\n\n");
+    document.push_str(SMART_HALT_COMMISSIONING_STANDARD);
+    document.push_str("\n\n## Manifest recipes marked for schematic support\n\n");
     for recipe in recipes
         .iter()
         .filter(|recipe| recipe.get("build_schematic").and_then(Value::as_bool) == Some(true))
@@ -410,4 +423,74 @@ mod tests {
         }
         assert_eq!(BLUEPRINTS.len(), 9);
     }
+
+    #[test]
+    fn chapter_one_outpost_uses_a_single_chunk_footprint() {
+        assert_eq!(BLUEPRINTS[0].filename, "ch1_kinetic_sawmill.nbt");
+        assert_eq!(BLUEPRINTS[0].size, [16, 6, 16]);
+    }
+
+    #[test]
+    fn every_blueprint_contains_the_smart_halt_placement_scaffold() {
+        let required = [
+            "create:item_vault",
+            "create:stockpile_switch",
+            "create:clutch",
+            "create:display_link",
+            "create:display_board",
+        ];
+        for blueprint in &BLUEPRINTS {
+            let blocks = build_blocks(blueprint);
+            for name in required {
+                assert!(
+                    blocks.iter().any(|block| block.name == name),
+                    "{} is missing {name}",
+                    blueprint.filename
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn blueprint_blocks_are_in_bounds_and_have_unique_positions() {
+        for blueprint in &BLUEPRINTS {
+            let mut positions = std::collections::BTreeSet::new();
+            for block in build_blocks(blueprint) {
+                assert!(block.pos[0] >= 0 && block.pos[0] < blueprint.size[0]);
+                assert!(block.pos[1] >= 0 && block.pos[1] < blueprint.size[1]);
+                assert!(block.pos[2] >= 0 && block.pos[2] < blueprint.size[2]);
+                assert!(
+                    positions.insert(block.pos),
+                    "{} contains duplicate block position {:?}",
+                    blueprint.filename,
+                    block.pos
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn generated_blueprint_manifest_documents_exact_smart_halt_settings() {
+        let repo_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .and_then(|path| path.parent())
+            .unwrap();
+        let dir =
+            std::env::temp_dir().join(format!("bureaucracy_blueprint_manifest_{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+
+        write_blueprint_manifest(repo_root, &dir).unwrap();
+        let document = fs::read_to_string(dir.join("BLUEPRINT_MANIFEST.md")).unwrap();
+        for required in [
+            "95% capacity",
+            "75% capacity",
+            "!! OUTPUT FULL !!",
+            "redstone connections",
+            "manual commissioning",
+        ] {
+            assert!(document.contains(required), "manifest is missing {required}");
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
 }
