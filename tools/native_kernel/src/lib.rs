@@ -8,10 +8,19 @@ use std::mem::{align_of, size_of};
 /// Cache-line-sized node for independently scheduled supply-grid workers.
 /// Array elements occupy distinct 64-byte cache lines on supported targets.
 #[repr(C, align(64))]
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug)]
 pub struct SupplyNode {
     pub value: f32,
     _padding: [u8; 60],
+}
+
+impl Default for SupplyNode {
+    fn default() -> Self {
+        Self {
+            value: 0.0,
+            _padding: [0; 60],
+        }
+    }
 }
 
 /// Multiplies each element of a caller-owned off-heap f32 array in place.
@@ -45,6 +54,13 @@ pub extern "C" fn solve_supply_grid(ptr: *mut f32, len: usize, demand_multiplier
 mod tests {
     use super::{solve_supply_grid, SupplyNode};
     use std::mem::{align_of, size_of};
+
+    #[test]
+    fn default_node_is_zero_initialized() {
+        let node = SupplyNode::default();
+        assert_eq!(node.value, 0.0);
+        assert_eq!(node._padding, [0; 60]);
+    }
 
     #[test]
     fn supply_node_is_cache_line_aligned_and_sized() {
