@@ -50,7 +50,7 @@ jobs:
       - name: Scan repository
         run: semgrep scan --config auto --metrics=off --sarif --output semgrep.sarif
       - name: Upload Semgrep SARIF report
-        if: always() && hashFiles('semgrep.sarif') != ''
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: semgrep-sarif
