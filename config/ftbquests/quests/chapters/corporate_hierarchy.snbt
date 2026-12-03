@@ -9,12 +9,13 @@
   quest_links: [ ]
   quests: [
   {
-    id: "00D3861CAED1647A"
-    x: 2.5d
+    id: "AB2A1870FA7A3C2D"
+    shape: "rsquare"
+    x: 0d
     y: 0d
     tasks: [
       {
-        id: "A6D592541AB10CE1"
+        id: "BCEA325A35AC7147"
         type: "item"
         item: { count: 1, id: "minecraft:bread" }
         count: 16L
@@ -23,232 +24,202 @@
     ]
     rewards: [
       {
-        id: "37CAB12D68736827"
+        id: "59CD362D835E1795"
         type: "item"
         item: { count: 8, id: "minecraft:emerald" }
       }
       {
-        id: "37CAB22D687369DA"
+        id: "89D7C482A8848169"
         type: "item"
         item: { count: 16, id: "minecraft:bread" }
       }
     ]
   }
   {
-    id: "BC55C558AAC8B7F9"
-    x: 5d
-    y: 0d
-    dependencies: ["00D3861CAED1647A", "2000000000000003"]
+    dependencies: ["AB2A1870FA7A3C2D", "F68F658113A9D610"]
+    id: "FE6FFB8BDC17AF94"
+    shape: "hexagon"
+    size: 1.25d
+    x: 110d
+    y: 0.875d
     tasks: [
       {
-        id: "0367B5B57E5F2786"
+        id: "5B74059307945ADC"
         type: "item"
         item: { count: 1, id: "minecraft:bread" }
         count: 128L
         consume_items: true
       }
-      {
-        id: "0367B4B57E5F25D3"
-        type: "item"
-        item: { count: 1, id: "minecraft:oak_planks" }
-        count: 64L
-        consume_items: true
-      }
     ]
     rewards: [
       {
-        id: "44E42122D4F18AC0"
+        id: "DD8936306E4B6AEA"
         type: "item"
         item: { count: 1, id: "kubejs:crew_boss_badge" }
       }
       {
-        id: "44E42422D4F18FD9"
+        id: "DF4EC1255F56A50E"
         type: "item"
         item: { count: 2, id: "create:brass_funnel" }
       }
     ]
   }
   {
-    id: "283BA6167A8433E5"
-    x: 7.5d
-    y: 0d
-    dependencies: ["BC55C558AAC8B7F9", "3000000000000003"]
+    dependencies: ["FE6FFB8BDC17AF94", "176E6937100A623A"]
+    id: "A28CC48B339F5BFE"
+    shape: "hexagon"
+    size: 1.25d
+    x: 165d
+    y: 0.875d
     tasks: [
       {
-        id: "6A2EE7FAFC3E396A"
+        id: "8E6E6001B890960E"
         type: "item"
         item: { count: 1, id: "kubejs:city_coin" }
         count: 500L
         consume_items: true
       }
-      {
-        id: "6A2EE6FAFC3E37B7"
-        type: "item"
-        item: { count: 1, id: "minecraft:bread" }
-        count: 256L
-        consume_items: true
-      }
     ]
     rewards: [
       {
-        id: "141B4968A24E9F44"
+        id: "55B42FFE675F14C0"
         type: "item"
         item: { count: 1, id: "kubejs:dept_manager_seal" }
       }
       {
-        id: "141B4C68A24EA45D"
+        id: "0162552607854E18"
         type: "item"
         item: { count: 1, id: "kubejs:overtime_edict" }
       }
     ]
   }
   {
-    id: "CB1E2441257B8146"
-    x: 10d
-    y: 0d
-    dependencies: ["283BA6167A8433E5", "4000000000000003"]
+    dependencies: ["A28CC48B339F5BFE", "7644DF5C188B765D"]
+    id: "ED02CD832B71EAA5"
+    shape: "hexagon"
+    size: 1.25d
+    x: 220d
+    y: 0.875d
     tasks: [
       {
-        id: "1C83FAD3DDCF1185"
+        id: "64164602AF73AC1F"
         type: "item"
         item: { count: 1, id: "create:precision_mechanism" }
         count: 32L
         consume_items: true
       }
-      {
-        id: "1C83F7D3DDCF0C6C"
-        type: "item"
-        item: { count: 1, id: "create:stockpile_switch" }
-        count: 4L
-        consume_items: true
-      }
     ]
     rewards: [
       {
-        id: "6A8199F4A0E13A4B"
+        id: "785E73AFC233CEDD"
         type: "item"
         item: { count: 1, id: "kubejs:plant_director_warrant" }
       }
       {
-        id: "6A819AF4A0E13BFE"
+        id: "008829C1A8D37D91"
         type: "item"
         item: { count: 2, id: "create:item_vault" }
       }
     ]
   }
   {
-    id: "FDDB70DD348E551F"
-    x: 12.5d
-    y: 0d
-    dependencies: ["CB1E2441257B8146", "5000000000000004"]
+    dependencies: ["ED02CD832B71EAA5", "7840C4148511F8C7"]
+    id: "1C84D3F16A87658A"
+    shape: "hexagon"
+    size: 1.25d
+    x: 275d
+    y: 0.875d
     tasks: [
       {
-        id: "CB253C6C7A4C2480"
+        id: "138B834DCCC0781A"
         type: "item"
         item: { count: 1, id: "kubejs:city_coin" }
         count: 2500L
         consume_items: true
       }
-      {
-        id: "CB253F6C7A4C2999"
-        type: "item"
-        item: { count: 1, id: "kubejs:sealed_ration_crate" }
-        count: 16L
-        consume_items: true
-      }
     ]
     rewards: [
       {
-        id: "A3D66D7A63C89356"
+        id: "A6982F5A1DB29F1C"
         type: "item"
         item: { count: 1, id: "kubejs:regional_governor_commission" }
       }
       {
-        id: "CE23EB701A77C8BD"
+        id: "C48EB0C208EA1328"
         type: "command"
         command: "/ftbchunks admin extra_force_load_chunks @p add 8"
         elevate_perms: true
-        title: "+8 Force-Loaded Chunks"
       }
     ]
   }
   {
-    id: "554BE14BCEDB7FB4"
-    x: 17.5d
-    y: 0d
-    dependencies: ["FDDB70DD348E551F", "7000000000000005"]
+    dependencies: ["1C84D3F16A87658A", "5234113DFBC6B2FE"]
+    id: "CD729307E05C0FAB"
+    shape: "hexagon"
+    size: 1.25d
+    x: 385d
+    y: 0.875d
     tasks: [
       {
-        id: "F094CCA6A6BECDD7"
+        id: "42F999FE3B68B91D"
         type: "item"
         item: { count: 1, id: "kubejs:city_coin" }
         count: 15000L
         consume_items: true
       }
-      {
-        id: "F094CDA6A6BECF8A"
-        type: "item"
-        item: { count: 1, id: "kubejs:provincial_tribute" }
-        count: 32L
-        consume_items: true
-      }
     ]
     rewards: [
       {
-        id: "9548C43DD9CC27C1"
+        id: "E37BAB74488C072F"
         type: "item"
         item: { count: 1, id: "kubejs:vp_council_charter" }
       }
       {
-        id: "9548C13DD9CC22A8"
+        id: "4EB1DC0BD6C4AB6F"
         type: "item"
         item: { count: 2, id: "kubejs:sovereign_edict" }
       }
     ]
   }
   {
-    id: "078BFD50536DFA3F"
-    x: 22.5d
-    y: 0d
-    dependencies: ["554BE14BCEDB7FB4", "9000000000000002"]
+    dependencies: ["CD729307E05C0FAB", "72F7A8128335A7FA"]
+    id: "2DB7A34BC8D3711A"
+    shape: "octagon"
+    size: 1.5d
+    x: 495d
+    y: 0.875d
     tasks: [
       {
-        id: "280DB9A420C8E120"
+        id: "8F86ABE987DDD9CA"
         type: "item"
         item: { count: 1, id: "kubejs:city_coin" }
         count: 50000L
         consume_items: true
       }
-      {
-        id: "280DBCA420C8E639"
-        type: "item"
-        item: { count: 1, id: "kubejs:provincial_tribute" }
-        count: 64L
-        consume_items: true
-      }
     ]
     rewards: [
       {
-        id: "42B518A57AB38DF6"
+        id: "88CE56FF21C4E52C"
         type: "item"
         item: { count: 1, id: "kubejs:sovereign_ceo_decree" }
       }
       {
-        id: "42B517A57AB38C43"
+        id: "B09F3657C9C2A924"
         type: "item"
         item: { count: 16, id: "kubejs:sovereign_edict" }
       }
     ]
   }
   {
-    id: "2A881E7894C12CF3"
-    x: 2.5d
-    y: 3d
-    dependencies: ["00D3861CAED1647A"]
+    dependencies: ["FE6FFB8BDC17AF94"]
+    id: "1813E6CB78CE1A89"
     can_repeat: true
+    shape: "rsquare"
+    x: 112.5d
+    y: -0.875d
     tasks: [
       {
-        id: "F87471ECC4D7371C"
+        id: "411A0F8631796883"
         type: "item"
         item: { count: 1, id: "minecraft:paper" }
         count: 1L
@@ -257,44 +228,22 @@
     ]
     rewards: [
       {
-        id: "E07AA5D6C1F2F062"
-        type: "item"
-        item: { count: 1, id: "kubejs:stamped_charter" }
-      }
-    ]
-  }
-  {
-    id: "85E1894A1B84E9C2"
-    x: 5d
-    y: 3d
-    dependencies: ["BC55C558AAC8B7F9"]
-    can_repeat: true
-    tasks: [
-      {
-        id: "B5D27900B9C78819"
-        type: "item"
-        item: { count: 1, id: "minecraft:paper" }
-        count: 1L
-        consume_items: false
-      }
-    ]
-    rewards: [
-      {
-        id: "F94DC156347CF70F"
+        id: "A0D1C7FD0904FC01"
         type: "item"
         item: { count: 1, id: "kubejs:crew_boss_badge" }
       }
     ]
   }
   {
-    id: "B56932BDF15F80D8"
-    x: 7.5d
-    y: 3d
-    dependencies: ["283BA6167A8433E5"]
+    dependencies: ["A28CC48B339F5BFE"]
+    id: "498FADB5F18F4094"
     can_repeat: true
+    shape: "rsquare"
+    x: 167.5d
+    y: -0.875d
     tasks: [
       {
-        id: "D05F9D7FF933D3F3"
+        id: "2924246F95DB6DDC"
         type: "item"
         item: { count: 1, id: "minecraft:paper" }
         count: 1L
@@ -303,21 +252,22 @@
     ]
     rewards: [
       {
-        id: "0E04F9D9108DD62D"
+        id: "C266D63A638675EA"
         type: "item"
         item: { count: 1, id: "kubejs:dept_manager_seal" }
       }
     ]
   }
   {
-    id: "47FDC547CCC7A36B"
-    x: 10d
-    y: 3d
-    dependencies: ["CB1E2441257B8146"]
+    dependencies: ["ED02CD832B71EAA5"]
+    id: "B6A6680F3386A8A8"
     can_repeat: true
+    shape: "rsquare"
+    x: 222.5d
+    y: -0.875d
     tasks: [
       {
-        id: "BEC463386AE8A784"
+        id: "8C9DBC85E5382DA0"
         type: "item"
         item: { count: 1, id: "minecraft:paper" }
         count: 1L
@@ -326,21 +276,22 @@
     ]
     rewards: [
       {
-        id: "A56DCF1430D5DEBA"
+        id: "6D9D419CBC84563E"
         type: "item"
         item: { count: 1, id: "kubejs:plant_director_warrant" }
       }
     ]
   }
   {
-    id: "2E0AA62C5C7F1064"
-    x: 12.5d
-    y: 3d
-    dependencies: ["FDDB70DD348E551F"]
+    dependencies: ["1C84D3F16A87658A"]
+    id: "17485D045E80869E"
     can_repeat: true
+    shape: "rsquare"
+    x: 277.5d
+    y: -0.875d
     tasks: [
       {
-        id: "622CF349CC43CAE7"
+        id: "6D3DD6B8445B8FAE"
         type: "item"
         item: { count: 1, id: "minecraft:paper" }
         count: 1L
@@ -349,21 +300,22 @@
     ]
     rewards: [
       {
-        id: "D0DCB2654B00BE71"
+        id: "0537FE4869565560"
         type: "item"
         item: { count: 1, id: "kubejs:regional_governor_commission" }
       }
     ]
   }
   {
-    id: "301B12C19649596D"
-    x: 17.5d
-    y: 3d
-    dependencies: ["554BE14BCEDB7FB4"]
+    dependencies: ["CD729307E05C0FAB"]
+    id: "78CBC2105EBE00F8"
     can_repeat: true
+    shape: "rsquare"
+    x: 387.5d
+    y: -0.875d
     tasks: [
       {
-        id: "146155B9170632C2"
+        id: "0BB8913A293B7290"
         type: "item"
         item: { count: 1, id: "minecraft:paper" }
         count: 1L
@@ -372,21 +324,22 @@
     ]
     rewards: [
       {
-        id: "82DB5E9E3CD57AEC"
+        id: "DA85C5A35E00E04E"
         type: "item"
         item: { count: 1, id: "kubejs:vp_council_charter" }
       }
     ]
   }
   {
-    id: "44495063D7674BBC"
-    x: 22.5d
-    y: 3d
-    dependencies: ["078BFD50536DFA3F"]
+    dependencies: ["2DB7A34BC8D3711A"]
+    id: "BDCDAC38D71B0944"
     can_repeat: true
+    shape: "rsquare"
+    x: 497.5d
+    y: 0d
     tasks: [
       {
-        id: "3337CD71AA9EB8CF"
+        id: "A851DF67C5258D2C"
         type: "item"
         item: { count: 1, id: "minecraft:paper" }
         count: 1L
@@ -395,9 +348,33 @@
     ]
     rewards: [
       {
-        id: "16EE2F9275CDFD09"
+        id: "E86A16987DAC94DA"
         type: "item"
         item: { count: 1, id: "kubejs:sovereign_ceo_decree" }
+      }
+    ]
+  }
+  {
+    dependencies: ["AB2A1870FA7A3C2D"]
+    id: "7558886BE8440719"
+    can_repeat: true
+    shape: "rsquare"
+    x: 2.5d
+    y: -0.875d
+    tasks: [
+      {
+        id: "5307FD74503EF873"
+        type: "item"
+        item: { count: 1, id: "minecraft:paper" }
+        count: 1L
+        consume_items: false
+      }
+    ]
+    rewards: [
+      {
+        id: "658434C2623E4691"
+        type: "item"
+        item: { count: 1, id: "kubejs:stamped_charter" }
       }
     ]
   }
