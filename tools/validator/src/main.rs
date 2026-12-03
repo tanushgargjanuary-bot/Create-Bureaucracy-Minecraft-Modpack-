@@ -329,15 +329,7 @@ fn main() {
         }
     }
 
-    for (dependency, source) in dependencies {
-        if !ids.contains_key(&dependency) {
-            report_error(
-                &mut stats,
-                Path::new(&source),
-                format!("dependency '{dependency}' does not match any collected object ID"),
-            );
-        }
-    }
+    validate_dependencies(&ids, &dependencies, &mut stats);
 
     let server_scripts = root.join("kubejs/server_scripts");
     let mut has_server_todo = false;
