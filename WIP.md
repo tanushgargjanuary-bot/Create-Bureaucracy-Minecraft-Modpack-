@@ -30,12 +30,9 @@ This file contains the project backlog and implementation history. Checked boxes
 ### Quests and rewards
 - [x] Draft the Chapter 1 FTB Quests Outpost chapter in `config/ftbquests/quests/chapters/chapter_1_the_outpost.snbt`.
 - [ ] Validate the Chapters 1–3 quest files in FTB Quests Edit Mode; confirm all referenced item IDs exist in the installed pack.
-- [x] Generate FTB Quests SNBT for Chapters 1–3 with deterministic unique IDs and cross-chapter dependencies.
-  - [x] Add global quest data and the Main Progression / Governance & Edicts chapter groups.
-  - [x] Add the five Outpost quests, five Hamlet quests, four Town quests, and four repeatable Governance Tax Shop quests.
-  - [x] Add English titles and subtitles for all requested chapters and quests.
-  - [x] Remove the superseded Outpost chapter draft to avoid duplicate quest content.
-  - [ ] Validate all files in FTB Quests 1.20.1 Edit Mode and test command rewards, repeatability, dependencies, and item availability.
+- [x] Compile all 227 canonical quests (198 chapter + 15 Governance/recovery + 14 Corporate Hierarchy) into generated chapter SNBT and localization using deterministic FNV-1a IDs.
+  - [x] Generate all nine main chapters, Governance & Recovery, and Corporate Hierarchy from `config/bureaucracy/Quests.md`.
+  - [ ] Validate generated SNBT, dependencies, repeatability, item tasks, and command rewards in FTB Quests 1.20.1 Edit Mode.
 
 ## Chapter 2 — Hamlet
 - [x] Include the Chapter 2 recipe gate for the Schematicannon in `chapter1_2_gates.js`.
