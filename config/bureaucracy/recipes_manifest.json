@@ -1020,8 +1020,7 @@
       "chapter": 9,
       "machine": "sequenced_assembly",
       "inputs": [
-        "kubejs:provincial_tribute",
-        "kubejs:sovereign_ceo_decree"
+        "kubejs:provincial_tribute"
       ],
       "outputs": [
         "kubejs:solid_fuel_pallet",
@@ -1052,7 +1051,8 @@
             "kubejs:provincial_tribute"
           ]
         }
-      ]
+      ],
+      "catalyst": "kubejs:sovereign_ceo_decree"
     }
   ]
 }
