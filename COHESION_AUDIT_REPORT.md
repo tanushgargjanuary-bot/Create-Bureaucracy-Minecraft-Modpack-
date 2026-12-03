@@ -3,7 +3,7 @@
 **Audit procedure:** `COHESION_PROCESS_PROMPT.md`  
 **Branch:** `cohesion/full-repository-audit`  
 **Baseline commit:** `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
-**Audit status:** In progress — corrections and current-branch validation follow.
+**Audit status:** Static cohesion complete. Full Static Audit, Meta-Chain release staging, and Windows sync executable PR build passed on implementation commit `11bd034fecbfbd64780e6dcf83f64ede31c644fd`. Forge runtime acceptance remains open.
 
 ## Findings from baseline inspection
 
@@ -26,6 +26,7 @@
 | C-014 | Medium | WIP described Chapter 1 Create cutting recipe ownership as belonging to `chapter1_2_gates.js`, while processing registrations are canonical in the manifest loader. | Correct WIP ownership: chapter script removes/gates vanilla recipes; manifest + loader own Create processing registrations. |
 | C-015 | Medium | README wording implied first-login kit delivery and Villager Workers' food-strike behavior were runtime-confirmed. | Qualify both as source/design behavior awaiting exact Forge and installed-mod validation. |
 | C-016 | Medium | WIP's latest-looking CI evidence referred to pre-cohesion runs and a main head that was no longer current. | Label those runs as historical baseline evidence and point to the current cohesion PR checks. |
+| C-017 | High | Adding native-kernel tests exposed an unsupported derived `Default` implementation for a struct containing a 60-byte array. | Replace the derive with an explicit zero-initialized `Default` implementation and add a regression test. |
 
 ## Canonical architecture confirmed
 
@@ -46,7 +47,22 @@
 
 ## Corrections and validation
 
-This section is updated as the cohesion process executes. Do not mark an item resolved until the correction is committed and the current-branch static audit passes.
+### Corrections committed
+- README, WIP, and AI Sync now distinguish current status, historical implementation notes, intended design, source implementation, and runtime acceptance.
+- Canonical counts are aligned: 227 quests (198 chapter, 15 Governance/recovery, 14 Corporate) and 65 manifest recipes.
+- All 25 custom items have localization and tooltip coverage; active KubeJS references are checked against the registry.
+- The quest compiler removes orphaned subtitles for retired quest IDs; generated quest counts, IDs, groups, and title localization are audited against canonical Markdown.
+- Manifest validation now checks supported serializers, required fields, item counts/namespaces, catalysts, heated metadata, and sequenced-assembly step semantics.
+- Create processing registrations have one owner: the canonical manifest loader. Other active KubeJS scripts may not register custom Create processing recipes.
+- Global entity/item sweepers, gameplay tick polling, and custom pathfinding NPC APIs are rejected by the applicable static/offline checks.
+- CI triggers cover canonical data, docs/rules, KubeJS, configs, resourcepacks, schematics, Rust crates, sync tooling, and workflow definitions. The Windows sync script is parsed with PowerShell 5.1 on PRs.
+- The native kernel's unsupported array `Default` derive was replaced with an explicit implementation and regression test.
+
+### Current-branch CI evidence
+- **Full Static Audit #103** (`47064734586`) passed on `11bd034`: Rust formatting, Meta-Chain Clippy/tests/audit, offline validator formatting/tests/repository scan, native-kernel formatting/tests, Biome, and Taplo.
+- **Meta-Chain Rust QA #100** (`47064734578`) passed on `11bd034`: Rust tests, release staging, and generated artifact upload.
+- **Build Bureaucracy Sync EXE #29** (`47064734591`) passed on `11bd034`: Windows PowerShell 5.1 parser check and C# launcher build. Publishing was correctly skipped for the pull request.
+- These runs verify static/build coherence only. They do not establish Minecraft runtime behavior or release readiness.
 
 ## Remaining runtime acceptance
 
