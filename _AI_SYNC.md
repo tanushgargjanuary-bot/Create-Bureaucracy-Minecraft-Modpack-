@@ -82,7 +82,7 @@ Zero-touch and release-export implementation update:
 ## v1.0.0 Data-Driven Compiler Foundation
 
 - Added a 60-entry config/bureaucracy/recipes_manifest.json and manifest_loader.js. Migrated Create processing registrations from Chapter 1–3 and 5–7/9 scripts into the manifest; vanilla recipe removals, shaped/shapeless gates and charter logic remain in chapter scripts. Sequenced Assembly records carry sequence and transitional_item; Brass Permit is included in both mixing inputs and outputs to preserve catalyst return.
-- Added config/bureaucracy/Quests.md with exactly 210 permanent-slug quests: 22 in each main chapter and 12 Governance/recovery quests.
+- Added config/bureaucracy/Quests.md with 227 permanent-slug quests: 22 in each main chapter, 15 Governance/recovery quests, and 14 Corporate Hierarchy quests.
 - Added quest_compiler.rs and wired it into main.rs. It derives 16-character uppercase FNV-1a IDs from permanent slugs (and task/reward suffixes), detects collisions, broken requirements, invalid namespace prefixes and dependency cycles, computes depth/sibling layout, and emits chapter SNBT plus localization.
 - This is an implementation foundation, not v1.0.0 runtime completion. Rust CI for the compiler revision is pending. Generated quest IDs replace prior sequential quest IDs, so existing-world migration and backups must be tested before deployment.
 - Remaining critical work: manifest recipe reload validation; per-recipe physical NBT archetypes with Create BlockEntity filter/threshold data; verified Smart Halt wiring/containment; generated BOM; and /bureaucracy_bench verify_all with a real one-shot 100-tick physics check. Existing schematic assets remain layout templates until these are implemented and tested.
@@ -98,3 +98,24 @@ Added a separate Group 2 Corporate Hierarchy FTB Quests chapter: seven FNV-1a sl
 Runtime recipe registration, item display names, FTB Quests command reward, repeatability, dependency rendering, and catalyst-return behavior remain unverified. The requested Crew/Department ration operation is implemented as Create Mixing rather than Cutting/Pressing because it requires two inputs and returning the badge; a Cutting/Pressing recipe cannot safely model that returned catalyst in the current manifest loader.
 
 Sovereign CEO recipe refinement: the one-loop assembly now deploys the Sovereign CEO Decree as the credential gate, deploys City Coin as the executive input, and presses Provincial Tribute into the Solid Fuel Pallet; the decree is returned as a reusable output. Runtime recipe reload remains pending.
+
+## MASTER_SPEC_V1 implementation sync — 2026-12-03
+
+Repository root now contains `MASTER_SPEC_V1.md`. Adaptive memory uses a guarded one-shot `ClientEvents.tick` wait for `Client.options`; first-world setup no longer starts Chunky. Operators can explicitly start the optional 1000-block circular pre-generation with `/bureaucracy_bench pregen`. Tooltips now cover logs, raw iron/copper, wheat, bread/Battery Mode, and the corporate promotion/tribute items. Furnace and blast-furnace guidance is non-blocking.
+
+The canonical Markdown quest source is now 227 quests (198 chapter + 15 governance/recovery + 14 corporate). The Rust compiler accepts `@corp:`, multiple item rewards, command rewards with elevated permissions, and writes the Group 2 Corporate Hierarchy chapter. All nine chapter files plus Governance and Corporate SNBT/localization were regenerated from permanent FNV-1a slugs. Quest IDs therefore differ from the previous manually-authored IDs; existing worlds need backup/migration testing before deployment.
+
+Added `tools/meta_chain/src/audit.rs`, invoked on every Meta-Chain run, checking KubeJS registry parity, returned manifest catalysts, all 13 paper recovery paths, banned script patterns, and unique uppercase 16-hex SNBT IDs. Added `biome.json`, `taplo.toml`, `tools/audit_all.ps1`, and `.github/workflows/audit.yml`. Rust Clippy warnings discovered in existing modules were corrected (test-only LUT fixtures, range check, test module placement, task ID check, Path argument).
+
+Management recipes now use the optional manifest catalyst field for crew/department/governor/VP/CEO credentials and return them in outputs. Provincial imports require the Regional Governor Commission and no longer require the Plant Director Warrant. Sovereign assembly deploys the CEO Decree and City Coin, then presses Provincial Tribute; the decree is returned.
+
+Constraints and deferred work:
+- No entity-drop sweeper: `_RULES.md` explicitly forbids aggressive global item despawn.
+- No `verify_all` physics implementation yet: installed KubeJS structure placement and vault inventory APIs are not documented in the local syntax reference, so do not invent them.
+- Current nine NBT assets remain chunk-aligned structural templates. Manifest-per-recipe archetype generation, block-entity filters/thresholds, redstone wiring, and the generated BOM remain outstanding.
+- The master spec's <=16x6x10 footprint conflicts with the project's required 16x16 / 32x32 chunk grid; the project grid wins.
+- Mod lockfile cannot be populated truthfully without the shipped mods directory or verified project IDs. CurseForge project/file IDs remain unresolved.
+- FancyMenu metadata updated to the requested `layout_meta` / `renderorder` fields; actual client validation remains pending.
+
+Do not label this release `v1.0.0-audited-release-ready` until Full Static Audit, Meta-Chain release staging, Create/FTB Quests reload tests, FTB Chunks command tests, and in-game schematic physics tests pass.
+
