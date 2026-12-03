@@ -1,6 +1,6 @@
 # WIP — Implementation and Validation Backlog
 
-This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and passing static CI. Create/KubeJS/FTB Quests/FancyMenu runtime checks remain open.
+This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and a passing prior static CI baseline. The expanded cross-file coherence audit is being revalidated; Create/KubeJS/FTB Quests/FancyMenu runtime checks remain open.
 
 ## Chapter 1 — Outpost
 
