@@ -180,7 +180,19 @@ pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
         }
     }
 
-    let mods = collect_mods(mods_dir)?;
+    let mods_path = mods_dir.ok_or(
+        "release staging requires an explicit installed mods directory containing at least one JAR",
+    )?;
+    if !mods_path.is_dir() {
+        return Err(format!("installed mods path is not a directory: {}", mods_path.display()).into());
+    }
+    let mods = collect_mods(Some(mods_path))?;
+    if mods.is_empty() {
+        return Err(format!(
+            "release staging refused: no installed mod JARs found in {}",
+            mods_path.display()
+        ).into());
+    }
     println!("[Release] Found {} local mod JAR(s) for Modrinth resolution.", mods.len());
 
     for (name, platform) in [("curseforge", "curseforge"), ("modrinth", "modrinth")] {
@@ -256,6 +268,25 @@ pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn release_staging_requires_an_explicit_mods_directory() {
+        let error = run(Path::new("."), None).unwrap_err().to_string();
+        assert!(error.contains("requires an explicit installed mods directory"));
+    }
+
+    #[test]
+    fn release_staging_rejects_an_empty_mods_directory() {
+        let directory = std::env::temp_dir().join(format!(
+            "bureaucracy_empty_mods_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&directory);
+        fs::create_dir_all(&directory).unwrap();
+        let error = run(Path::new("."), Some(&directory)).unwrap_err().to_string();
+        assert!(error.contains("no installed mod JARs found"));
+        fs::remove_dir_all(directory).unwrap();
+    }
 
     #[test]
     fn hashes_local_jar_bytes_with_sha1_and_sha512() {
