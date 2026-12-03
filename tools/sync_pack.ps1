@@ -369,7 +369,7 @@ function Invoke-PostSyncValidation {
             if ($code -match '\b(LevelEvents|PlayerEvents|ServerEvents)\s*\.\s*tick\b|\bTickEvents\b') { $unauthorized += $file.FullName }
         }
     }
-    if ($unauthorized.Count -gt 0) { throw ("Unauthorized LevelEvents.tick hook(s): " + ($unauthorized -join "; ")) }
+    if ($unauthorized.Count -gt 0) { throw ("Unauthorized gameplay tick-polling hook(s): " + ($unauthorized -join "; ")) }
     Write-Host "Integrity audit passed: $($snbt.Count) SNBT file(s); no unauthorized gameplay tick hooks."
 }
 function Invoke-GpuGuard {
