@@ -16,4 +16,4 @@ PlayerEvents.loggedIn(event => {
   }
 })
 
-// TODO: AI_RESUME - Next step: Generate FTB Quests SNBT files for Chapters 1, 2, and 3.
+// TODO: AI_RESUME - Verify first-login delivery, inventory-full handling, and repeat-login idempotency in Forge 1.20.1.
