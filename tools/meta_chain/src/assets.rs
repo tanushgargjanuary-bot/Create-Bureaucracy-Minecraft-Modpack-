@@ -149,7 +149,21 @@ pub fn generate_all(repo_root: &Path) -> ToolResult<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::{draw_icon, registered_item_ids};
+    use super::{draw_icon, generate_all, registered_item_ids};
+    use image::{Rgba, RgbaImage};
+    use std::fs;
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static NEXT_FIXTURE: AtomicUsize = AtomicUsize::new(0);
+
+    fn fixture_root(label: &str) -> PathBuf {
+        let id = NEXT_FIXTURE.fetch_add(1, Ordering::Relaxed);
+        std::env::temp_dir().join(format!(
+            "bureaucracy-assets-{label}-{}-{id}",
+            std::process::id()
+        ))
+    }
 
     #[test]
     fn registry_parser_reads_each_item_once() {
@@ -158,6 +172,51 @@ mod tests {
             registered_item_ids(source),
             vec!["city_coin".to_owned(), "badge".to_owned()]
         );
+    }
+
+    #[test]
+    fn generator_writes_icons_for_registered_items() {
+        let root = fixture_root("generate");
+        let registry = root.join("kubejs/startup_scripts/01_custom_items.js");
+        fs::create_dir_all(registry.parent().unwrap()).unwrap();
+        fs::write(
+            &registry,
+            "event.create('fresh_charter')\nevent.create('fresh_coin')",
+        )
+        .unwrap();
+
+        assert_eq!(generate_all(&root).unwrap(), 2);
+        let output = root.join("kubejs/assets/kubejs/textures/item");
+        for id in ["fresh_charter", "fresh_coin"] {
+            let image = image::open(output.join(format!("{id}.png"))).unwrap();
+            assert_eq!((image.width(), image.height()), (16, 16));
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn generator_preserves_authored_textures_and_fills_only_missing_icons() {
+        let root = fixture_root("preserve");
+        let registry = root.join("kubejs/startup_scripts/01_custom_items.js");
+        let output = root.join("kubejs/assets/kubejs/textures/item");
+        fs::create_dir_all(registry.parent().unwrap()).unwrap();
+        fs::create_dir_all(&output).unwrap();
+        fs::write(
+            &registry,
+            "event.create('authored_permit')\nevent.create('generated_permit')",
+        )
+        .unwrap();
+
+        let authored = output.join("authored_permit.png");
+        RgbaImage::from_pixel(16, 16, Rgba([12, 34, 56, 255]))
+            .save(&authored)
+            .unwrap();
+        let original_bytes = fs::read(&authored).unwrap();
+
+        assert_eq!(generate_all(&root).unwrap(), 1);
+        assert_eq!(fs::read(&authored).unwrap(), original_bytes);
+        assert!(output.join("generated_permit.png").is_file());
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
