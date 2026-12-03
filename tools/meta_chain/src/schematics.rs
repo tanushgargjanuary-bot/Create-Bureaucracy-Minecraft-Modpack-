@@ -226,9 +226,9 @@ fn build_blocks(blueprint: &Blueprint) -> Vec<Block> {
         s,
     );
 
-    let machine_count = blueprint.machines.len().max(1);
+    let machine_spacing = if s[0] == 32 { 4 } else { 3 };
     for (index, machine) in blueprint.machines.iter().enumerate() {
-        let x = 2 + (index as i32 * 3).min(s[0] - 5);
+        let x = 2 + (index as i32 * machine_spacing).min(s[0] - 5);
         add(&mut blocks, machine, x, 1, 4, s);
     }
 
@@ -250,7 +250,6 @@ fn build_blocks(blueprint: &Blueprint) -> Vec<Block> {
         }
         add(&mut blocks, "create:steam_engine", 15, 2, 15, s);
     }
-    let _ = machine_count;
     blocks
 }
 
