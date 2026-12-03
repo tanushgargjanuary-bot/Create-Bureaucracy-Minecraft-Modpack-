@@ -60,7 +60,7 @@ One-click sync executable added: tools/sync_launcher/Program.cs embeds tools/syn
 
 Zero-touch and release-export implementation update:
 - Added config defaults for Flywheel instancing, FPS Reducer, ImmediatelyFast, and Embeddium; exact key/schema compatibility remains pending against the shipped mod builds.
-- Added KubeJS first-world setup: spawn radius 4 and a Chunky 2500-block circle pre-generation attempt. The init marker is set only when the Chunky start command reports success. Chunky is not declared as a verified packaged dependency; the requested radius can generate roughly 76,700 chunks and is a significant disk/CPU operation.
+- Historical prototype: Chunky initially started during world load. This was superseded by the MASTER_SPEC_V1 fix: world load now only sets spawn radius 4, while pre-generation requires the explicit operator-only `/bureaucracy_bench pregen` command and checks `Platform.isLoaded('chunky')`.
 - Added first-login FTB Chunks +4 force-load-slot grant with retry on command failure. This is capacity only, not automatic chunk claiming or force-loading; players still select their 2x2 footprint.
 - Added five repeatable, gate-dependent paper-task permit recovery quests (IDs 9900000000000005–9900000000000009) and localization.
 - Added a flate2 gzip NBT structure writer and nine chapter-sized structure-format prototypes (Chapters 1–8 16x16 footprints, Chapter 9 32x32). The structures place Smart Halt component blocks, but block-entity settings, thresholds, redstone wiring, orientation, and Create Schematicannon compatibility are not yet validated. Do not describe them as finished functional Create schematics.
@@ -112,7 +112,7 @@ Management recipes now use the optional manifest catalyst field for crew/departm
 Constraints and deferred work:
 - No entity-drop sweeper: `_RULES.md` explicitly forbids aggressive global item despawn.
 - No `verify_all` physics implementation yet: installed KubeJS structure placement and vault inventory APIs are not documented in the local syntax reference, so do not invent them.
-- Current nine NBT assets remain chunk-aligned structural templates. Manifest-per-recipe archetype generation, block-entity filters/thresholds, redstone wiring, and the generated BOM remain outstanding.
+- Current nine NBT assets remain chunk-aligned structural templates. Manifest-per-recipe archetype generation, block-entity filters/thresholds, and redstone wiring remain outstanding. `schematics/BLUEPRINT_MANIFEST.md` now indexes schematic-enabled recipes and records block counts for the nine existing templates.
 - The master spec's <=16x6x10 footprint conflicts with the project's required 16x16 / 32x32 chunk grid; the project grid wins.
 - Mod lockfile cannot be populated truthfully without the shipped mods directory or verified project IDs. CurseForge project/file IDs remain unresolved.
 - FancyMenu metadata updated to the requested `layout_meta` / `renderorder` fields; actual client validation remains pending.
