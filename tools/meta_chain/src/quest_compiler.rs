@@ -916,7 +916,6 @@ mod tests {
         assert!(rendered.contains("consume_items: true"));
     }
 
-
     #[test]
     fn rejects_control_characters_in_command_rewards() {
         let source = outline(
@@ -937,5 +936,4 @@ mod tests {
         let mut quests = parse_outline(&source).unwrap();
         assert!(audit_and_layout(&mut quests).is_err());
     }
-
 }
