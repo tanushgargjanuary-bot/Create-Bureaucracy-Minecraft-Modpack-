@@ -340,3 +340,5 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 
 **CI evidence (latest completed release build):** GitHub Actions Meta-Chain Rust QA run #42 passed Rust formatting, unit tests, release staging, and release artifact upload. Full Static Audit run #28 passed formatting, Clippy, unit tests, Meta-Chain audit, and Biome; Taplo installation/check is still pending. A newer Full Static Audit run #29 is validating the final tooltip/docs commit.
 
+**Verified CI runs:** Full Static Audit #27 (`47043965042`) passed Rust fmt, Clippy, tests, Meta-Chain audit, Biome, and Taplo. Meta-Chain Rust QA #42 (`47044067306`) passed unit tests, release staging, and artifact upload. Full Static Audit #28 passed through Biome with the expanded numeric/PNG/NBT checks; Taplo was still installing. Run #29 is rechecking the subsequent tooltip/documentation commit.
+
