@@ -609,8 +609,11 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
     }
 
     let gates = fs::read_to_string(repo_root.join("kubejs/server_scripts/chapter1_2_gates.js"))?;
+    if gates.contains("event.remove({ output: '#minecraft:planks' })") {
+        return Err("Chapter 1 plank removal must not use an unrestricted output-only filter".into());
+    }
     for required in [
-        "event.remove({ output: '#minecraft:planks' })",
+        "event.remove({ mod: 'minecraft', type: 'minecraft:crafting_shaped', output: '#minecraft:planks' })",
         "event.remove({ type: 'minecraft:crafting_shaped', output: 'minecraft:stick' })",
         "event.remove({ type: 'minecraft:crafting_shaped', output: 'minecraft:bread' })",
         "event.remove({ id: 'create:splashing/wheat_flour' })",
