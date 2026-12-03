@@ -571,12 +571,7 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
             "minecraft:stripped_bamboo_block",
         ),
     ] {
-        check_recipe(
-            id,
-            "cutting",
-            input,
-            "3x minecraft:bamboo_planks",
-        )?;
+        check_recipe(id, "cutting", input, "3x minecraft:bamboo_planks")?;
         checked += 1;
     }
     check_recipe(
@@ -593,16 +588,10 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
         "create:dough",
     )?;
     checked += 1;
-    check_recipe(
-        "ch1_bread",
-        "smoking",
-        "create:dough",
-        "2x minecraft:bread",
-    )?;
+    check_recipe("ch1_bread", "smoking", "create:dough", "2x minecraft:bread")?;
     checked += 1;
 
-    let loader =
-        fs::read_to_string(repo_root.join("kubejs/server_scripts/manifest_loader.js"))?;
+    let loader = fs::read_to_string(repo_root.join("kubejs/server_scripts/manifest_loader.js"))?;
     if !loader.contains("event.smoking(outputs[0], inputs[0])")
         || loader.contains("event.recipes.create.smoking")
     {
@@ -612,8 +601,7 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
         );
     }
 
-    let gates =
-        fs::read_to_string(repo_root.join("kubejs/server_scripts/chapter1_2_gates.js"))?;
+    let gates = fs::read_to_string(repo_root.join("kubejs/server_scripts/chapter1_2_gates.js"))?;
     for required in [
         "event.remove({ output: '#minecraft:planks' })",
         "event.remove({ type: 'minecraft:crafting_shaped', output: 'minecraft:stick' })",
@@ -625,7 +613,9 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
         "'minecraft:blasting'",
     ] {
         if !gates.contains(required) {
-            return Err(format!("Chapter 1 recipe gate is missing expected rule: {required}").into());
+            return Err(
+                format!("Chapter 1 recipe gate is missing expected rule: {required}").into(),
+            );
         }
     }
 
@@ -658,20 +648,33 @@ fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
 
     let coin = recipe_by_id(recipes, "ch3_city_coin")?;
     if coin.get("machine").and_then(|value| value.as_str()) != Some("sequenced_assembly")
-        || coin.get("transitional_item").and_then(|value| value.as_str())
+        || coin
+            .get("transitional_item")
+            .and_then(|value| value.as_str())
             != Some("kubejs:blank_scrip")
-        || coin.get("outputs").and_then(|value| value.as_array())
-            .map(|values| values.iter().any(|value| value.as_str() == Some("kubejs:city_coin")))
+        || coin
+            .get("outputs")
+            .and_then(|value| value.as_array())
+            .map(|values| {
+                values
+                    .iter()
+                    .any(|value| value.as_str() == Some("kubejs:city_coin"))
+            })
             != Some(true)
     {
-        return Err("ch3_city_coin must be a Blank Scrip Sequenced Assembly that outputs City Coin".into());
+        return Err(
+            "ch3_city_coin must be a Blank Scrip Sequenced Assembly that outputs City Coin".into(),
+        );
     }
     let coin_sequence = coin
         .get("sequence")
         .and_then(|value| value.as_array())
         .ok_or("ch3_city_coin has no sequence")?;
     let expected_steps = [
-        ("deploying", vec!["kubejs:blank_scrip", "minecraft:gold_nugget"]),
+        (
+            "deploying",
+            vec!["kubejs:blank_scrip", "minecraft:gold_nugget"],
+        ),
         ("pressing", vec!["kubejs:blank_scrip"]),
     ];
     if coin_sequence.len() != expected_steps.len() {
@@ -683,7 +686,12 @@ fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
         let actual_inputs = step
             .get("inputs")
             .and_then(|value| value.as_array())
-            .map(|items| items.iter().filter_map(|item| item.as_str()).collect::<Vec<_>>())
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(|item| item.as_str())
+                    .collect::<Vec<_>>()
+            })
             .unwrap_or_default();
         if actual_machine != Some(*machine)
             || actual_inputs != expected_inputs.iter().copied().collect::<Vec<_>>()
@@ -703,7 +711,12 @@ fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
     let brass_inputs = brass
         .get("inputs")
         .and_then(|value| value.as_array())
-        .map(|items| items.iter().filter_map(|item| item.as_str()).collect::<Vec<_>>())
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| item.as_str())
+                .collect::<Vec<_>>()
+        })
         .unwrap_or_default();
     let brass_heated = brass.get("heated").and_then(|value| value.as_bool()) == Some(true);
     let brass_ingot_returned = brass_outputs
@@ -716,7 +729,10 @@ fn check_chapter_three_minting_contract(repo_root: &Path) -> ToolResult<()> {
         || !brass_heated
         || brass_inputs != ["minecraft:copper_ingot", "create:zinc_ingot"]
     {
-        return Err("ch3_brass must heat copper/zinc mixing, return two brass ingots, and return the Brass Permit catalyst".into());
+        return Err(
+            "ch3_brass must heat copper/zinc mixing, return two brass ingots, and return the Brass Permit catalyst"
+                .into(),
+        );
     }
     Ok(())
 }
