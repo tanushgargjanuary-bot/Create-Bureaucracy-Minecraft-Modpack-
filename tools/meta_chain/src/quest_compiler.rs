@@ -439,7 +439,7 @@ fn render_quest(quest: &Quest, slug_index: &BTreeMap<String, u64>) -> String {
             format!("#task#{index}")
         };
         out.push_str(&format!("      {{\n        id: \"{:016X}\"\n        type: \"item\"\n        item: {{ count: 1, id: {} }}\n        count: {}L\n        consume_items: {}\n      }}\n",
-            fnv1a64(&format!("{}{suffix}", quest.slug)), snbt_quote(item), count, if quest.repeatable { "true" } else { "false" }));
+            fnv1a64(&format!("{}{suffix}", quest.slug)), snbt_quote(item), count, if quest.repeatable { "false" } else { "true" }));
     }
     out.push_str("    ]\n    rewards: [\n");
     for (index, (item, count)) in quest.rewards.iter().enumerate() {
