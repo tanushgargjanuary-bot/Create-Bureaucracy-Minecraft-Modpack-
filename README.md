@@ -73,7 +73,7 @@ The exports target Minecraft 1.20.1 / Forge 47.3.0 and include `config/`, `kubej
 
 The pack ships Flywheel, FPS Reducer, ImmediatelyFast and Embeddium config defaults. Exact option-key compatibility still depends on the installed mod versions and must be checked in the target client.
 
-First-world setup applies `spawnRadius 4`. Chunky commands run only when `Platform.isLoaded('chunky')`; the optional pre-generation uses a circle centered at 0,0 with a 1000-block radius (approximately 12,300 chunks). This is still a substantial one-time disk/CPU workload; monitor disk space and server performance. If Chunky is absent, the script skips pre-generation without issuing unknown commands.
+First-world setup applies `spawnRadius 4` only. Chunky pre-generation is never automatic: an operator must run `/bureaucracy_bench pregen`, which checks `Platform.isLoaded('chunky')` before starting a circle centered at 0,0 with a 1000-block radius (approximately 12,300 chunks). This is still a substantial one-time disk/CPU workload; monitor disk space and server performance.
 
 On first login, the onboarding script requests four extra claim slots, four extra force-load slots, and executes the FTB Chunks `claim_as <player> 32` command. It records completion only when all three commands report success. The exact command semantics and resulting 2x2 footprint still require in-game verification on the installed FTB Chunks build.
 
