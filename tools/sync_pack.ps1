@@ -73,7 +73,9 @@ function Get-LauncherCandidates {
                 $seen[$key] = $true
                 $list.Add($full)
             }
-        } catch { }
+        } catch {
+            Write-Verbose ("Ignoring invalid launcher candidate '{0}': {1}" -f $candidate, $_.Exception.Message)
+        }
     }
 
     $basePaths = New-Object 'System.Collections.Generic.List[string]'
@@ -123,8 +125,8 @@ function Get-LauncherCandidates {
         try {
             $profiles = Get-Content -LiteralPath $profilesPath -Raw | ConvertFrom-Json
             if ($profiles.profiles) {
-                foreach ($profile in $profiles.profiles.PSObject.Properties) {
-                    if ($profile.Value.gameDir) { & $add ([string]$profile.Value.gameDir) }
+                foreach ($launcherProfile in $profiles.profiles.PSObject.Properties) {
+                    if ($launcherProfile.Value.gameDir) { & $add ([string]$launcherProfile.Value.gameDir) }
                 }
             }
         } catch {
@@ -206,7 +208,9 @@ function Invoke-GitHubRequest {
         return (Invoke-RestMethod -Uri $Uri -Headers (Get-GitHubHeaders) -Method Get)
     } catch {
         $status = $null
-        try { $status = [int]$_.Exception.Response.StatusCode } catch { }
+        try { $status = [int]$_.Exception.Response.StatusCode } catch {
+            Write-Verbose ("Could not read HTTP response status: {0}" -f $_.Exception.Message)
+        }
         if (($status -eq 401 -or $status -eq 404) -and -not $script:TokenPrompted) {
             $script:TokenPrompted = $true
             Write-Host "GitHub access denied (HTTP $status). Enter a repository-read token; it will be saved to your Windows User environment."
@@ -350,16 +354,16 @@ function Show-LatestLogScan {
         return
     }
     $pattern = '\[KubeJS/ERR\]|Error loading|SyntaxError|NullPointerException|missing (recipe|quest)'
-    $matches = @(Select-String -LiteralPath $log -Pattern $pattern -CaseSensitive:$false)
-    if ($matches.Count -eq 0) {
+    $logMatches = @(Select-String -LiteralPath $log -Pattern $pattern -CaseSensitive:$false)
+    if ($logMatches.Count -eq 0) {
         Write-Host "[OK] Zero script/quest errors matched in latest.log."
         return
     }
-    Write-Host "[WARN] $($matches.Count) possible script/quest error line(s) in latest.log:" -ForegroundColor Red
-    foreach ($match in ($matches | Select-Object -Last 30)) {
+    Write-Host "[WARN] $($logMatches.Count) possible script/quest error line(s) in latest.log:" -ForegroundColor Red
+    foreach ($match in ($logMatches | Select-Object -Last 30)) {
         Write-Host ("  " + $match.Line) -ForegroundColor Red
     }
-    if ($matches.Count -gt 30) {
+    if ($logMatches.Count -gt 30) {
         Write-Host "  (showing the last 30 matches; inspect latest.log for the complete list)" -ForegroundColor Red
     }
 }
