@@ -2,6 +2,17 @@
 // Target: Minecraft 1.20.1 / Forge / KubeJS 6
 
 ItemEvents.tooltip(event => {
+  event.add('#minecraft:logs', Text.gold('Industrial timber input'))
+  event.add('#minecraft:logs', Text.aqua('Process logs through the Chapter 1 Create sawmill; manual crafting is not the progression route.'))
+  event.add('minecraft:raw_iron', Text.gold('Unprocessed industrial ore'))
+  event.add('minecraft:raw_iron', Text.aqua('Use the required Create crushing/washing chain; vanilla furnace smelting is gated.'))
+  event.add('minecraft:raw_copper', Text.gold('Unprocessed industrial ore'))
+  event.add('minecraft:raw_copper', Text.aqua('Use the required Create processing chain; vanilla furnace smelting is gated.'))
+  event.add('minecraft:wheat', Text.gold('Worker food-chain input'))
+  event.add('minecraft:wheat', Text.aqua('Convert through the automated flour and bread supply chain.'))
+  event.add('minecraft:bread', Text.gold('Villager Worker operating supply'))
+  event.add('minecraft:bread', Text.aqua('Battery Mode is native to Villager Workers: depleted food pauses work safely; restore bread to resume.'))
+
   event.add('kubejs:city_coin', Text.gold('Municipal currency'))
   event.add('kubejs:city_coin', Text.aqua('Payment for high-tier workers, permits, and civic services'))
   event.add('kubejs:blank_scrip', Text.gold('Unminted currency stock'))
