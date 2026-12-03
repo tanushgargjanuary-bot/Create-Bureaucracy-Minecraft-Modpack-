@@ -57,7 +57,6 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     Ok(())
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::downscale;
@@ -124,8 +123,7 @@ mod tests {
         assert_eq!(resized.get_pixel(63, 0), &Rgba([0, 0, 255, 255]));
         assert!(resized
             .pixels()
-            .all(|pixel| *pixel == Rgba([255, 0, 0, 255])
-                || *pixel == Rgba([0, 0, 255, 255])));
+            .all(|pixel| *pixel == Rgba([255, 0, 0, 255]) || *pixel == Rgba([0, 0, 255, 255])));
         fs::remove_file(path).unwrap();
     }
 
@@ -144,10 +142,7 @@ mod tests {
 
     #[test]
     fn extreme_aspect_ratios_never_exceed_the_64_pixel_limit() {
-        for (width, height, expected) in [
-            (10_000, 1, (64, 1)),
-            (1, 10_000, (1, 64)),
-        ] {
+        for (width, height, expected) in [(10_000, 1, (64, 1)), (1, 10_000, (1, 64))] {
             let path = fixture_path("extreme");
             RgbaImage::from_pixel(width, height, Rgba([5, 6, 7, 255]))
                 .save(&path)
