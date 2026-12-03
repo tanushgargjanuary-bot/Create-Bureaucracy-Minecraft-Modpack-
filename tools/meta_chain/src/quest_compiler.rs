@@ -289,6 +289,7 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let retained = existing_lang.lines().filter(|line| {
         let trimmed = line.trim_start();
         !(trimmed.starts_with("chapter.") && trimmed.contains(".title:"))
+            && !(trimmed.starts_with("quest.") && trimmed.contains(".title:"))
     }).collect::<Vec<_>>().join("\n");
     let body = retained.trim().trim_end_matches('}').trim_end();
     let mut lang = String::from(body);
