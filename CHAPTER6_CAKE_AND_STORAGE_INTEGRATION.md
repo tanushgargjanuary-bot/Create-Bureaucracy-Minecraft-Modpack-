@@ -75,3 +75,22 @@ Do not invent or register connector IDs or automate against unverified external-
 - [Create Mechanical Crafting recipe schema](https://create.fandom.com/wiki/Recipe): documents the Mechanical Crafter pattern/key/result data shape.
 
 The quest and documentation changes are static source work. They do not claim that the live Mechanical Crafter, bucket remainder, storage network or Smart Halt circuit has been tested in Minecraft 1.20.1 Forge.
+
+
+## Current Chapter 6 quest alignment
+
+Canonical `Quests.md`, generated Chapter 6 SNBT and `en_us.snbt` now use this order:
+
+| Quest | Gate | Task | Result |
+|---|---|---|---|
+| `@ch6:bureaucracy_08` | Paper supply for books | 2 Books | Brown Toolbox |
+| `@ch6:bureaucracy_10` | Depends on `bureaucracy_08` | 16 Paper | 1 Storage Charter |
+| `@ch6:bureaucracy_09` | Depends on `bureaucracy_10` | 8 Item Vaults | Overtime Edicts |
+| `@ch6:bureaucracy_11` | Depends on Charter + Vault milestones | 1 Precision Mechanism | Audit Edicts |
+| `@ch6:bureaucracy_12` | Cake buffer | 32 Cakes | Sovereign Edict |
+| `@ch6:bureaucracy_13` | Cake delivery stock | 8 Cakes | Emeralds |
+
+This removes the Charter/Vault prerequisite cycle. The optional terminal quest now requires a Precision Mechanism component; it does not make Tom's Storage mandatory for the core Chapter 6 branch.
+
+The Meta-Chain 24-entry Chapter 4–6 contract now checks the Charter and cake task title/item/count/localization pairs. It also separately checks that the Charter quest depends on the Book milestone, rewards one Charter, and that the Item Vault quest depends on the Charter quest.
+
