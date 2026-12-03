@@ -2,7 +2,7 @@
 
 Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for the current cross-system status and canonical file ownership. Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for future full-repository passes. This checklist retains chronological implementation sections; old entries are not proof of current runtime acceptance.
 
-This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current canonical scope: 227 quests (198 chapter + 15 governance/recovery + 14 corporate) and 65 manifest recipes. The cohesion matrix tracks implementation and runtime acceptance separately. The current PR branch has added Chapter 1 Create recipe-baseline documentation, a corrected KubeJS smoker registration path, Smart Halt commissioning documentation, and static contracts for progression recipes and assets. Forge runtime validation remains open because no verified installed mods directory or live Forge instance is available. Release staging remains blocked until a real, non-empty mod inventory is supplied.
+This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current canonical scope: 227 quests (198 chapter + 15 governance/recovery + 14 corporate) and 65 manifest recipes. The quest compiler now validates permanent slug grammar, parser field uniqueness, command reward permissions, dependency integrity, and correct repeatable task consumption; these are static compiler checks, not FTB Quests Edit Mode acceptance. The cohesion matrix tracks implementation and runtime acceptance separately. The current PR branch has added Chapter 1 Create recipe-baseline documentation, a corrected KubeJS smoker registration path, Smart Halt commissioning documentation, and static contracts for progression recipes and assets. Forge runtime validation remains open because no verified installed mods directory or live Forge instance is available. Release staging remains blocked until a real, non-empty mod inventory is supplied.
 
 ## Chapter 1 — Outpost
 
@@ -433,3 +433,32 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Lock VP tribute conversion to return the VP Council Charter catalyst and produce the defined coin/pallet output.
 - [x] Lock Sovereign CEO fuel assembly to deploy the CEO Decree and City Coin inputs, then return the decree catalyst.
 - [x] Lock the seven Corporate Hierarchy rungs, their canonical prerequisites/costs/rewards, command permission, and seven repeatable paper reissues.
+
+
+## Latest implementation batch — 2026-12-03: quest compiler hardening (25 checks)
+
+- [x] Enforce the three approved permanent quest slug namespaces: `@chN:`, `@gov:`, and `@corp:`.
+- [x] Reject chapter slug numbers outside the supported Chapter 1–9 range.
+- [x] Require lowercase ASCII slug tokens containing only letters, digits, and underscores.
+- [x] Reject malformed local slug identifiers, including empty values and unsupported punctuation.
+- [x] Reject empty quest titles.
+- [x] Reject control characters in quest titles.
+- [x] Reject quest blocks without at least one item task.
+- [x] Reject quest blocks without at least one item reward.
+- [x] Validate item IDs as non-empty namespaced identifiers and require positive integer counts.
+- [x] Reject empty dependency lists and empty dependency entries.
+- [x] Reject repeated `requires:` fields within a quest.
+- [x] Reject duplicate dependency references inside one `requires:` field.
+- [x] Reject self-dependent quest nodes before graph layout.
+- [x] Reject dependencies that do not resolve to a permanent quest slug.
+- [x] Reject dependency cycles in the canonical quest DAG.
+- [x] Accept command rewards only when they use a non-empty slash-prefixed command.
+- [x] Reject empty command reward values.
+- [x] Reject command reward text without a leading slash.
+- [x] Reject repeated command reward fields.
+- [x] Require an actual command reward whenever `elevate_perms` is enabled.
+- [x] Reject duplicate `elevate_perms:` fields.
+- [x] Parse explicit true/false values for `repeatable` and `elevate_perms` rather than silently ignoring false.
+- [x] Reject malformed boolean values for quest flags.
+- [x] Reject repeated `repeatable:` fields.
+- [x] Enforce FTB Quests task consumption semantics: repeatable tasks do not consume items; one-shot tasks do.
