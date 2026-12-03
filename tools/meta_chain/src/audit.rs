@@ -1668,9 +1668,11 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let registry = registered_items(&startup);
     let markdown = fs::read_to_string(repo_root.join("config/bureaucracy/Quests.md"))?;
     check_recovery_quests(&markdown)?;
+    check_corporate_quest_contract(&markdown)?;
     check_manifest(repo_root, &registry)?;
     let chapter_one_recipes = check_chapter_one_processing_contract(repo_root)?;
     check_chapter_three_minting_contract(repo_root)?;
+    let late_chapter_recipes = check_late_chapter_processing_contract(repo_root)?;
     check_quest_artifact_coherence(repo_root, &markdown)?;
     check_custom_item_localization(repo_root, &registry)?;
     check_documentation_coherence(repo_root)?;
@@ -1696,6 +1698,6 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let textures = check_png_textures(repo_root)?;
     let schematics = check_schematic_footprints(repo_root)?;
     check_numeric_limits(repo_root)?;
-    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} Chapter 1 recipes, Chapter 3 minting/catalyst contract, {} unique SNBT IDs, {} PNG textures <=64x64, {} schematic footprints <=32x32, maxBlocksMoved/maxBogeyCount limits, banned API scan clean.", registry.len(), chapter_one_recipes, ids, textures, schematics);
+    println!("[Static Audit] PASS: {} registered custom items, all 13 catalyst recovery paths, manifest catalysts returned, {} Chapter 1 recipes, Chapter 3 minting/catalyst contract, {} late-chapter/management recipe contracts, 14 Corporate Hierarchy rung/reissue contracts, {} unique SNBT IDs, {} PNG textures <=64x64, {} schematic footprints <=32x32, maxBlocksMoved/maxBogeyCount limits, banned API scan clean.", registry.len(), chapter_one_recipes, late_chapter_recipes, ids, textures, schematics);
     Ok(())
 }
