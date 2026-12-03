@@ -144,3 +144,18 @@ The repository and its delegated-review workflow were inspected. **The `ocr` CLI
 | C-027 | Medium | Chapter 2's Create item IDs and actor constraints were not connected to progression documentation. | Pin the Create 6.0.8/MC 1.20.1 source baseline for Water Wheel, Large Water Wheel, Harvester and Plough; retain runtime verification requirement. |
 
 The first 25 open WIP entries were reviewed in their current order. These changes resolve source-level gaps only; they do not close the runtime acceptance tasks. The repository session has no verified installed `mods/*.jar` inventory, live Forge world/server, FTB Quests Edit Mode instance or target Windows host.
+
+
+## Backlog batch 26–50 — implementation findings
+
+| ID | Severity | Finding | Correction / remaining acceptance |
+|---|---|---|---|
+| C-028 | Medium | Several Chapter 4–6 quest titles described machine/freight milestones while item tasks required unrelated materials. | Align 20 key task item/count pairs in canonical Markdown, generated SNBT and localization. Add Rust audit coverage for title/task/SNBT/localization parity. FTB Quests Edit Mode and live progression remain open. |
+| C-029 | High | The optional Tom's Storage recipe targeted the legacy `toms_storage:ts.storage_terminal` identifier. | Change recipe removal/output references to `toms_storage:storage_terminal`; add a static guard requiring the optional-mod load check, three current-ID references and no legacy ID. Exact installed JAR and live recipe reload remain unverified. |
+| C-030 | Medium | Meta-Chain asset/model generation could overwrite files on the active PR checkout if run directly for review. | Add a disposable-checkout GitHub Actions workflow that runs generation, captures patch/status/diffstat/changed-file tree and uploads it without committing or applying any generated output. Manual image/model review remains required. |
+| C-031 | Medium | Native-kernel source had no release-cdylib architecture/export inspection across the project's declared Windows/Linux x64 host targets. | Add Windows x64 and Linux x64 release builds, inspect PE/ELF architecture, verify `solve_supply_grid` export, and upload artifacts. These checks do not establish JNI or Java compatibility. |
+| C-032 | Medium | Availability of performance-mod candidates, compatibility caveats and JVM/platform assumptions were mixed together. | Record public availability separately from pack approval in `BATCH_26_50_EXECUTION_LOG.md`. Exact installed versions, dependencies, mixin compatibility, world restore and host benchmarks remain open. |
+
+The new Rust audit also checks the 20 Chapter 4–6 task records and the optional Tom's Storage registry identifier. Source-level contracts do not validate structure placement, machine configuration, railway operation, FTB Chunks command permissions, Edict effects or Forge recipe reloads.
+
+The JNI bridge and runtime LUT integration remain intentionally deferred by `_RULES.md`: no Java/KubeJS bridge or runtime recipe lookup was added. Host-specific CPU/IRQ/timer/GPU/RAM-disk tuning and GraalVM/AppCDS flags were not changed because the target hardware/JVM is unavailable. See `BATCH_26_50_EXECUTION_LOG.md` for public source references, changed files and explicit acceptance boundaries.
