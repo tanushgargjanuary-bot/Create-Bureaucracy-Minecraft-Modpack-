@@ -36,6 +36,21 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path "tools/sync_pack.ps1"), [ref]$tokens, [ref]$errors) | Out-Null
           if ($errors.Count -gt 0) { $errors | Format-List | Out-String | Write-Error }
 
+      - name: Analyze sync engine with PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+          $results = @(Invoke-ScriptAnalyzer -Path "tools/sync_pack.ps1")
+          if ($results.Count -gt 0) {
+            $results | Format-Table -AutoSize | Out-String | Write-Host
+          }
+          $errors = @($results | Where-Object { $_.Severity -eq "Error" })
+          if ($errors.Count -gt 0) {
+            throw "PSScriptAnalyzer reported $($errors.Count) error(s)."
+          }
+
       - name: Build self-contained launcher
         shell: pwsh
         run: |
