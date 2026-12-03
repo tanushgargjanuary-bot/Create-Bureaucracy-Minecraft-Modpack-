@@ -56,7 +56,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Confirm all active scripts and recipe definitions against the exact installed mod versions.
 - [ ] Complete fresh-world and multiplayer login tests.
 - [ ] Verify recipe removals do not unintentionally remove required recipes from unrelated mods.
-- [ ] Ensure every active KubeJS script ends with a `// TODO: AI_RESUME - [Next Step]` marker.
+- [x] Enforce a final `// TODO: AI_RESUME` marker on every active gameplay KubeJS script (the immutable syntax reference is exempt); the Meta-Chain audit checks this.
 - [x] Reconcile the README starter-kit description with `kubejs/server_scripts/starter_kit.js`.
 
 
@@ -202,7 +202,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Add optional Windows GPU guard to disable Nvidium when no NVIDIA adapter is detected.
 - [x] Document mandatory cross-vendor rendering and expanded Forge 1.20.1 performance stack, optional Nvidium policy, and performance verification thresholds.
 - [x] Add README hardware/GPU compatibility instructions.
-- [ ] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml.
+- [x] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml in CI.
 - [ ] Run cargo test --manifest-path tools/native_kernel/Cargo.toml and build the cdylib for supported target architectures.
 - [ ] Run Meta-Chain on a disposable pack copy; review generated integer LUT, minified SNBT previews, texture changes, and model changes.
 - [ ] Verify the LUT's item-ID contract with a real KubeJS recipe consumer before wiring it into runtime lookups.
@@ -219,7 +219,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Style Chapter 1–6 gates as 1.5d octagons and Charter/Permit purchases as 1.25d hexagons; Chapter 3 shared-ID conflict resolved in favor of Gate styling.
 - [x] Add Slate & Brass resource-pack metadata, localized item names, and client lore tooltips for all 12 custom civic items.
 - [x] Add meta_chain --release staging and release manifest generation after all pre-flight stages pass.
-- [ ] Run Cargo formatting, unit tests, and release staging with the target Rust toolchain; inspect the staged directory and manifest.
+- [x] Run Cargo formatting, unit tests, and release staging in Meta-Chain Rust QA run #42.\n- [ ] Inspect the staged directory/manifest and import-test both launcher formats using a real installed mod set.
 - [ ] Validate FTB Quests shapes, KubeJS client tooltip API, resource-pack metadata, and UI mod compatibility in Forge 1.20.1.
 
 
