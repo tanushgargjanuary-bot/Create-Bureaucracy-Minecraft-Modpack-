@@ -477,6 +477,7 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
     let chapter_one = recipes
         .iter()
         .filter(|recipe| recipe.get("chapter").and_then(|value| value.as_u64()) == Some(1))
+        .cloned()
         .collect::<Vec<_>>();
     if chapter_one.len() != 45 {
         return Err(format!(
@@ -517,7 +518,6 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
     let mut checked = 0usize;
     for family in WOOD_FAMILIES {
         for input_kind in ["log", "stripped_log", "wood", "stripped_wood"] {
-            let item = format!("minecraft:{}_{}", if input_kind.starts_with("stripped_") { "stripped" } else { "" }, "");
             let input_id = match input_kind {
                 "log" => format!("minecraft:{family}_log"),
                 "stripped_log" => format!("minecraft:stripped_{family}_log"),
@@ -532,7 +532,6 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
                 "stripped_wood" => format!("ch1_stripped_{family}_wood_planks"),
                 _ => unreachable!(),
             };
-            let _ = item;
             check_recipe(
                 &id,
                 "cutting",
