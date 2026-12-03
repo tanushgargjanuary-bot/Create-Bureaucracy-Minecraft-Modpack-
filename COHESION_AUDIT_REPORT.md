@@ -51,10 +51,10 @@ The uploaded v1.0.0 implementation prompt is broader than the current repository
 
 - The requested global entity sweeper conflicts with `_RULES.md`'s explicit prohibition on gameplay `ServerEvents.tick` polling and global item deletion; it is intentionally excluded.
 - Ferium/Modrinth/CurseForge lockfile generation is blocked until actual installed JARs and verified project/file identifiers are available. Do not fabricate mod metadata.
-- Distant Horizons, LinearReader, Java 21 ZGC, EMI resource overrides, procedural icon generation and promotion celebrations are not present in the tracked source tree; each requires its own implementation and validation task.
-- `/bureaucracy_bench kit` and `pregen` are present; `verify_all` is not, and remains blocked pending verified runtime APIs.
+- Distant Horizons, LinearReader compression, EMI hidden-item/info overrides, and promotion celebration feedback remain unimplemented. An optional Java 21 Generational ZGC profile and deterministic 16x16 RGBA procedural item icon generator have been added; both still require target-runtime/hardware validation.
+- `/bureaucracy_bench kit`, `pregen`, and operator-only `verify_all` are present. `verify_all` checks item/manifest references and generated quest/schematic artifact presence only; it does not simulate quest progression, place structures, or verify Create physics.
 - The current starter kit differs from the uploaded prompt's proposed kit. FTB Chunks setup is separate and still has a runtime TODO; do not change the kit or claim a verified 2x2 claim without testing.
-- `adaptive_memory.js` uses the currently committed property-style option access. Reconcile that with the uploaded prompt's method-style example against the exact installed API before editing.
+- `adaptive_memory.js` now uses the method-style `OptionInstance()` accessors described by the 1.20.1 implementation spec; its behavior still requires verification on the exact Forge/KubeJS client.
 
 These are scope/status findings, not claims that the features have been completed.
 
@@ -103,3 +103,32 @@ Static CI success is not runtime acceptance. Do not tag or describe the project 
 | C-022 | High | The uploaded prompt requested a global item/entity sweeper using `ServerEvents.tick`, directly conflicting with `_RULES.md`'s prohibition on gameplay tick polling and global item deletion. | Intentionally do not implement the sweeper; retain Clumps and the narrow allowlist-only disposal design. |
 
 | C-023 | Medium | Registered custom items relied on KubeJS placeholder textures and could render as generic paper-like icons. | Add a deterministic Rust generator for missing 16x16 RGBA icons; preserve existing authored textures and audit generated dimensions. Run the Meta-Chain build and inspect results in the actual client. |
+## Code review and audit hardening — 2026-12-03
+
+### Audit-process defects corrected
+- **Read-only contract:** Meta-Chain `--audit` previously ran generation stages before checking outputs. The CLI now has explicit `Audit`, `Generate`, and `Release` modes; `--audit` calls only `audit::run()` and rejects combinations with mutating modes. Unit tests cover mode selection and conflict rejection.
+- **Formatting integrity:** the Full Static Audit and local PowerShell audit runner previously applied `cargo fmt` before checking formatting, masking formatting drift. Write-mode formatting was removed from audit workflows; formatting checks are now read-only. A one-time formatter run committed rustfmt changes to the Rust crates.
+- **Meta-Chain QA:** its separate workflow also had a write-mode formatter and now uses `cargo fmt --check`.
+- **Action supply-chain:** Semgrep flagged mutable GitHub Action tags. Third-party `uses:` entries are pinned to immutable commit SHAs across the active workflows; the temporary formatting repair workflow was deleted.
+- **Native FFI safety:** `solve_supply_grid` accepted a raw pointer but was exposed as a safe Rust function. It is now `unsafe extern "C"` with an explicit `# Safety` contract; the exported C symbol/ABI remains unchanged. No JNI/gameplay caller exists yet.
+- **Save backup publication:** sync backups are written to a temporary ZIP then moved to the final name only after successful compression. An active Java process now triggers a warning because a live world save is not guaranteed to be a consistent point-in-time backup.
+- **KubeJS lint:** the two value-returning `forEach` callbacks in `verify_all` were changed to block callbacks, and the unused client tick argument was renamed `_event`.
+
+### Tools used and observed results
+- **Rustfmt** — formatting checks are read-only and apply to Meta-Chain, offline validator, and native kernel.
+- **Clippy** — runs with `-D warnings` on all three Rust crates. The new Meta-Chain test-module ordering issue was corrected; the raw-pointer FFI signature was also hardened.
+- **Biome 2.6.10** — version pinned and config schema/preset aligned. The latest identified errors were callback-return and unused-parameter diagnostics; source fixes are committed, and a fresh full-audit result is pending.
+- **Semgrep Community Edition 1.188.0** — scanned 84 tracked files; the latest completed SARIF scan on `fd745b0` contains **zero findings**. An additional scan on the current documentation/encoding head is pending.
+- **GitHub CodeQL** — configured for GitHub Actions, JavaScript/TypeScript, and Rust. On `fd745b0`, Actions and JavaScript/TypeScript analyses passed; Rust analysis was still in progress at the last poll.
+- **PSScriptAnalyzer 1.25.0** — ran against `tools/sync_pack.ps1` on the prior Windows snapshot with zero errors. It reported style/API-design warnings (`Write-Host`, `ShouldProcess`, singular noun naming) and the UTF-8 BOM warning; the BOM has since been added, with a fresh Windows run pending.
+- **Windows PowerShell 5.1 parser and sync EXE build** — passed on the prior snapshot. PSScriptAnalyzer is now part of that workflow.
+- **Manual source review** — checked manifest registration, first-join delivery, FTB Chunks claim flow, save backups, Meta-Chain audit mode, release staging, and Rust FFI. Forge runtime/recipe acceptance was not available.
+
+### Alibaba Open Code Review
+The repository and its delegated-review workflow were inspected. **The `ocr` CLI was not executed**: the available container could not resolve GitHub for a checkout, and the isolated Vercel sandbox route required separate team authorization. Do not interpret this as an OCR review or as evidence that OCR produced no findings. The executed review evidence is from Semgrep, CodeQL, Clippy, Biome, PSScriptAnalyzer, and manual review.
+
+### Residual review findings / acceptance
+- The KubeJS 1.20.1 `PlayerKJS.give(ItemStack)` API returns `void`; its documented full-inventory behavior is to drop overflow at the player's feet. The starter-kit code cannot confirm pickup, so fresh-world delivery, missed-dropped-item handling, and persistent-flag behavior still need Forge runtime testing.
+- PSScriptAnalyzer's remaining console-output, `ShouldProcess`, and noun-style warnings are not treated as correctness errors. They should be reviewed before turning all warnings into CI failures.
+- The save backup is more resistant to interrupted ZIP creation, but running Java can still mutate save files during archive creation. Close Minecraft/server before relying on the archive as a recovery point.
+- `--audit` static validation is not a clean Forge launch. Recipe serializer compatibility, FTB Chunks commands, FTB Quests progression, Villager Workers behavior, schematic placement/physics, FancyMenu parsing, and sync rollback remain runtime acceptance gates.
