@@ -357,7 +357,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Separate Meta-Chain read-only `--audit` from mutating `--generate` / `--release` workflows; add mode-selection regression tests.
 - [x] Make Rust formatting verification read-only in CI and the local audit runner.
 - [x] Pin Biome 2.6.10, migrate its config schema/preset, and add Clippy checks for the validator and native kernel.
-- [x] Add CI scanners for CodeQL (Actions, JavaScript/TypeScript, Rust) and Semgrep Community Edition; first scan results pending.
+- [x] Add CI scanners for CodeQL (Actions, JavaScript/TypeScript, Rust) and Semgrep Community Edition; Semgrep 1.188.0 is pinned and `--error` makes findings fail CI.
 
 - [x] Make Meta-Chain `--audit` read-only; generation is explicit via `--generate` and the no-argument generation mode.
 - [x] Remove write-mode `cargo fmt` from both CI audit workflows and the local audit runner; apply rustfmt once to committed Rust sources.
