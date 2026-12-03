@@ -312,6 +312,20 @@ fn main() {
                             );
                         }
                     }
+                    for pattern in [
+                        "PathNavigation",
+                        "PathfinderMob",
+                        "MoveControl",
+                        "navigation.moveTo",
+                    ] {
+                        if content.contains(pattern) {
+                            report_error(
+                                &mut stats,
+                                &path,
+                                format!("custom pathfinding NPC logic is prohibited ('{pattern}')"),
+                            );
+                        }
+                    }
                 }
                 if path.starts_with(&server_scripts) && content.contains("// TODO: AI_RESUME") {
                     has_server_todo = true;
