@@ -64,8 +64,8 @@
       {
         id: "7C501B7E480A7F62"
         type: "item"
-        item: { count: 1, id: "create:stockpile_switch" }
-        count: 24L
+        item: { count: 1, id: "create:controls" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -87,8 +87,8 @@
       {
         id: "25CDF74B07C28E65"
         type: "item"
-        item: { count: 1, id: "create:stockpile_switch" }
-        count: 32L
+        item: { count: 1, id: "create:track" }
+        count: 8L
         consume_items: true
       }
     ]
