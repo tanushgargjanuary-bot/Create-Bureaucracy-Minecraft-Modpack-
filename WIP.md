@@ -359,6 +359,14 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Pin Biome 2.6.10, migrate its config schema/preset, and add Clippy checks for the validator and native kernel.
 - [x] Add CI scanners for CodeQL (Actions, JavaScript/TypeScript, Rust) and Semgrep Community Edition; first scan results pending.
 
+- [x] Make Meta-Chain `--audit` read-only; generation is explicit via `--generate` and the no-argument generation mode.
+- [x] Remove write-mode `cargo fmt` from both CI audit workflows and the local audit runner; apply rustfmt once to committed Rust sources.
+- [x] Add Clippy coverage to all three Rust crates; fix the test-module ordering and mark the raw-pointer native FFI entrypoint `unsafe` on the Rust side.
+- [x] Pin all third-party GitHub Actions to immutable SHAs after Semgrep flagged mutable tags; current Semgrep scan reports zero findings.
+- [x] Add CodeQL scanning for GitHub Actions, JavaScript/TypeScript and Rust; first results still being checked.
+- [x] Add Windows PSScriptAnalyzer 1.25.0 to sync-engine CI; parser, analyzer and launcher build passed on the previous validation snapshot.
+- [x] Publish world-save backups only after a temporary ZIP is fully created; warn when a Java process is active because a live save is not a guaranteed consistent snapshot.
+
 ## Latest implementation batch — 2026-12-03
 - [x] Consolidate first-join kit delivery into `auto_setup.js`; retain `starter_kit.js` as a non-executing compatibility placeholder to prevent duplicate grants.
 - [x] Add operator-only `/bureaucracy_bench verify_all` checks for the 21 core custom items, manifest-referenced custom items, nine generated schematic files, eleven generated quest files, and FTB Quests mod presence.
