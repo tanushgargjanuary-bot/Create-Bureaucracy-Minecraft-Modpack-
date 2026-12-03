@@ -112,7 +112,11 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
                 return Err(format!("{} is missing task or reward", quest.slug).into());
             }
             if quest.elevate_perms && quest.command.is_none() {
-                return Err(format!("{} enables elevated permissions without a command reward", quest.slug).into());
+                return Err(format!(
+                    "{} enables elevated permissions without a command reward",
+                    quest.slug
+                )
+                .into());
             }
             quests.push(quest);
         }
@@ -136,20 +140,23 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
                 .and_then(|value| value.split_once(':'))
                 .ok_or_else(|| format!("line {line_no}: malformed permanent slug '{slug}'"))?;
             let local_valid = !local.is_empty()
-                && local
-                    .chars()
-                    .all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || character == '_');
+                && local.chars().all(|character| {
+                    character.is_ascii_lowercase() || character.is_ascii_digit() || character == '_'
+                });
             let chapter = match namespace {
                 "gov" if local_valid => 10,
                 "corp" if local_valid => 11,
-                value if value.len() == 3
-                    && value.starts_with("ch")
-                    && matches!(value.as_bytes()[2], b'1'..=b'9')
-                    && local_valid =>
+                value
+                    if value.len() == 3
+                        && value.starts_with("ch")
+                        && matches!(value.as_bytes()[2], b'1'..=b'9')
+                        && local_valid =>
                 {
                     usize::from(value.as_bytes()[2] - b'0')
                 }
-                _ => return Err(format!("line {line_no}: malformed permanent slug '{slug}'").into()),
+                _ => {
+                    return Err(format!("line {line_no}: malformed permanent slug '{slug}'").into())
+                }
             };
             let kind = rest[open + 1..close].trim().to_lowercase();
             if !["gate", "permit", "standard"].contains(&kind.as_str()) {
@@ -157,7 +164,10 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
             }
             let title = rest[close + 1..].trim().to_owned();
             if title.is_empty() || title.chars().any(char::is_control) {
-                return Err(format!("line {line_no}: quest title is empty or contains control characters").into());
+                return Err(format!(
+                    "line {line_no}: quest title is empty or contains control characters"
+                )
+                .into());
             }
             current_line = line_no;
             current = Some(Quest {
@@ -187,13 +197,21 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
                 }
                 quest.requires_seen = true;
                 let dependencies = value.split(',').map(str::trim).collect::<Vec<_>>();
-                if dependencies.is_empty() || dependencies.iter().any(|dependency| dependency.is_empty()) {
-                    return Err(format!("line {line_no}: {} has an empty dependency", quest.slug).into());
+                if dependencies.is_empty()
+                    || dependencies.iter().any(|dependency| dependency.is_empty())
+                {
+                    return Err(
+                        format!("line {line_no}: {} has an empty dependency", quest.slug).into(),
+                    );
                 }
                 let mut unique = BTreeSet::new();
                 for dependency in dependencies {
                     if !unique.insert(dependency.to_owned()) {
-                        return Err(format!("line {line_no}: {} repeats dependency {dependency}", quest.slug).into());
+                        return Err(format!(
+                            "line {line_no}: {} repeats dependency {dependency}",
+                            quest.slug
+                        )
+                        .into());
                     }
                     quest.requires.push(dependency.to_owned());
                 }
@@ -209,13 +227,22 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
                 }
                 quest.command_seen = true;
                 let command = value.trim();
-                if command.is_empty() || !command.starts_with('/') || command.chars().any(char::is_control) {
-                    return Err(format!("line {line_no}: {} has an empty, malformed, or non-slash command reward", quest.slug).into());
+                if command.is_empty()
+                    || !command.starts_with('/')
+                    || command.chars().any(char::is_control)
+                {
+                    return Err(format!(
+                        "line {line_no}: {} has an empty, malformed, or non-slash command reward",
+                        quest.slug
+                    )
+                    .into());
                 }
                 quest.command = Some(command.to_owned());
             } else if let Some(value) = line.strip_prefix("elevate_perms:") {
                 if quest.elevate_perms_seen {
-                    return Err(format!("line {line_no}: {} repeats elevate_perms:", quest.slug).into());
+                    return Err(
+                        format!("line {line_no}: {} repeats elevate_perms:", quest.slug).into(),
+                    );
                 }
                 quest.elevate_perms_seen = true;
                 quest.elevate_perms = value
@@ -224,7 +251,9 @@ fn parse_outline(source: &str) -> ToolResult<Vec<Quest>> {
                     .map_err(|_| format!("line {line_no}: elevate_perms must be true or false"))?;
             } else if let Some(value) = line.strip_prefix("repeatable:") {
                 if quest.repeatable_seen {
-                    return Err(format!("line {line_no}: {} repeats repeatable:", quest.slug).into());
+                    return Err(
+                        format!("line {line_no}: {} repeats repeatable:", quest.slug).into(),
+                    );
                 }
                 quest.repeatable_seen = true;
                 quest.repeatable = value
@@ -688,17 +717,31 @@ mod tests {
 
     #[test]
     fn rejects_quests_without_tasks() {
-        assert!(parse_outline(&outline("@ch1:test", "No task", "reward: minecraft:bread x 1")).is_err());
+        assert!(parse_outline(&outline(
+            "@ch1:test",
+            "No task",
+            "reward: minecraft:bread x 1"
+        ))
+        .is_err());
     }
 
     #[test]
     fn rejects_quests_without_rewards() {
-        assert!(parse_outline(&outline("@ch1:test", "No reward", "task: minecraft:paper x 1")).is_err());
+        assert!(parse_outline(&outline(
+            "@ch1:test",
+            "No reward",
+            "task: minecraft:paper x 1"
+        ))
+        .is_err());
     }
 
     #[test]
     fn rejects_empty_dependency_lists() {
-        let source = outline("@ch1:test", "Empty dependency", "requires:\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1");
+        let source = outline(
+            "@ch1:test",
+            "Empty dependency",
+            "requires:\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1",
+        );
         assert!(parse_outline(&source).is_err());
     }
 
@@ -716,14 +759,22 @@ mod tests {
 
     #[test]
     fn rejects_self_dependencies() {
-        let source = outline("@ch1:test", "Self dependency", "requires: @ch1:test\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1");
+        let source = outline(
+            "@ch1:test",
+            "Self dependency",
+            "requires: @ch1:test\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1",
+        );
         let mut quests = parse_outline(&source).unwrap();
         assert!(audit_and_layout(&mut quests).is_err());
     }
 
     #[test]
     fn rejects_unresolved_dependencies() {
-        let source = outline("@ch1:test", "Missing dependency", "requires: @ch1:missing\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1");
+        let source = outline(
+            "@ch1:test",
+            "Missing dependency",
+            "requires: @ch1:missing\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1",
+        );
         let mut quests = parse_outline(&source).unwrap();
         assert!(audit_and_layout(&mut quests).is_err());
     }
@@ -732,8 +783,16 @@ mod tests {
     fn rejects_dependency_cycles() {
         let source = format!(
             "{}{}",
-            outline("@ch1:first", "First", "requires: @ch1:second\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1"),
-            outline("@ch1:second", "Second", "requires: @ch1:first\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1")
+            outline(
+                "@ch1:first",
+                "First",
+                "requires: @ch1:second\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1",
+            ),
+            outline(
+                "@ch1:second",
+                "Second",
+                "requires: @ch1:first\ntask: minecraft:paper x 1\nreward: minecraft:bread x 1",
+            )
         );
         let mut quests = parse_outline(&source).unwrap();
         assert!(audit_and_layout(&mut quests).is_err());
@@ -749,13 +808,21 @@ mod tests {
 
     #[test]
     fn rejects_empty_command_rewards() {
-        let source = outline("@corp:command_quest", "Command", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\ncommand:");
+        let source = outline(
+            "@corp:command_quest",
+            "Command",
+            "task: minecraft:paper x 1\nreward: minecraft:bread x 1\ncommand:",
+        );
         assert!(parse_outline(&source).is_err());
     }
 
     #[test]
     fn rejects_commands_without_a_leading_slash() {
-        let source = outline("@corp:command_quest", "Command", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\ncommand: say no_slash");
+        let source = outline(
+            "@corp:command_quest",
+            "Command",
+            "task: minecraft:paper x 1\nreward: minecraft:bread x 1\ncommand: say no_slash",
+        );
         assert!(parse_outline(&source).is_err());
     }
 
@@ -767,7 +834,11 @@ mod tests {
 
     #[test]
     fn elevated_permissions_require_a_command_reward() {
-        let source = outline("@corp:bad_permissions", "Bad permissions", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nelevate_perms: true");
+        let source = outline(
+            "@corp:bad_permissions",
+            "Bad permissions",
+            "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nelevate_perms: true",
+        );
         assert!(parse_outline(&source).is_err());
     }
 
@@ -779,7 +850,11 @@ mod tests {
 
     #[test]
     fn rejects_invalid_repeatable_boolean_values() {
-        let source = outline("@ch1:test", "Bad repeatable", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nrepeatable: yes");
+        let source = outline(
+            "@ch1:test",
+            "Bad repeatable",
+            "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nrepeatable: yes",
+        );
         assert!(parse_outline(&source).is_err());
     }
 
@@ -799,15 +874,32 @@ mod tests {
 
     #[test]
     fn parses_only_positive_nonzero_item_counts() {
-        assert_eq!(parse_item_count("minecraft:paper x 2", 1).unwrap(), ("minecraft:paper".to_owned(), 2));
-        for value in ["minecraft:paper", "minecraft:paper x 0", "minecraft: x 1", "other:paper x 1"] {
-            assert!(parse_item_count(value, 1).is_err(), "unexpectedly accepted {value}");
+        assert_eq!(
+            parse_item_count("minecraft:paper x 2", 1).unwrap(),
+            ("minecraft:paper".to_owned(), 2)
+        );
+        for value in [
+            "minecraft:paper",
+            "minecraft:paper x 0",
+            "minecraft: x 1",
+            "other:paper x 1",
+        ] {
+            assert!(
+                parse_item_count(value, 1).is_err(),
+                "unexpectedly accepted {value}"
+            );
         }
     }
 
     #[test]
     fn repeatable_item_tasks_are_rendered_without_consumption() {
-        let mut quest = parse_outline(&outline("@gov:repeatable", "Repeatable", "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nrepeatable: true")).unwrap().remove(0);
+        let mut quest = parse_outline(&outline(
+            "@gov:repeatable",
+            "Repeatable",
+            "task: minecraft:paper x 1\nreward: minecraft:bread x 1\nrepeatable: true",
+        ))
+        .unwrap()
+        .remove(0);
         audit_and_layout(std::slice::from_mut(&mut quest)).unwrap();
         let rendered = render_quest(&quest, &BTreeMap::from([(quest.slug.clone(), quest.id)]));
         assert!(rendered.contains("can_repeat: true"));
@@ -816,10 +908,11 @@ mod tests {
 
     #[test]
     fn nonrepeatable_item_tasks_are_rendered_with_consumption() {
-        let mut quest = parse_outline(&outline("@ch1:once", "One time", minimal_fields())).unwrap().remove(0);
+        let mut quest = parse_outline(&outline("@ch1:once", "One time", minimal_fields()))
+            .unwrap()
+            .remove(0);
         audit_and_layout(std::slice::from_mut(&mut quest)).unwrap();
         let rendered = render_quest(&quest, &BTreeMap::from([(quest.slug.clone(), quest.id)]));
         assert!(rendered.contains("consume_items: true"));
     }
-
 }
