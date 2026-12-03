@@ -802,10 +802,10 @@ fn check_sequenced_recipe_contract(
     chapter: u64,
     inputs: &[&str],
     outputs: &[&str],
-    loops: u64,
-    transitional_item: &str,
+    sequence_meta: (u64, &str),
     expected_steps: &[(&str, &[&str])],
 ) -> ToolResult<()> {
+    let (loops, transitional_item) = sequence_meta;
     check_recipe_contract(recipes, id, chapter, "sequenced_assembly", inputs, outputs)?;
     let recipe = recipe_by_id(recipes, id)?;
     if recipe.get("loops").and_then(|value| value.as_u64()) != Some(loops)
@@ -896,8 +896,7 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
         5,
         &["minecraft:smooth_stone_slab", "minecraft:iron_nugget"],
         &["8x create:track"],
-        1,
-        "minecraft:smooth_stone_slab",
+        (1, "minecraft:smooth_stone_slab"),
         &[
             (
                 "deploying",
@@ -950,8 +949,7 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
         6,
         &["minecraft:leather", "minecraft:paper"],
         &["2x minecraft:book"],
-        1,
-        "minecraft:leather",
+        (1, "minecraft:leather"),
         &[
             ("deploying", &["minecraft:leather", "minecraft:paper"]),
             ("deploying", &["minecraft:leather", "minecraft:paper"]),
@@ -1005,8 +1003,7 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
             "create:precision_mechanism",
         ],
         &["kubejs:capital_monument_core"],
-        4,
-        "create:railway_casing",
+        (4, "create:railway_casing"),
         &[
             (
                 "deploying",
@@ -1103,8 +1100,7 @@ fn check_late_chapter_processing_contract(repo_root: &Path) -> ToolResult<usize>
             "kubejs:city_coin",
         ],
         &["kubejs:solid_fuel_pallet", "kubejs:sovereign_ceo_decree"],
-        1,
-        "kubejs:provincial_tribute",
+        (1, "kubejs:provincial_tribute"),
         &[
             (
                 "deploying",
