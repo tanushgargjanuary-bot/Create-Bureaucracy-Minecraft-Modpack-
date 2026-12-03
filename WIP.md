@@ -30,11 +30,17 @@ This file contains the project backlog and implementation history. Checked boxes
 ### Quests and rewards
 - [x] Draft the Chapter 1 FTB Quests Outpost chapter in `config/ftbquests/quests/chapters/chapter_1_the_outpost.snbt`.
 - [ ] Validate the Chapters 1–3 quest files in FTB Quests Edit Mode; confirm all referenced item IDs exist in the installed pack.
-- [x] Generate FTB Quests SNBT for Chapters 1–3 with deterministic unique IDs and cross-chapter dependencies.\n  - [x] Add global quest data and the Main Progression / Governance & Edicts chapter groups.\n  - [x] Add the five Outpost quests, five Hamlet quests, four Town quests, and four repeatable Governance Tax Shop quests.\n  - [x] Add English titles and subtitles for all requested chapters and quests.\n  - [x] Remove the superseded Outpost chapter draft to avoid duplicate quest content.\n  - [ ] Validate all files in FTB Quests 1.20.1 Edit Mode and test command rewards, repeatability, dependencies, and item availability.
+- [x] Generate FTB Quests SNBT for Chapters 1–3 with deterministic unique IDs and cross-chapter dependencies.
+  - [x] Add global quest data and the Main Progression / Governance & Edicts chapter groups.
+  - [x] Add the five Outpost quests, five Hamlet quests, four Town quests, and four repeatable Governance Tax Shop quests.
+  - [x] Add English titles and subtitles for all requested chapters and quests.
+  - [x] Remove the superseded Outpost chapter draft to avoid duplicate quest content.
+  - [ ] Validate all files in FTB Quests 1.20.1 Edit Mode and test command rewards, repeatability, dependencies, and item availability.
 
 ## Chapter 2 — Hamlet
 - [x] Include the Chapter 2 recipe gate for the Schematicannon in `chapter1_2_gates.js`.
-- [x] Draft Chapter 2 FTB Quests chapter and link it to the Chapter 1 Outpost Charter gate.\n- [ ] Validate its unlock/reward flow in-game.
+- [x] Draft Chapter 2 FTB Quests chapter and link it to the Chapter 1 Outpost Charter gate.
+- [ ] Validate its unlock/reward flow in-game.
 - [ ] Implement and test water-wheel and agriculture progression.
 
 ## Chapter 3 — Town
@@ -287,7 +293,8 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Add the canonical config/bureaucracy/Quests.md outline: 22 quests for each of nine chapters plus 15 Governance/recovery and 14 Corporate Hierarchy quests (227 total).
 - [x] Add quest_compiler.rs with FNV-1a slug IDs, structural ID collision detection, missing-slug checks, item namespace validation, DAG cycle detection, depth-based X layout, centered sibling Y layout, and FTB Quests localization output.
 - [x] Wire the quest compiler into the Meta-Chain pre-flight.
-- [x] Run Cargo formatting/tests and compile all 227 quests through the Meta-Chain in CI.\n- [ ] Validate generated SNBT in FTB Quests Edit Mode.
+- [x] Run Cargo formatting/tests and compile all 227 quests through the Meta-Chain in CI.
+- [ ] Validate generated SNBT in FTB Quests Edit Mode.
 - [ ] Verify generated FNV quest IDs preserve permanent slugs and plan migration/backups before replacing IDs in an existing world.
 - [ ] Upgrade schematics.rs to compile each build_schematic: true manifest entry into the three specified physical archetypes with verified Create BlockEntity NBT, orientation, containment, Smart Halt redstone and exact block counts.
 - [x] Emit schematics/BLUEPRINT_MANIFEST.md with manifest recipe references, template dimensions, and per-block counts (the nine templates remain structural, not per-recipe Create contraptions).
