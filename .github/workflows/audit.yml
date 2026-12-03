@@ -92,8 +92,12 @@ jobs:
         run: cargo fmt --manifest-path tools/native_kernel/Cargo.toml -- --check
       - name: Native kernel tests
         run: cargo test --manifest-path tools/native_kernel/Cargo.toml
+      - name: Clippy offline validator
+        run: cargo clippy --manifest-path tools/validator/Cargo.toml --all-targets -- -D warnings
+      - name: Clippy native kernel
+        run: cargo clippy --manifest-path tools/native_kernel/Cargo.toml --all-targets -- -D warnings
       - name: Biome
-        run: npx --yes @biomejs/biome check kubejs/ config/
+        run: npx --yes @biomejs/biome@2.6.10 check kubejs/ config/
       - name: Install Taplo
         run: cargo install taplo-cli --locked
       - name: Taplo
