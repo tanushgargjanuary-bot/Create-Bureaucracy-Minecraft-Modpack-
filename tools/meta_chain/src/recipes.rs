@@ -253,7 +253,10 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
             .map(|item| normalize_manifest_item(item))
             .collect::<Vec<_>>();
         if let Some(catalyst) = recipe.catalyst {
-            inputs.push(normalize_manifest_item(&catalyst));
+            let catalyst = normalize_manifest_item(&catalyst);
+            if !inputs.iter().any(|input| input == &catalyst) {
+                inputs.push(catalyst);
+            }
         }
         if inputs.len() > 3 {
             println!(
