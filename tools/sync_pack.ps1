@@ -364,7 +364,7 @@ function Invoke-PostSyncValidation {
     $unauthorized=@()
     $kube=Join-Path $InstancePath "kubejs"
     if (Test-Path -LiteralPath $kube -PathType Container) {
-        foreach ($file in (Get-ChildItem -LiteralPath $kube -Filter "*.js" -File -Recurse | Where-Object { $_.Name -ne "entity_sweeper.js" })) {
+        foreach ($file in (Get-ChildItem -LiteralPath $kube -Filter "*.js" -File -Recurse)) {
             $code=Remove-JavaScriptCommentsAndStrings ([System.IO.File]::ReadAllText($file.FullName))
             if ($code -match '\bLevelEvents\s*\.\s*tick\b') { $unauthorized += $file.FullName }
         }
