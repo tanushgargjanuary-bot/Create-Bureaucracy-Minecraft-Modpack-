@@ -1,0 +1,4 @@
+include = ["Cargo.toml", "tools/**/Cargo.toml", "config/**/*.toml"]
+
+[formatting]
+align_entries = false
