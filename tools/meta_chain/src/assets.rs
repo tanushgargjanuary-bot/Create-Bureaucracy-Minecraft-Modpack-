@@ -13,7 +13,7 @@ fn registered_item_ids(source: &str) -> Vec<String> {
         rest = &rest[index + needle.len()..];
         let Some(end) = rest.find('\'') else { break };
         let id = rest[..end].trim();
-        if !id.is_empty() && !ids.iter().any(|existing| existing == id) {
+        if !id.is_empty() && !ids.iter().any(|existing| existing.as_str() == id) {
             ids.push(id.to_owned());
         }
         rest = &rest[end + 1..];
@@ -146,7 +146,7 @@ mod tests {
     #[test]
     fn registry_parser_reads_each_item_once() {
         let source = "event.create('city_coin')\nevent.create('badge')\nevent.create('city_coin')";
-        assert_eq!(registered_item_ids(source), vec!["city_coin", "badge"]);
+        assert_eq!(registered_item_ids(source), vec!["city_coin".to_owned(), "badge".to_owned()]);
     }
 
     #[test]
