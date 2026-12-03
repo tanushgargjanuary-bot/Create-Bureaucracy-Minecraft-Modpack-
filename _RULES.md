@@ -10,7 +10,7 @@
 - Do not write raw Java.
 - Before implementing an event, recipe edit, or integration, verify the syntax and API against the installed Forge 1.20.1 mod versions. Do not invent event names, recipe IDs, item IDs, or integration APIs.
 - Keep the repository's resume workflow: read `WIP.md`, then `_AI_SYNC.md`, search `/server_scripts/` for `// TODO: AI_RESUME`, and consult this file before designing factory pipelines.
-- Every active KubeJS file must end with a `// TODO: AI_RESUME - [Next Step]` marker describing the next concrete task.
+- Every active gameplay KubeJS file must end with a `// TODO: AI_RESUME - [Next Step]` marker describing the next concrete task. The comment-only immutable reference file `kubejs/server_scripts/00_syntax_reference.js` is exempt.
 
 ## 2. Core philosophy and mechanics
 
