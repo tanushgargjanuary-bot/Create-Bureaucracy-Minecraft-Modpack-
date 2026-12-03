@@ -28,6 +28,8 @@
 - Track-manufacturing quest requires `create:track x 8`, matching the manifest's 8-track sequence output.
 - These tasks check inventory possession, not train assembly, schedule operation or FTB Chunks command execution.
 
+The Smart Halt and junk-handling objective titles were also refined to avoid implying that item possession configures the system: they now describe supplying the primary/second Stockpile Switch, power-input Clutch, Display Link, Display Board and Brass Funnels. The 95%/75% values, redstone wiring, display text and junk whitelist still require in-game configuration and testing.
+
 ### Chapter 6 — Bureaucracy and Mass Storage
 - Freight packing/unpacking tasks now match sealed crate items and their 64-item raw-iron/bread payloads.
 - Book-line tasks require paper and book outputs.
