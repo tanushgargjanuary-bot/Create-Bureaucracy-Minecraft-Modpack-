@@ -41,8 +41,8 @@
       {
         id: "3DB885AF73AA342F"
         type: "item"
-        item: { count: 1, id: "create:display_link" }
-        count: 16L
+        item: { count: 1, id: "kubejs:sealed_ore_crate" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -64,8 +64,8 @@
       {
         id: "E3A72566A064E152"
         type: "item"
-        item: { count: 1, id: "create:display_board" }
-        count: 24L
+        item: { count: 1, id: "minecraft:raw_iron" }
+        count: 64L
         consume_items: true
       }
     ]
@@ -87,8 +87,8 @@
       {
         id: "B5D0813498AA99D5"
         type: "item"
-        item: { count: 1, id: "minecraft:paper" }
-        count: 32L
+        item: { count: 1, id: "kubejs:sealed_ration_crate" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -110,8 +110,8 @@
       {
         id: "3C465001C8FCDD08"
         type: "item"
-        item: { count: 1, id: "minecraft:oak_log" }
-        count: 8L
+        item: { count: 1, id: "minecraft:bread" }
+        count: 64L
         consume_items: true
       }
     ]
@@ -156,8 +156,8 @@
       {
         id: "187D4646A8874606"
         type: "item"
-        item: { count: 1, id: "minecraft:oak_planks" }
-        count: 24L
+        item: { count: 1, id: "minecraft:paper" }
+        count: 2L
         consume_items: true
       }
     ]
@@ -179,8 +179,8 @@
       {
         id: "3A15DBDED4BDE139"
         type: "item"
-        item: { count: 1, id: "minecraft:raw_iron" }
-        count: 32L
+        item: { count: 1, id: "minecraft:book" }
+        count: 2L
         consume_items: true
       }
     ]
@@ -202,7 +202,7 @@
       {
         id: "C20F19A13F1067DC"
         type: "item"
-        item: { count: 1, id: "minecraft:wheat" }
+        item: { count: 1, id: "create:item_vault" }
         count: 8L
         consume_items: true
       }
@@ -341,8 +341,8 @@
       {
         id: "25E1A6CA6766B11F"
         type: "item"
-        item: { count: 1, id: "minecraft:raw_iron" }
-        count: 24L
+        item: { count: 1, id: "create:clutch" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -364,8 +364,8 @@
       {
         id: "1A84B4D01772F874"
         type: "item"
-        item: { count: 1, id: "create:crushed_raw_iron" }
-        count: 32L
+        item: { count: 1, id: "create:display_link" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -387,8 +387,8 @@
       {
         id: "8C38AF8FE4E57651"
         type: "item"
-        item: { count: 1, id: "minecraft:iron_ingot" }
-        count: 8L
+        item: { count: 1, id: "create:stockpile_switch" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -411,8 +411,8 @@
       {
         id: "E620D3C32810904E"
         type: "item"
-        item: { count: 1, id: "minecraft:oak_log" }
-        count: 16L
+        item: { count: 1, id: "create:stockpile_switch" }
+        count: 1L
         consume_items: true
       }
     ]
