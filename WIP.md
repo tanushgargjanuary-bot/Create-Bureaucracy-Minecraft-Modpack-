@@ -1,6 +1,6 @@
-# WIP — Chapters 1–6 KubeJS Mechanics
+# WIP — Implementation and Validation Backlog
 
-This checklist distinguishes implemented configuration from runtime-tested behavior. The Chapters 1–3 KubeJS mechanics below are implemented; they still require validation in the exact installed Forge 1.20.1 modpack.
+This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current cross-cutting status: 227 canonical quests (198 chapter + 15 governance/recovery + 14 corporate), 65 manifest recipes, generated quest SNBT, and passing static CI. Create/KubeJS/FTB Quests/FancyMenu runtime checks remain open.
 
 ## Chapter 1 — Outpost
 
@@ -28,7 +28,7 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Confirm the starter Outpost layout respects a 16x16 or 32x32 FTB Chunks grid.
 
 ### Quests and rewards
-- [x] Draft the Chapter 1 FTB Quests Outpost chapter in `config/ftbquests/quests/chapters/chapter1_outpost.snbt`.
+- [x] Draft the Chapter 1 FTB Quests Outpost chapter in `config/ftbquests/quests/chapters/chapter_1_the_outpost.snbt`.
 - [ ] Validate the Chapters 1–3 quest files in FTB Quests Edit Mode; confirm all referenced item IDs exist in the installed pack.
 - [x] Generate FTB Quests SNBT for Chapters 1–3 with deterministic unique IDs and cross-chapter dependencies.\n  - [x] Add global quest data and the Main Progression / Governance & Edicts chapter groups.\n  - [x] Add the five Outpost quests, five Hamlet quests, four Town quests, and four repeatable Governance Tax Shop quests.\n  - [x] Add English titles and subtitles for all requested chapters and quests.\n  - [x] Remove the superseded Outpost chapter draft to avoid duplicate quest content.\n  - [ ] Validate all files in FTB Quests 1.20.1 Edit Mode and test command rewards, repeatability, dependencies, and item availability.
 
@@ -54,7 +54,7 @@ This checklist distinguishes implemented configuration from runtime-tested behav
 - [ ] Complete fresh-world and multiplayer login tests.
 - [ ] Verify recipe removals do not unintentionally remove required recipes from unrelated mods.
 - [ ] Ensure every active KubeJS script ends with a `// TODO: AI_RESUME - [Next Step]` marker.
-- [ ] Reconcile the README starter-kit design with the currently implemented starter kit before playtest.
+- [x] Reconcile the README starter-kit description with `kubejs/server_scripts/starter_kit.js`.
 
 
 ## Shared system and engine optimization
@@ -287,7 +287,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Add the canonical config/bureaucracy/Quests.md outline: 22 quests for each of nine chapters plus 15 Governance/recovery and 14 Corporate Hierarchy quests (227 total).
 - [x] Add quest_compiler.rs with FNV-1a slug IDs, structural ID collision detection, missing-slug checks, item namespace validation, DAG cycle detection, depth-based X layout, centered sibling Y layout, and FTB Quests localization output.
 - [x] Wire the quest compiler into the Meta-Chain pre-flight.
-- [ ] Run Cargo fmt/test and the full Meta-Chain against the new outline; verify all 227 quests compile and generated SNBT is accepted by FTB Quests Edit Mode.
+- [x] Run Cargo formatting/tests and compile all 227 quests through the Meta-Chain in CI.\n- [ ] Validate generated SNBT in FTB Quests Edit Mode.
 - [ ] Verify generated FNV quest IDs preserve permanent slugs and plan migration/backups before replacing IDs in an existing world.
 - [ ] Upgrade schematics.rs to compile each build_schematic: true manifest entry into the three specified physical archetypes with verified Create BlockEntity NBT, orientation, containment, Smart Halt redstone and exact block counts.
 - [x] Emit schematics/BLUEPRINT_MANIFEST.md with manifest recipe references, template dimensions, and per-block counts (the nine templates remain structural, not per-recipe Create contraptions).
@@ -327,7 +327,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Normalize management manifest catalysts; provincial imports use Regional Governor Commission only, returned in outputs.
 - [x] Add City Coin as a deployed input in Sovereign CEO sequenced assembly and return the CEO Decree.
 - [x] Align FancyMenu title metadata with the requested v3 `layout_meta` / `renderorder` fields.
-- [ ] Complete current GitHub Actions Full Static Audit run (Clippy/test/audit/Biome/Taplo) on the final commit.
+- [x] Complete GitHub Actions Full Static Audit through Clippy, tests, Meta-Chain audit, Biome, and Taplo (run #29; code commit `be03e913`).
 - [x] Meta-Chain release build and artifact upload passed in GitHub Actions run #42 (`47044067306`, commit `8471718`).
 - [ ] Generate per-manifest-entry physical Create schematics and BOM; current nine assets remain chunk-aligned structural layout templates, not working contraptions.
 - [ ] Implement `/bureaucracy_bench verify_all` only after exact StructureTemplateManager and inventory-inspection APIs are verified against installed KubeJS/Forge; do not fake physics results.
@@ -338,7 +338,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 
 **Constraint decisions:** Do not implement the global item-drop sweeper because `_RULES.md` prohibits aggressive global item despawn. Keep the repository-mandated 16x16 / 32x32 chunk-aligned blueprint footprints rather than the conflicting 16x6x10 master-spec dimensions. Do not claim `v1.0.0-audited-release-ready` until all remaining static and runtime checks pass.
 
-**CI evidence (latest completed release build):** GitHub Actions Meta-Chain Rust QA run #42 passed Rust formatting, unit tests, release staging, and release artifact upload. Full Static Audit run #28 passed formatting, Clippy, unit tests, Meta-Chain audit, and Biome; Taplo installation/check is still pending. A newer Full Static Audit run #29 is validating the final tooltip/docs commit.
+**CI evidence:** Meta-Chain Rust QA run #42 passed formatting, unit tests, release staging, and artifact upload. Full Static Audit run #29 completed successfully, including Rust formatting, Clippy, tests, Meta-Chain audit, Biome, and Taplo. Run #29 audited code commit `be03e913`; the current `main` head is a subsequent documentation-only commit. These are static/build checks, not Forge runtime validation.
 
-**Verified CI runs:** Full Static Audit #27 (`47043965042`) passed Rust fmt, Clippy, tests, Meta-Chain audit, Biome, and Taplo. Meta-Chain Rust QA #42 (`47044067306`) passed unit tests, release staging, and artifact upload. Full Static Audit #28 passed through Biome with the expanded numeric/PNG/NBT checks; Taplo was still installing. Run #29 is rechecking the subsequent tooltip/documentation commit.
+**Verified CI runs:** Full Static Audit #29 (`47044284322`) passed all jobs; Meta-Chain Rust QA #42 (`47044067306`) passed unit tests, release staging, and artifact upload. Runtime Forge/Create/FTB Quests/FancyMenu validation remains outstanding.
 
