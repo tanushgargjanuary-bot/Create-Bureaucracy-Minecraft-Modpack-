@@ -188,13 +188,10 @@ fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<(
                 return Err(format!("{id}: catalyst {catalyst} is not returned in outputs").into());
             }
         }
-        if let Some(loops) = recipe.get("loops") {
-            let loops = loops.as_u64().ok_or_else(|| format!("{id}: loops must be a positive integer"))?;
-            if loops == 0 { return Err(format!("{id}: loops must be greater than zero").into()); }
-        }
-        if let Some(build_schematic) = recipe.get("build_schematic") {
-            if !build_schematic.is_boolean() { return Err(format!("{id}: build_schematic must be boolean").into()); }
-        }
+        let build_schematic = recipe.get("build_schematic")
+            .and_then(|value| value.as_bool())
+            .ok_or_else(|| format!("{id}: build_schematic must be present and boolean"))?;
+        let _ = build_schematic;
 
         if matches!(machine, "cutting" | "splashing" | "smoking" | "pressing") && inputs.len() != 1 {
             return Err(format!("{id}: {machine} handler accepts exactly one input in manifest_loader.js").into());
@@ -204,6 +201,9 @@ fn check_manifest(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<(
         }
 
         if machine == "sequenced_assembly" {
+            let loops = recipe.get("loops").and_then(|value| value.as_u64())
+                .ok_or_else(|| format!("{id}: sequenced_assembly requires positive loops"))?;
+            if loops == 0 { return Err(format!("{id}: sequenced_assembly loops must be greater than zero").into()); }
             let transitional = recipe.get("transitional_item").and_then(|v| v.as_str())
                 .ok_or_else(|| format!("{id}: sequenced_assembly requires transitional_item"))?;
             let transitional = validate_manifest_item(transitional, id, "transitional_item")?;
