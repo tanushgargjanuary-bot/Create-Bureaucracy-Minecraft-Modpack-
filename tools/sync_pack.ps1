@@ -1,4 +1,4 @@
-# Create: Bureaucracy — Smart Sync v2
+﻿# Create: Bureaucracy — Smart Sync v2
 # Windows PowerShell 5.1+; built-in PowerShell/.NET only.
 [CmdletBinding()]
 param(
