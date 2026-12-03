@@ -396,27 +396,27 @@ requires: @ch4:factory_10, @ch4:factory_09
 task: minecraft:oak_log x 24
 reward: create:brass_funnel x 2
 
-### @ch4:factory_12 [standard] Install the stockpile switch
+### @ch4:factory_12 [standard] Supply the primary Stockpile Switch
 requires: @ch4:factory_11
 task: create:stockpile_switch x 1
 reward: create:clutch x 1
 
-### @ch4:factory_13 [standard] Set 95 percent stop behavior
+### @ch4:factory_13 [standard] Supply the power-input Clutch
 requires: @ch4:factory_12
 task: create:clutch x 1
 reward: create:stockpile_switch x 1
 
-### @ch4:factory_14 [standard] Set 75 percent resume behavior
+### @ch4:factory_14 [standard] Supply a second Stockpile Switch for 75 percent resume
 requires: @ch4:factory_13
 task: create:stockpile_switch x 1
 reward: create:display_link x 1
 
-### @ch4:factory_15 [standard] Pair the Display Link
+### @ch4:factory_15 [standard] Supply a Display Link for the output monitor
 requires: @ch4:factory_14
 task: create:display_link x 1
 reward: create:display_board x 1
 
-### @ch4:factory_16 [standard] Test the full-output warning
+### @ch4:factory_16 [standard] Supply a Display Board for the full-output warning
 requires: @ch4:factory_15
 task: create:display_board x 1
 reward: create:goggles x 1
@@ -426,7 +426,7 @@ requires: @ch4:factory_16
 task: create:dough x 8
 reward: create:extendo_grip x 1
 
-### @ch4:factory_18 [permit] Add a safe junk allowlist
+### @ch4:factory_18 [permit] Supply Brass Funnels for the explicit junk allowlist
 requires: @ch4:factory_17, @ch4:factory_16
 task: create:brass_funnel x 2
 reward: create:brown_toolbox x 1
@@ -635,22 +635,22 @@ requires: @ch6:bureaucracy_13
 task: minecraft:bread x 16
 reward: minecraft:gold_ingot x 4
 
-### @ch6:bureaucracy_15 [standard] Add Smart Halt to the warehouse
+### @ch6:bureaucracy_15 [standard] Supply the warehouse power-input Clutch
 requires: @ch6:bureaucracy_14
 task: create:clutch x 1
 reward: create:shaft x 8
 
-### @ch6:bureaucracy_16 [standard] Pair the warehouse Display Link
+### @ch6:bureaucracy_16 [standard] Supply a Display Link for the warehouse monitor
 requires: @ch6:bureaucracy_15
 task: create:display_link x 1
 reward: create:cogwheel x 8
 
-### @ch6:bureaucracy_17 [standard] Set 95 percent stop threshold
+### @ch6:bureaucracy_17 [standard] Supply the Stockpile Switch for 95 percent stop
 requires: @ch6:bureaucracy_16
 task: create:stockpile_switch x 1
 reward: create:andesite_alloy x 16
 
-### @ch6:bureaucracy_18 [permit] Set 75 percent restart threshold
+### @ch6:bureaucracy_18 [permit] Supply a second Stockpile Switch for 75 percent restart
 requires: @ch6:bureaucracy_17, @ch6:bureaucracy_16
 task: create:stockpile_switch x 1
 reward: create:andesite_casing x 4
