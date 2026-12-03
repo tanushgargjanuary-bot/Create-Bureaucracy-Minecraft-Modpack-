@@ -3,7 +3,7 @@
 **Audit procedure:** `COHESION_PROCESS_PROMPT.md`  
 **Branch:** `cohesion/full-repository-audit`  
 **Baseline commit:** `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
-**Audit status:** Earlier static cohesion checks passed on `146ceb9022d133e7fdf60abd8ecffc30bca7feb8`. A follow-up implementation batch now consolidates first-join onboarding, adds `/bureaucracy_bench verify_all`, and corrects adaptive-memory `OptionInstance()` accessors. CI for this newer batch is pending. Release staging was skipped because no installed mod JARs were supplied; Forge runtime acceptance remains open.
+**Audit status:** Full Static Audit, Meta-Chain QA, Windows PowerShell 5.1 parser/PSScriptAnalyzer/EXE build, Semgrep, and CodeQL all passed on `ee5f0254e9cd79ba10b810afe3cf160c53da4021`. The Semgrep job has since been hardened to pin version 1.188.0 and fail on findings; the current head `f48a918b0723b07adf4deb4bb570278590d88361` is re-running CI. The current Semgrep scan reports 0 findings across 83 files. Release staging is skipped without installed mod JARs; Forge runtime acceptance remains open.
 
 ## Findings from baseline inspection
 
