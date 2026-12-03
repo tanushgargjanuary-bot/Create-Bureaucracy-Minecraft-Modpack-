@@ -649,7 +649,6 @@ fn check_chapter_one_processing_contract(repo_root: &Path) -> ToolResult<usize> 
     Ok(checked)
 }
 
-
 fn check_chapter_two_agriculture_contract(repo_root: &Path, markdown: &str) -> ToolResult<usize> {
     const CONTRACT: [(&str, &str, &str, &str, u64); 9] = [
         (
