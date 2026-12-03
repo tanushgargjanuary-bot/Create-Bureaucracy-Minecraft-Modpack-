@@ -70,6 +70,8 @@ jobs:
           components: rustfmt, clippy
       - name: Verify Rust formatting
         run: cargo fmt --manifest-path tools/meta_chain/Cargo.toml -- --check
+      - name: Cargo check Meta-Chain
+        run: cargo check --manifest-path tools/meta_chain/Cargo.toml --all-targets
       - name: Clippy
         run: cargo clippy --manifest-path tools/meta_chain/Cargo.toml --all-targets -- -D warnings
       - name: Unit tests
