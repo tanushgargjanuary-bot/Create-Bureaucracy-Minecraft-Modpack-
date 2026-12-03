@@ -120,7 +120,7 @@ config/bureaucracy/Quests.md contains 227 canonical quests: 198 chapter quests (
 
 The Corporate Hierarchy chapter adds seven promotion rungs from Solo Founder through Sovereign CEO, with seven repeatable paper-based lost-promotion reissues. It is a separate FTB Quests chapter in Group 2, uses deterministic FNV-1a 64-bit quest/task/reward IDs, and adds no NPCs or pathfinding entities. Promotion items and Provincial Tribute are stateless KubeJS items.
 
-Five management recipes are centralized in recipes_manifest.json: Crew Boss and Department Manager ration delegation, Plant Director/Regional Governor provincial imports, VP Council tribute conversion, and Sovereign CEO fuel-pallet assembly. Catalyst items are returned as recipe outputs to preserve them. Ration unpacking is implemented as Create Mixing rather than Cutting/Pressing because the multi-input badge-return operation must preserve the promotion credential. Provincial imports require both the Plant Director Warrant and Regional Governor Commission.
+Five management recipes are centralized in recipes_manifest.json: Crew Boss and Department Manager ration delegation, Plant Director/Regional Governor provincial imports, VP Council tribute conversion, and Sovereign CEO fuel-pallet assembly. Catalyst items are returned as recipe outputs to preserve them. Ration unpacking is implemented as Create Mixing rather than Cutting/Pressing because the multi-input badge-return operation must preserve the promotion credential. Provincial imports require the Regional Governor Commission as a returned catalyst; Plant Director authority is represented by its separate Precision Mechanism and Smart Halt quest gate.
 
 ## Master Specification & Static Audit — v1.0.0 implementation milestone
 
