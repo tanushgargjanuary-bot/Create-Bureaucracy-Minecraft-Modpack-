@@ -37,17 +37,57 @@ fn parse_mods_dir(args: &[String], repo_root: &Path) -> Result<Option<PathBuf>, 
     Ok(None)
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Mode {
+    Audit,
+    Generate,
+    Release,
+}
+
+fn parse_mode(args: &[String]) -> Result<Mode, String> {
+    let audit = args.iter().any(|argument| argument == "--audit");
+    let generate = args.iter().any(|argument| argument == "--generate");
+    let release = args.iter().any(|argument| argument == "--release");
+    if audit && (generate || release) {
+        return Err("--audit is read-only and cannot be combined with --generate or --release".to_owned());
+    }
+    if audit {
+        Ok(Mode::Audit)
+    } else if release {
+        Ok(Mode::Release)
+    } else {
+        // Preserve the existing no-argument generation workflow.
+        Ok(Mode::Generate)
+    }
+}
+
 fn main() {
     let started = Instant::now();
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let release_requested = args.iter().any(|argument| argument == "--release");
+    let mode = match parse_mode(&args) {
+        Ok(mode) => mode,
+        Err(error) => {
+            eprintln!("[Meta-Chain] Argument error: {error}");
+            std::process::exit(2);
+        }
+    };
+    let release_requested = mode == Mode::Release;
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .and_then(|path| path.parent())
         .expect("tools/meta_chain must be two directories below repository root")
         .to_path_buf();
 
-    // Five independent offline pre-flight stages execute concurrently on Rayon.
+    if mode == Mode::Audit {
+        if let Err(error) = audit::run(&repo_root) {
+            eprintln!("[Meta-Chain] Read-only static audit failed: {error}");
+            std::process::exit(1);
+        }
+        println!("[Meta-Chain] Read-only audit completed in {} ms.", started.elapsed().as_millis());
+        return;
+    }
+
+    // Five independent generation/pre-flight stages execute concurrently on Rayon.
     let (vram_result, (recipe_result, (mesh_result, (snbt_result, schematic_result)))) = rayon::join(
         || vram::run(&repo_root),
         || rayon::join(
@@ -92,8 +132,7 @@ fn main() {
         std::process::exit(1);
     }
 
-    // Run the deterministic repository audit on every invocation; --audit is
-    // retained as an explicit CI/operator intent flag and does not bypass checks.
+    // Generation and release modes must finish by validating their outputs.
     if let Err(error) = audit::run(&repo_root) {
         eprintln!("[Meta-Chain] Static audit failed: {error}");
         std::process::exit(1);
