@@ -14,6 +14,15 @@ ServerEvents.loaded(event => {
 PlayerEvents.loggedIn(event => {
   const player = event.player
   const data = player.persistentData
+  if (!data.getBoolean('bureaucracy_starter_given')) {
+    // Cold-open kit: enough to establish the first worker station without bypassing progression.
+    player.give(Item.of('ftbquests:book'))
+    player.give(Item.of('create:wrench'))
+    player.give(Item.of('minecraft:emerald', 2))
+    player.give(Item.of('minecraft:bread', 16))
+    data.putBoolean('bureaucracy_starter_given', true)
+  }
+
   if (!data.getBoolean('bureaucracy_chunks_claimed')) {
     const username = String(player.username).replace(/[^A-Za-z0-9_]/g, '')
     if (username.length > 0) {
@@ -40,4 +49,4 @@ PlayerEvents.loggedIn(event => {
   }
 })
 
-// TODO: AI_RESUME - Verify FTB Chunks admin command syntax and the exact 2x2 claim footprint in Forge 1.20.1 runtime QA.
+// TODO: AI_RESUME - Verify FTB Chunks admin command syntax, exact 2x2 claim footprint, and first-join inventory delivery in Forge 1.20.1 runtime QA.
