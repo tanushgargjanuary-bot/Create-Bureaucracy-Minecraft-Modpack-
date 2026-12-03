@@ -119,22 +119,22 @@ reward: minecraft:bread x 16
 
 ### @ch2:hamlet_01 [standard] Establish the Hamlet farm
 requires: @ch1:outpost_22
-task: create:dough x 8
+task: minecraft:wheat x 16
 reward: create:stockpile_switch x 1
 
 ### @ch2:hamlet_02 [standard] Build a water wheel
 requires: @ch2:hamlet_01
-task: minecraft:bread x 16
+task: create:water_wheel x 1
 reward: create:display_link x 1
 
 ### @ch2:hamlet_03 [standard] Automate wheat harvesting
 requires: @ch2:hamlet_02
-task: minecraft:bread x 24
+task: create:mechanical_harvester x 1
 reward: create:display_board x 1
 
 ### @ch2:hamlet_04 [standard] Mill wheat into flour
 requires: @ch2:hamlet_03
-task: minecraft:bread x 32
+task: create:millstone x 1
 reward: create:goggles x 1
 
 ### @ch2:hamlet_05 [standard] Expand bread throughput
@@ -184,7 +184,7 @@ reward: create:shaft x 8
 
 ### @ch2:hamlet_14 [standard] Build a second water-wheel supply
 requires: @ch2:hamlet_13
-task: create:display_link x 16
+task: create:large_water_wheel x 1
 reward: create:cogwheel x 8
 
 ### @ch2:hamlet_15 [standard] Route food to worker housing
@@ -192,9 +192,9 @@ requires: @ch2:hamlet_14
 task: create:display_board x 24
 reward: create:andesite_alloy x 16
 
-### @ch2:hamlet_16 [standard] Automate seed handling
+### @ch2:hamlet_16 [standard] Mechanize crop-row soil preparation
 requires: @ch2:hamlet_15
-task: minecraft:paper x 32
+task: create:mechanical_plough x 1
 reward: create:andesite_casing x 4
 
 ### @ch2:hamlet_17 [standard] Build the farm input vault
@@ -209,17 +209,17 @@ reward: create:water_wheel x 1
 
 ### @ch2:hamlet_19 [standard] Add the farm clutch
 requires: @ch2:hamlet_18
-task: minecraft:oak_planks x 24
+task: create:clutch x 1
 reward: create:mechanical_press x 1
 
 ### @ch2:hamlet_20 [standard] Tune stockpile hysteresis
 requires: @ch2:hamlet_19
-task: minecraft:raw_iron x 32
+task: create:stockpile_switch x 1
 reward: create:mechanical_saw x 1
 
 ### @ch2:hamlet_21 [standard] Validate the Hamlet depot
 requires: @ch2:hamlet_20
-task: minecraft:wheat x 8
+task: create:display_board x 1
 reward: create:brass_funnel x 2
 
 ### @ch2:hamlet_22 [gate] Pass the Hamlet charter audit
