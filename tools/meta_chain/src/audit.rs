@@ -528,7 +528,7 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     }
     if !sync_engine.contains("Global entity/item sweeper script(s) are forbidden")
         || !sync_engine.contains("LevelEvents|PlayerEvents|ServerEvents")
-        || !offline_validator.contains("Some(\\"entity_sweeper.js\\")")
+        || !offline_validator.contains(r#"Some("entity_sweeper.js")"#)
         || !offline_validator.contains("LevelEvents.tick")
         || !offline_validator.contains("PlayerEvents.tick")
         || !offline_validator.contains("ServerEvents.tick")
