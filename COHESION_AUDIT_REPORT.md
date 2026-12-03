@@ -1,0 +1,55 @@
+# Repository Cohesion Audit Report
+
+**Audit procedure:** `COHESION_PROCESS_PROMPT.md`  
+**Branch:** `cohesion/full-repository-audit`  
+**Baseline commit:** `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
+**Audit status:** In progress — corrections and current-branch validation follow.
+
+## Findings from baseline inspection
+
+| ID | Severity | Finding | Correction |
+|---|---|---|---|
+| C-001 | High | README decision engine said `_AI_SYNC.md` identifies the current chapter, although the file is a chronological history and the project has partial implementation across all nine chapters. | Make WIP/current matrix authoritative for status; mark AI Sync historical. |
+| C-002 | Medium | README referred to 3-hour QoL Edicts while implementation, tooltips and project rules specify 72,000 ticks / 60 minutes. | Correct README to 60-minute effects; retain the instant Saturation caveat. |
+| C-003 | Medium | Seven corporate custom items were registered but lacked explicit `en_us.json` localization keys. | Add language entries and audit registry-to-language parity. |
+| C-004 | Medium | Quest compiler retained old `quest.<legacy-id>.quest_subtitle` entries while regenerating title keys from current FNV slug IDs. Baseline contained orphan legacy subtitle entries. | Filter obsolete quest subtitle keys by current quest IDs during generation; audit title-key parity. |
+| C-005 | High | Static audit validated unique SNBT IDs but did not verify per-chapter generated quest counts against canonical Markdown. | Add canonical-to-generated chapter count and group checks. |
+| C-006 | Medium | Static audit did not require every registered custom item to have localization and tooltip coverage. | Add explicit language/tooltip parity checks. |
+| C-007 | Medium | Manifest audit checked namespaces and catalysts but did not fully validate supported machine types, required fields, counts, or sequenced-assembly step metadata. | Add deterministic manifest schema validation. |
+| C-008 | Medium | The audit scanned only selected files for unregistered custom item references and did not enforce single ownership of Create processing registrations. | Scan active KubeJS scripts and require manifest ownership for custom Create processing registrations. |
+| C-009 | High | WIP and AI Sync contained older implementation-era progress records that could be mistaken for current status. | Add this current matrix, refresh WIP summary, and label AI Sync history explicitly. |
+
+## Canonical architecture confirmed
+
+- Recipe source: `config/bureaucracy/recipes_manifest.json` (65 entries).
+- Quest source: `config/bureaucracy/Quests.md` (227 entries: 198 chapter, 15 Governance/recovery, 14 Corporate).
+- Custom item registry: `kubejs/startup_scripts/01_custom_items.js` (25 custom IDs).
+- Quest outputs: nine main chapter SNBT files, Governance, Corporate, chapter groups and `en_us.snbt`.
+- Schematic generator: nine fixed structural layout templates, not per-manifest functional Create contraptions.
+- Static audit/CI: Rust Meta-Chain, Biome and Taplo; runtime checks remain separate.
+
+## Normative decisions
+
+- Do not add a global item-drop sweeper: prohibited by `_RULES.md`.
+- Keep chunk-aligned 16x16 / 32x32 schematic footprints: `_RULES.md` overrides conflicting 16x6x10 request.
+- Keep `verify_all` and Create physics validation blocked until exact installed APIs are confirmed.
+- Do not fabricate mod lockfile or CurseForge identifiers.
+- Treat 72,000 ticks as the intended one-hour timed effect; Saturation remains instantaneous.
+
+## Corrections and validation
+
+This section is updated as the cohesion process executes. Do not mark an item resolved until the correction is committed and the current-branch static audit passes.
+
+## Remaining runtime acceptance
+
+- Forge 1.20.1 clean-world recipe reload and KubeJS log review.
+- All 65 manifest recipes, sequenced assembly, catalyst retention and Create serializer behavior.
+- FTB Quests SNBT parsing, quest dependencies, task/reward consumption, repeatability, command rewards, Group 2 rendering and existing-world migration.
+- Villager Workers native food strike/resume behavior.
+- FTB Chunks claim, force-load and +8 promotion reward commands.
+- Smart Halt 95% stop / 75% resume, Display Link/Board pairing, redstone wiring, Schematicannon printing and belt/chunk-boundary physics.
+- FancyMenu v3 client parsing.
+- Windows PowerShell 5.1 sync/rollback and executable build/runtime.
+- Real mod inventory, Modrinth resolution, CurseForge identifiers and import testing.
+
+Static CI success is not runtime acceptance. Do not tag or describe the project as release-ready while these checks remain open.
