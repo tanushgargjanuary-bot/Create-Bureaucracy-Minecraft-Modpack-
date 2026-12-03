@@ -219,7 +219,8 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Style Chapter 1–6 gates as 1.5d octagons and Charter/Permit purchases as 1.25d hexagons; Chapter 3 shared-ID conflict resolved in favor of Gate styling.
 - [x] Add Slate & Brass resource-pack metadata, localized item names, and client lore tooltips for all 12 custom civic items.
 - [x] Add meta_chain --release staging and release manifest generation after all pre-flight stages pass.
-- [x] Run Cargo formatting, unit tests, and release staging in Meta-Chain Rust QA run #42.\n- [ ] Inspect the staged directory/manifest and import-test both launcher formats using a real installed mod set.
+- [x] Run Cargo formatting, unit tests, and release staging in Meta-Chain Rust QA run #42.
+- [ ] Inspect the staged directory/manifest and import-test both launcher formats using a real installed mod set.
 - [ ] Validate FTB Quests shapes, KubeJS client tooltip API, resource-pack metadata, and UI mod compatibility in Forge 1.20.1.
 
 
