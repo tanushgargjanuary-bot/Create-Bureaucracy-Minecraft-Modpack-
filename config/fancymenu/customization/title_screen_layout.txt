@@ -1,7 +1,8 @@
 type = fancymenu_layout
 
-layout-meta {
+layout_meta {
   identifier = title_screen
+  renderorder = background
   customization_type = vanilla_layout
   render_custom_elements_behind_vanilla = false
   last_edited_time = 1796169600000
