@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "tools/meta_chain/**"
+      - "config/bureaucracy/Quests.md"
+      - "config/bureaucracy/recipes_manifest.json"
+      - "config/ftbquests/quests/**"
+      - "kubejs/**"
+      - "schematics/**"
       - ".github/workflows/meta-chain-qa.yml"
   pull_request:
     paths:
