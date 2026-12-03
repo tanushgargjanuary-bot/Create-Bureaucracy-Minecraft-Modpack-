@@ -34,7 +34,7 @@
 - Custom item registry: `kubejs/startup_scripts/01_custom_items.js` (25 custom IDs).
 - Quest outputs: nine main chapter SNBT files, Governance, Corporate, chapter groups and `en_us.snbt`.
 - Schematic generator: nine fixed structural layout templates, not per-manifest functional Create contraptions.
-- Static audit/CI: Rust Meta-Chain, Biome and Taplo; runtime checks remain separate.
+- Static audit/CI: Meta-Chain Rust fmt/Clippy/tests/audit, offline validator fmt/tests/run, native-kernel fmt/tests, Biome and Taplo; runtime checks remain separate.
 
 ## Normative decisions
 
