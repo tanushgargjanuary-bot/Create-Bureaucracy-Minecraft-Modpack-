@@ -91,9 +91,9 @@ The executable embeds the PowerShell sync engine and runs it using Windows Power
 
 1. Finds the Minecraft instance using saved state and common launcher locations; opens a folder picker only when the correct instance cannot be identified.
 2. Checks the GitHub branch SHA and skips downloads when already current.
-3. Creates a rollback snapshot before deployment.
-4. Updates only `config/`, `kubejs/`, `resourcepacks/`, and `schematics/`; it does not replace mods, saves, options, or server lists.
-5. Audits SNBT/KubeJS integrity, applies the Nvidium compatibility guard, and copies `/reload` if Minecraft is running.
+3. Creates a timestamped ZIP backup of `saves/` under `backups/` (retains the 10 newest), plus a rollback snapshot of deployed roots.
+4. Updates only `config/`, `kubejs/`, `resourcepacks/`, and `schematics/`; config is overlaid without mirroring/deleting mod-generated files. It does not replace mods, saves, options, or server lists.
+5. Audits SNBT/KubeJS integrity, applies the Nvidium compatibility guard, scans `logs/latest.log` for common script/quest errors, and copies `/reload` if Minecraft is running.
 
 The executable stores its extracted script and sync state under `%LOCALAPPDATA%\CreateBureaucracy\SyncRuntime\`. Rollback snapshots remain inside the selected Minecraft instance under `.bureaucracy_rollback\`.
 
