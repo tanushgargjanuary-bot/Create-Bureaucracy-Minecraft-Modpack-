@@ -568,6 +568,14 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     {
         return Err("README.md management authority does not match the Regional Governor recipe catalyst and separate Plant Director milestone".into());
     }
+    if !readme.contains("Fresh-world delivery, repeat-login idempotency, and inventory-full handling still require Forge runtime validation")
+        || !readme.contains("Verify this behavior in the exact installed mod build; do not reimplement it in KubeJS")
+        || !readme.contains("exact command semantics and resulting 2x2 footprint still require in-game verification")
+        || !readme.contains("full digital-storage integration remains unfinished")
+        || !readme.contains("working block-entity filters and redstone wiring still require in-game setup and validation")
+    {
+        return Err("README.md must preserve explicit runtime-pending caveats for starter kit, Villager Workers, FTB Chunks, storage and Smart Halt".into());
+    }
     Ok(())
 }
 
