@@ -15,6 +15,7 @@ const BULK_ITEMS: [&str; 4] = [
 
 // Keep recipe definitions declarative. The generated runtime table contains
 // integer IDs only; it never constructs string keys during lookup.
+#[cfg(test)]
 const RECIPES: [([&str; 3], &str); 2] = [
     (["minecraft:copper_ingot", "create:zinc_ingot", "kubejs:brass_permit"], "create:brass_ingot"),
     (["minecraft:paper", "minecraft:black_dye", ""], "kubejs:blank_scrip"),
@@ -293,6 +294,7 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
     Ok(output)
 }
 
+#[cfg(test)]
 fn build_lut() -> ToolResult<String> {
     let mut item_ids = BTreeSet::new();
     for (inputs, output) in RECIPES {
