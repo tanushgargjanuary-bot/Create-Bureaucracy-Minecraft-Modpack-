@@ -14,6 +14,12 @@ ServerEvents.loaded(event => {
 PlayerEvents.loggedIn(event => {
   const player = event.player
   const data = player.persistentData
+  // Previous pack versions used bureaucracy_started for starter-kit completion.
+  // Migrate that state before evaluating the new flag to prevent duplicate delivery.
+  if (!data.getBoolean('bureaucracy_starter_given') && data.getBoolean('bureaucracy_started')) {
+    data.putBoolean('bureaucracy_starter_given', true)
+  }
+
   if (!data.getBoolean('bureaucracy_starter_given')) {
     // Cold-open kit: enough to establish the first worker station without bypassing progression.
     player.give(Item.of('ftbquests:book'))
@@ -21,6 +27,7 @@ PlayerEvents.loggedIn(event => {
     player.give(Item.of('minecraft:emerald', 2))
     player.give(Item.of('minecraft:bread', 16))
     data.putBoolean('bureaucracy_starter_given', true)
+    data.putBoolean('bureaucracy_started', true)
   }
 
   const username = String(player.username).replace(/[^A-Za-z0-9_]/g, '')
