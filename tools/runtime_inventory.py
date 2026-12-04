@@ -120,7 +120,7 @@ def inspect_jar(
     require_mods: bool = True,
 ) -> dict[str, Any]:
     """Inspect a JAR and its declared nested archives without extracting to disk."""
-    jar_name = jar_label or (jar_name if isinstance(path, Path) else "embedded.jar")
+    jar_name = jar_label or (path.name if isinstance(path, Path) else "embedded.jar")
     limits = budget if budget is not None else {"archive_count": 0, "decompressed_bytes": 0}
     hashes = seen_hashes if seen_hashes is not None else set()
     if depth > MAX_JARJAR_DEPTH:
@@ -148,13 +148,15 @@ def inspect_jar(
                     f"found {len(metadata_entries)}"
                 )
 
-            metadata_entry = metadata_entries[0]
-            if metadata_entry.file_size > MAX_MODS_TOML_BYTES:
-                raise InventoryError(
-                    f"META-INF/mods.toml exceeds {MAX_MODS_TOML_BYTES} bytes"
-                )
-            raw_metadata = _read_bounded_entry(archive, metadata_entry, limits, MAX_MODS_TOML_BYTES, f"{jar_name} META-INF/mods.toml")
-            document = tomllib.loads(raw_metadata.decode("utf-8-sig"))
+            document = None
+            if metadata_entries:
+                metadata_entry = metadata_entries[0]
+                if metadata_entry.file_size > MAX_MODS_TOML_BYTES:
+                    raise InventoryError(
+                        f"META-INF/mods.toml exceeds {MAX_MODS_TOML_BYTES} bytes"
+                    )
+                raw_metadata = _read_bounded_entry(archive, metadata_entry, limits, MAX_MODS_TOML_BYTES, f"{jar_name} META-INF/mods.toml")
+                document = tomllib.loads(raw_metadata.decode("utf-8-sig"))
 
             manifest_entries = [
                 item for item in entries
@@ -178,10 +180,9 @@ def inspect_jar(
     ) as error:
         raise InventoryError(f"cannot read Forge JAR metadata: {error}") from error
 
-    if not metadata_entries:
-        document = None
-    else:
-            mod_loader = document.get("modLoader")
+    mod_records: list[dict[str, Any]] = []
+    if metadata_entries:
+        mod_loader = document.get("modLoader")
         loader_version_range = document.get("loaderVersion")
         if not isinstance(mod_loader, str) or not mod_loader.strip():
             raise InventoryError("mods.toml is missing its modLoader")
@@ -196,7 +197,6 @@ def inspect_jar(
         if not isinstance(declared_mods, list) or not declared_mods:
             raise InventoryError("mods.toml has no non-empty [[mods]] entries")
     
-        mod_records: list[dict[str, Any]] = []
         for declared in declared_mods:
             if not isinstance(declared, dict):
                 raise InventoryError("a [[mods]] entry is not a TOML table")
