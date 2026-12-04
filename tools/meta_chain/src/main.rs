@@ -51,6 +51,14 @@ fn parse_mods_dir(args: &[String], repo_root: &Path) -> Result<Option<PathBuf>, 
     Ok(None)
 }
 
+fn prepare_release_mods(
+    args: &[String],
+    repo_root: &Path,
+) -> Result<Vec<release::LocalMod>, String> {
+    let mods_dir = parse_mods_dir(args, repo_root)?;
+    release::require_installed_mods(mods_dir.as_deref()).map_err(|error| error.to_string())
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Mode {
     Audit,
@@ -97,14 +105,7 @@ fn main() {
     // Release inventory is a mandatory preflight. Validate it before any
     // generators can write PNG, SNBT, NBT or LUT outputs to the checkout.
     let release_mods = if release_requested {
-        let mods_dir = match parse_mods_dir(&args, &repo_root) {
-            Ok(path) => path,
-            Err(error) => {
-                eprintln!("[Meta-Chain] Argument error: {error}");
-                std::process::exit(2);
-            }
-        };
-        match release::require_installed_mods(mods_dir.as_deref()) {
+        match prepare_release_mods(&args, &repo_root) {
             Ok(mods) => Some(mods),
             Err(error) => {
                 eprintln!("[Meta-Chain] Release preflight failed: {error}");
@@ -204,6 +205,54 @@ fn main() {
 #[cfg(test)]
 mod mode_tests {
     use super::{parse_mode, Mode};
+
+    #[test]
+    fn release_preflight_rejects_missing_mods_without_touching_repo_files() {
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_release_preflight_missing_{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        let marker = root.join("config/preflight-marker.txt");
+        std::fs::write(&marker, b"unchanged").unwrap();
+        let missing_mods = root.join("missing-mods");
+        let args = vec![
+            "--release".to_owned(),
+            "--mods-dir".to_owned(),
+            missing_mods.to_string_lossy().into_owned(),
+        ];
+
+        let error = super::prepare_release_mods(&args, &root).unwrap_err();
+
+        assert!(error.contains("not a directory"));
+        assert_eq!(std::fs::read(&marker).unwrap(), b"unchanged");
+        assert!(!root.join("kubejs/assets").exists());
+        assert!(!root.join("build").exists());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn release_preflight_accepts_nonempty_installed_jar_directory() {
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_release_preflight_valid_{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let mods_dir = root.join("mods");
+        std::fs::create_dir_all(&mods_dir).unwrap();
+        std::fs::write(mods_dir.join("fixture-mod.jar"), b"fixture-jar").unwrap();
+        let args = vec![
+            "--release".to_owned(),
+            "--mods-dir".to_owned(),
+            mods_dir.to_string_lossy().into_owned(),
+        ];
+
+        let mods = super::prepare_release_mods(&args, &root).unwrap();
+
+        assert_eq!(mods.len(), 1);
+        let _ = std::fs::remove_dir_all(root);
+    }
 
     #[test]
     fn audit_mode_is_selected_without_generation() {
