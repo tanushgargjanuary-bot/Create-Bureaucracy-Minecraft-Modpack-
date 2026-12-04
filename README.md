@@ -68,7 +68,7 @@ To scan a launcher instance's installed mod JARs, pass its mods directory:
 cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release --mods-dir "D:\\Games\\CurseForge\\Instances\\Create Bureaucracy\\mods"
 ```
 
-If `--mods-dir` is omitted, the packager scans `./mods` (or the repository's `mods/` directory if present). Every JAR is SHA-1/SHA-512 hashed. One batched Modrinth SHA-512 lookup resolves recognized files into `dist/modrinth/modrinth.index.json`; unmatched JARs are copied into `dist/modrinth/overrides/mods/` and logged. A missing mods directory is allowed and produces a config/scripts-only export.
+If `--mods-dir` is omitted, the packager scans `./mods` (or the repository's `mods/` directory if present). **Release staging fails closed** when no installed mods directory is found, the path is invalid, or the directory contains no `.jar` files; it will not emit a misleading config/scripts-only dependency manifest. Every discovered JAR is SHA-1/SHA-512 hashed. One batched Modrinth SHA-512 lookup resolves recognized files into `dist/modrinth/modrinth.index.json`; unmatched JARs are copied into `dist/modrinth/overrides/mods/` and logged. Modrinth-supplied filenames are checked as safe cross-platform `.jar` basenames and duplicate names are rejected; see `RELEASE_PACKAGE_FILENAME_SAFETY.md`.
 
 The packager stages:
 - `dist/curseforge/` with `manifest.json` and `overrides/`.
