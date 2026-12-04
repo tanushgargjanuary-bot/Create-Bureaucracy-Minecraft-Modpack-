@@ -222,13 +222,16 @@ fn mask_javascript_non_code(source: &str) -> String {
                 }
                 if let JavaScriptMode::TemplateExpression(depth) = mode {
                     if bytes[index] == b'{' {
-                        if let Some(JavaScriptMode::TemplateExpression(current)) = modes.last_mut() {
+                        if let Some(JavaScriptMode::TemplateExpression(current)) = modes.last_mut()
+                        {
                             *current = current.saturating_add(1);
                         }
                     } else if bytes[index] == b'}' {
                         if depth == 1 {
                             modes.pop();
-                        } else if let Some(JavaScriptMode::TemplateExpression(current)) = modes.last_mut() {
+                        } else if let Some(JavaScriptMode::TemplateExpression(current)) =
+                            modes.last_mut()
+                        {
                             *current -= 1;
                         }
                     }
@@ -274,7 +277,12 @@ fn validate_javascript_file(
                 );
             }
         }
-        for pattern in ["PathNavigation", "PathfinderMob", "MoveControl", "navigation.moveTo"] {
+        for pattern in [
+            "PathNavigation",
+            "PathfinderMob",
+            "MoveControl",
+            "navigation.moveTo",
+        ] {
             if compact.contains(pattern) {
                 report_error(
                     stats,
