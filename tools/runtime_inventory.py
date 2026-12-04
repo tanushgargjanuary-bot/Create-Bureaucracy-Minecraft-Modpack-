@@ -96,7 +96,11 @@ def inspect_jar(path: Path) -> dict[str, Any]:
                     raise InventoryError("JAR manifest exceeds 256 KiB")
                 manifest = parse_manifest(archive.read(manifest_entries[0]))
 
-    except (OSError, zipfile.BadZipFile, UnicodeError, tomllib.TOMLDecodeError) as error:
+    except OSError as error:
+        raise InventoryError(
+            f"cannot read Forge JAR metadata ({type(error).__name__})"
+        ) from error
+    except (zipfile.BadZipFile, UnicodeError, tomllib.TOMLDecodeError) as error:
         raise InventoryError(f"cannot read Forge JAR metadata: {error}") from error
 
     declared_mods = document.get("mods")
@@ -210,18 +214,17 @@ def read_runtime_log(log_path: Path) -> tuple[dict[str, str | None], str | None]
         return parse_forge_runtime(""), "Forge runtime log is missing"
     try:
         size = log_path.stat().st_size
-        if size > MAX_LOG_BYTES:
-            with log_path.open("rb") as stream:
-                stream.seek(-MAX_LOG_BYTES, 2)
-                raw = stream.read(MAX_LOG_BYTES)
-        else:
-            raw = log_path.read_bytes()
+        with log_path.open("rb") as stream:
+            raw = stream.read(MAX_LOG_BYTES)
         runtime = parse_forge_runtime(raw.decode("utf-8", errors="replace"))
         if runtime["forge_version"] is None:
             return runtime, "latest.log contains no recognizable Forge version fingerprint"
         return runtime, None
     except OSError as error:
-        return parse_forge_runtime(""), f"cannot read Forge runtime log: {error}"
+        return (
+            parse_forge_runtime(""),
+            f"cannot read Forge runtime log ({type(error).__name__})",
+        )
 
 
 def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
@@ -238,7 +241,9 @@ def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
             children = sorted(mods_dir.iterdir(), key=lambda item: item.name.casefold())
         except OSError as error:
             children = []
-            blockers.append(f"cannot enumerate mods directory: {error}")
+            blockers.append(
+                f"cannot enumerate mods directory ({type(error).__name__})"
+            )
         jar_paths = [item for item in children if item.suffix.casefold() == ".jar"]
 
     if mods_dir.is_dir() and not jar_paths:
@@ -257,8 +262,12 @@ def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
             continue
         try:
             jar_records.append(inspect_jar(jar_path))
-        except (InventoryError, OSError) as error:
+        except InventoryError as error:
             reason = str(error)
+            unclassified.append({"jar": jar_path.name, "reason": reason})
+            blockers.append(f"{jar_path.name}: {reason}")
+        except OSError as error:
+            reason = f"operating-system read error ({type(error).__name__})"
             unclassified.append({"jar": jar_path.name, "reason": reason})
             blockers.append(f"{jar_path.name}: {reason}")
 
