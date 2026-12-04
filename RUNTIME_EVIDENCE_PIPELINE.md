@@ -22,7 +22,7 @@ Or provide both paths explicitly:
 python tools/runtime_inventory.py --mods-dir "D:\Games\MyInstance\mods" --latest-log "D:\Games\MyInstance\logs\latest.log" --output runtime-evidence.json
 ~~~
 
-The report is written atomically. The process exits with code 0 only when the inventory is classifiable and the Forge startup fingerprint identifies Minecraft 1.20.1. It writes a blocked report and exits with code 2 when evidence is missing or ambiguous. Do not suppress that exit code in automation.
+The report is written atomically. The process exits with code 0 only when the inventory is classifiable and the Forge startup fingerprint identifies Minecraft 1.20.1 on Forge 47.3.0, the pack's declared release target. It writes a blocked report and exits with code 2 when evidence is missing, ambiguous, or does not match either target version. Do not suppress that exit code in automation.
 
 ## Captured evidence
 
@@ -44,7 +44,7 @@ Dependency version ranges are recorded as declared metadata. The tool does not i
 
 ## Fail-closed behavior
 
-The report is blocked when the mods directory is absent or empty, a JAR cannot be read, a JAR lacks exactly one valid `META-INF/mods.toml`, metadata is malformed or oversized, a mod ID is invalid or duplicated, a version placeholder cannot be resolved, the Forge startup fingerprint is missing, or the runtime Minecraft version is not 1.20.1.
+The report is blocked when the Forge version is not 47.3.0, the Minecraft version is not 1.20.1, the mods directory is absent or empty, a JAR cannot be read, a JAR lacks exactly one valid `META-INF/mods.toml`, metadata is malformed or oversized, a mod ID is invalid or duplicated, a version placeholder cannot be resolved, the Forge startup fingerprint is missing, or the runtime Minecraft version is not 1.20.1.
 
 JARs that cannot be classified are not silently ignored. Review those entries against the actual launcher installation before deciding whether they are valid libraries or invalid mod files.
 
