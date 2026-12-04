@@ -207,7 +207,13 @@ fn is_safe_modrinth_jar_filename(filename: &str) -> bool {
         || !filename.to_ascii_lowercase().ends_with(".jar")
         || filename
             .chars()
-            .any(|character| character.is_control() || matches!(character, '/' | '\\' | ':'))
+            .any(|character| {
+                character.is_control()
+                    || matches!(
+                        character,
+                        '/' | '\\' | ':' | '<' | '>' | '"' | '|' | '?' | '*'
+                    )
+            })
     {
         return false;
     }
@@ -452,7 +458,12 @@ mod tests {
             "payload.txt",
             "trailing-dot.jar.",
             "trailing-space.jar ",
-            "line\\nfeed.jar",
+            "line\nfeed.jar",
+            "question?.jar",
+            "pipe|name.jar",
+            "quote\"name.jar",
+            "angle<name.jar",
+            "star*name.jar",
         ];
         for name in unsafe_names {
             assert!(
