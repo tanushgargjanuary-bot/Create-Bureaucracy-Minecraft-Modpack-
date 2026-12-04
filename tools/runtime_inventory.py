@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 TARGET_MINECRAFT = "1.20.1"
+TARGET_FORGE = "47.3.0"
 MAX_MODS_TOML_BYTES = 1024 * 1024
 MAX_LOG_BYTES = 32 * 1024 * 1024
 MOD_ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
@@ -310,6 +311,11 @@ def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
             f"runtime Minecraft is {runtime['minecraft_version']}; "
             f"project target is {TARGET_MINECRAFT}"
         )
+    if runtime["forge_version"] and runtime["forge_version"] != TARGET_FORGE:
+        blockers.append(
+            f"runtime Forge is {runtime['forge_version']}; "
+            f"project target is {TARGET_FORGE}"
+        )
 
     blockers = sorted(set(blockers))
     return {
@@ -317,6 +323,7 @@ def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
         "captured_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "target": {
             "minecraft_version": TARGET_MINECRAFT,
+            "forge_version": TARGET_FORGE,
             "loader": "Forge",
         },
         "runtime": runtime,
