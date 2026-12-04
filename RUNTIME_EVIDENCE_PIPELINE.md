@@ -29,11 +29,11 @@ The report is written with a unique, exclusively created temporary file in the d
 - The Forge and Minecraft versions printed in `logs/latest.log`.
 - Every direct/top-level `.jar` file and each declared Forge Jar-in-Jar archive, recursively inspected in memory without extracting files.
 - SHA-256 of each JAR's exact bytes.
-- Every declared `modId`, version, display name, loader range, manifest version attributes, and dependency declaration in `META-INF/mods.toml`.
-- Mandatory dependency presence is checked only against the selected physical side's top-level and declared Jar-in-Jar mod inventory (`client` by default; use `--side server` for a dedicated server). Missing optional dependencies are recorded but do not block the inventory. Forge and Minecraft are treated as present only when their runtime fingerprint is found. It rejects unresolved placeholders in the mod version, loader range, and dependency ranges.
+- Every top-level and embedded-candidate `mods.toml` mod ID, version, display name, loader range, manifest version attributes, and dependency declaration.
+- Mandatory dependency presence is checked against top-level mod metadata and top-level installed mod IDs only. Embedded mod IDs are recorded as unresolved candidates, not confirmed loaded mods. (`client` by default; use `--side server` for a dedicated server). Missing optional dependencies are recorded but do not block the inventory. Forge and Minecraft are treated as present only when their runtime fingerprint is found. It rejects unresolved placeholders in the mod version, loader range, and dependency ranges.
 - Duplicate mod IDs, unclassified JARs, unresolved versions, missing/empty inventory, unreadable logs, malformed metadata, and Minecraft-version mismatches.
 
-The report records JAR basenames rather than absolute instance paths. It does not include log contents. The JSON `inventory.dependency_assessment` object carries machine-readable scope values: `top_level_and_declared_jarjar_mods_toml`, `recursive_bounded` for Jar-in-Jar inspection, and `not_evaluated` for version-range semantics. Embedded archive paths, coordinates, SHA-256 hashes, nesting depth and mod IDs are included.
+The report records JAR basenames rather than absolute instance paths. It does not include log contents. The JSON `inventory.dependency_assessment` object carries machine-readable scope values: `top_level_mods_toml_presence_only`, `recursive_bounded` for Jar-in-Jar inspection, `not_evaluated` for Jar-in-Jar selection, and `not_evaluated` for mod dependency version-range semantics. Embedded archive paths, coordinates, SHA-256 hashes, nesting depth and mod metadata candidates are included. A dependency found only in an embedded candidate is reported as `candidate_only_unresolved`, not as confirmed present.
 
 ## Forge 1.20.1 metadata rules
 
