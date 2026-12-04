@@ -322,7 +322,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [ ] Run the generated templates through Create's Schematicannon in Forge 1.20.1; configure/test Smart Halt thresholds, redstone clutch wiring, and Display Link/Board pairing after printing.
 - [ ] Supply verified CurseForge projectID/fileID pairs before treating `dist/curseforge/manifest.json` as upload-ready; Modrinth hashes cannot supply CurseForge identifiers.
 - [ ] Run `cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release` with a real launcher `mods/` directory; import-test the resulting .mrpack and CurseForge package. The packager now rejects unsafe Modrinth/local-fallback filenames and case-insensitive collisions (eight release.rs regression tests covering filename safety, traversal, collisions, fallback, atomic replacement and symlinks), and release mode validates a non-empty installed JAR directory before any generator runs (two main.rs preflight tests). Actual package staging/import still needs the user's installed mod inventory.
-- [ ] Keep launcher heap allocation as an explicit player setting (4GB–10GB); cross-launcher automatic RAM tuning is not implemented.
+- [x] Keep launcher heap allocation as an explicit player setting (4GB–10GB); README and `_RULES.md` document manual launcher selection and explicitly avoid claiming cross-launcher automatic RAM tuning.
 - [ ] Complete final in-game Forge/KubeJS/FTB Quests/Create runtime verification on the host environment.
 
 
@@ -410,7 +410,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Add optional Java 21 Generational ZGC launcher arguments in `config/jvm_args_java21.txt`; document that ZGC is not zero-pause and `AlwaysPreTouch` increases startup/memory costs.
 - [x] Add deterministic Rust-generated 16x16 RGBA item icons for registered custom items; generator preserves existing custom textures and runs before static audit.
 - [x] Update adaptive memory option access to the Minecraft 1.20.1 `OptionInstance()` accessors.
-- [ ] Run Meta-Chain, offline validator, Biome, Taplo, and Windows PowerShell CI on the new head.
+- [x] Run Meta-Chain, offline validator, Biome, Taplo, and Windows PowerShell CI on the new head (implementation head `582b86cc45a1de9e17ab713a03188ba362e7f27a`; Full Static Audit, Meta-Chain QA, Windows tooling, sync EXE build, native-kernel release, disposable generation review, and security review all passed).
 - [ ] Run `/bureaucracy_bench verify_all` in a Forge 1.20.1 instance after generating/copying schematic NBT outputs; then verify actual quest progression and schematic physics in-game.
 
 
@@ -552,3 +552,11 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 - Windows ZIP deployment fixtures now emit standard forward-slash archive names; Windows Tooling Tests passed on commit `387a17a0a50315e0c0c9bc5c548e9f90e015bc51`.
 - The Meta-Chain release-preflight unit test was changed to avoid a `Debug` trait requirement on `LocalMod`. Latest-head Rust QA and full audit must be green before static verification is closed.
 - Detailed change and acceptance record: `BATCH_51_75_EXECUTION_LOG.md`.
+
+
+## Current verification checkpoint — 2026-12-04
+
+- Verified implementation head: `582b86cc45a1de9e17ab713a03188ba362e7f27a`.
+- GitHub Actions completed successfully on that head: Full Static Audit, Meta-Chain Rust QA, Windows Tooling Tests, Build Bureaucracy Sync EXE, Native Kernel Release Build, Meta-Chain Disposable Generation Review, and Security and Code Review.
+- Release staging was not performed: the repository has no verified, non-empty installed `mods/` inventory. The release packager intentionally fails closed without one.
+- The 277 checked / 81 unchecked total below counts source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
