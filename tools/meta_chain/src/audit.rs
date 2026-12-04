@@ -2118,9 +2118,7 @@ fn check_permanent_quest_slug_ids(repo_root: &Path, markdown: &str) -> ToolResul
         generated.insert(
             key,
             fs::read_to_string(
-                repo_root.join(format!(
-                    "config/ftbquests/quests/chapters/{filename}.snbt"
-                )),
+                repo_root.join(format!("config/ftbquests/quests/chapters/{filename}.snbt")),
             )?,
         );
     }
@@ -2136,8 +2134,7 @@ fn check_permanent_quest_slug_ids(repo_root: &Path, markdown: &str) -> ToolResul
             repo_root.join("config/ftbquests/quests/chapters/corporate_hierarchy.snbt"),
         )?,
     );
-    let language =
-        fs::read_to_string(repo_root.join("config/ftbquests/quests/lang/en_us.snbt"))?;
+    let language = fs::read_to_string(repo_root.join("config/ftbquests/quests/lang/en_us.snbt"))?;
 
     let mut checked = 0usize;
     let mut seen_slugs = BTreeSet::new();
@@ -2184,10 +2181,9 @@ fn check_permanent_quest_slug_ids(repo_root: &Path, markdown: &str) -> ToolResul
     }
 
     if checked != 227 {
-        return Err(format!(
-            "permanent quest ID audit checked {checked} slugs; expected 227"
-        )
-        .into());
+        return Err(
+            format!("permanent quest ID audit checked {checked} slugs; expected 227").into(),
+        );
     }
     Ok(checked)
 }
@@ -2363,7 +2359,7 @@ mod tests {
     use super::{
         check_chapter_four_to_six_key_task_contract, check_chapter_two_agriculture_contract,
         check_corporate_quest_contract, check_late_chapter_processing_contract,
-        check_starting_factory_claim_contract, check_permanent_quest_slug_ids,
+        check_permanent_quest_slug_ids, check_starting_factory_claim_contract,
     };
     use std::path::Path;
 
@@ -2404,11 +2400,7 @@ mod tests {
 
     #[test]
     fn permanent_quest_slug_change_is_rejected_without_a_migration() {
-        let changed = canonical_quests().replacen(
-            "@ch2:hamlet_02",
-            "@ch2:hamlet_02_renamed",
-            1,
-        );
+        let changed = canonical_quests().replacen("@ch2:hamlet_02", "@ch2:hamlet_02_renamed", 1);
         assert!(check_permanent_quest_slug_ids(repo_root(), &changed).is_err());
     }
 
