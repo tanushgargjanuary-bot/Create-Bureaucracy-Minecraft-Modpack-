@@ -563,7 +563,7 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 
 ## Current repository audit — 2026-12-04
 
-- Current `main`: `9ce25967e9c4238f95c3c6c330dbdc7ffac0613b`; no open pull requests.
+- Audited implementation baseline on `main`: `9ce25967e9c4238f95c3c6c330dbdc7ffac0613b`; subsequent commits in this audit pass are status-documentation-only. No open pull requests were present at audit time.
 - Current checklist count: 274 checked / 81 unchecked (355 total; 77.2%), counted from this file's top-level and nested checklist lines. Checked items remain source/documentation completion only, not runtime acceptance.
 - Full Static Audit run `47322417037` and Security and Code Review run `47322417234` passed on the current main commit.
 - Highest-priority remaining work: (1) extend the runtime inventory collector with bounded Jar-in-Jar inspection and resolver-backed dependency evidence; (2) capture actual client/server mod inventories; (3) run clean Forge recipe reload and FTB Quests Edit Mode acceptance; (4) commission Smart Halt and schematic structures in-game; (5) execute chapter progression, worker, train, multiplayer and host-performance acceptance.
