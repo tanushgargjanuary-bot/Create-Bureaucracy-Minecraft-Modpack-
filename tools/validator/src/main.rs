@@ -554,7 +554,7 @@ mod tests {
     fn javascript_tick_hook_inside_template_interpolation_is_detected() {
         let template = 0x60 as char;
         let source = format!(
-            "const report = {template}$\\{{ServerEvents.tick(() => {{}})}}{template}; // TODO: AI_RESUME"
+            "const report = {template}${{ServerEvents.tick(() => {{}})}}{template}; // TODO: AI_RESUME"
         );
         let mut stats = Stats::default();
         let has_todo = validate_javascript_file(
