@@ -598,3 +598,27 @@ try {
 } finally {
     Remove-Variable -Name StatePath -Scope Script -ErrorAction SilentlyContinue
 }
+
+
+# An unreadable latest.log must be a warning, not a false post-sync failure.
+$logScanRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-log-scan-" + [guid]::NewGuid().ToString("N"))
+try {
+    $logInstance = Join-Path $logScanRoot "instance"
+    $logDirectory = Join-Path $logInstance "logs"
+    New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $logDirectory "latest.log"), "test log")
+    function Select-String {
+        [CmdletBinding()]
+        param([string]$LiteralPath, [string]$Pattern, [switch]$CaseSensitive)
+        throw "Injected latest.log access failure."
+    }
+    $scanWarnings = @()
+    Show-LatestLogScan -InstancePath $logInstance -WarningVariable scanWarnings
+    Assert-True (($scanWarnings -join " ") -match "deployment remains complete") "Unreadable latest.log incorrectly aborted post-sync handling."
+    Write-Output "PASS: unreadable latest.log is a non-fatal post-sync warning."
+} finally {
+    Remove-Item Function:\Select-String -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $logScanRoot) {
+        Remove-Item -LiteralPath $logScanRoot -Recurse -Force
+    }
+}
