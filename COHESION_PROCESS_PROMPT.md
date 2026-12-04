@@ -102,24 +102,25 @@ Specific checks:
 ### F. Validation and completion gate
 
 Run, in order:
-1. Run non-mutating formatting checks for all Rust crates:
+1. Run the runtime-evidence tool checks with Python 3.11+: `python -m py_compile tools/runtime_inventory.py tools/test_runtime_inventory.py` and `python -m unittest discover -s tools -p "test_*.py" -v`. On Windows, `tools/audit_all.ps1` resolves `py -3` first. These tests use synthetic JARs/logs and do not claim a real game launch.
+2. Run non-mutating formatting checks for all Rust crates:
    - `cargo fmt --manifest-path tools/meta_chain/Cargo.toml -- --check`
    - `cargo fmt --manifest-path tools/validator/Cargo.toml -- --check`
    - `cargo fmt --manifest-path tools/native_kernel/Cargo.toml -- --check`
-2. Run Clippy with warnings denied for all Rust crates:
+3. Run Clippy with warnings denied for all Rust crates:
    - `cargo clippy --manifest-path tools/meta_chain/Cargo.toml --all-targets -- -D warnings`
    - `cargo clippy --manifest-path tools/validator/Cargo.toml --all-targets -- -D warnings`
    - `cargo clippy --manifest-path tools/native_kernel/Cargo.toml --all-targets -- -D warnings`
-3. Run tests for all three Rust crates with their explicit manifests:
+4. Run tests for all three Rust crates with their explicit manifests:
    - `cargo test --manifest-path tools/meta_chain/Cargo.toml`
    - `cargo test --manifest-path tools/validator/Cargo.toml`
    - `cargo test --manifest-path tools/native_kernel/Cargo.toml`
-4. `cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --audit` (read-only).
-5. `cargo run --manifest-path tools/validator/Cargo.toml`.
-6. `npx --yes @biomejs/biome@2.6.10 check kubejs/ config/` (match the pinned CI version).
-7. `taplo check`.
-8. Release staging only when a real installed mods directory containing at least one JAR is supplied. The release command must fail closed for a missing or empty mods directory; CI must skip staging and artifact upload when no installed mod JARs are available. Test both rejection paths. When a real directory is supplied, inspect generated outputs and package metadata.
-9. In-game Forge acceptance is a separate gate and must remain marked pending until actually performed.
+5. `cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --audit` (read-only).
+6. `cargo run --manifest-path tools/validator/Cargo.toml`.
+7. `npx --yes @biomejs/biome@2.6.10 check kubejs/ config/` (match the pinned CI version).
+8. `taplo check`.
+9. Release staging only when a real installed mods directory containing at least one JAR is supplied. The release command must fail closed for a missing or empty mods directory; CI must skip staging and artifact upload when no installed mod JARs are available. Test both rejection paths. When a real directory is supplied, inspect generated outputs and package metadata.
+10. In-game Forge acceptance is a separate gate and must remain marked pending until actually performed.
 
 Do not report completion while any deterministic static check fails. Do not claim runtime validation without a real Minecraft 1.20.1 Forge instance and the exact mod versions. Record exact commit, workflow run, job results, and any environment blockers.
 
