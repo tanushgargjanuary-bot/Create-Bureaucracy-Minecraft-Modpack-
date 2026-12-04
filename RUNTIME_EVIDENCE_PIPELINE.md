@@ -27,10 +27,10 @@ The report is written with a unique, exclusively created temporary file in the d
 ## Captured evidence
 
 - The Forge and Minecraft versions printed in `logs/latest.log`.
-- Every direct `.jar` file in the supplied `mods/` directory.
+- Every direct/top-level `.jar` file in the supplied `mods/` directory. Embedded Jar-in-Jar archives are not recursively inspected.
 - SHA-256 of each JAR's exact bytes.
 - Every declared `modId`, version, display name, loader range, manifest version attributes, and dependency declaration in `META-INF/mods.toml`.
-- Missing mandatory dependencies are checked for the requested physical side (`client` by default; use `--side server` for a dedicated server). Missing optional dependencies are recorded but do not block the inventory. Forge and Minecraft are treated as present only when their runtime fingerprint is found. It rejects unresolved placeholders in the mod version, loader range, and dependency ranges.
+- Mandatory dependency presence is checked only against the selected physical side's direct/top-level JAR inventory (`client` by default; use `--side server` for a dedicated server). Missing optional dependencies are recorded but do not block the inventory. Forge and Minecraft are treated as present only when their runtime fingerprint is found. It rejects unresolved placeholders in the mod version, loader range, and dependency ranges.
 - Duplicate mod IDs, unclassified JARs, unresolved versions, missing/empty inventory, unreadable logs, malformed metadata, and Minecraft-version mismatches.
 
 The report records JAR basenames rather than absolute instance paths. It does not include log contents.
@@ -41,7 +41,13 @@ The official Forge 1.20.1 `modId` grammar is `^[a-z][a-z0-9_]{1,63}$`: lowercase
 
 Forge's standard `file.jarVersion` token is resolved only from `Implementation-Version` in the main section of `META-INF/MANIFEST.MF`. Per-entry sections are ignored, duplicate main attributes are rejected, and the collector blocks if the implementation version is absent or unresolved.
 
-Dependency version ranges are recorded verbatim as declared metadata. The tool checks mandatory dependency presence and physical-side applicability, but does not implement Maven version-range evaluation or claim every mod is compatible with every other mod. A declared range is not proof of a successful load.
+Dependency version ranges are recorded verbatim as declared metadata. The tool does not implement Forge/Maven version-range evaluation and does not claim every mod is compatible with every other mod. A declared range is not proof of a successful load.
+
+### Jar-in-Jar and transitive dependency limitation
+
+Forge supports nested Jar-in-Jar dependencies described by `META-INF/jarjar/metadata.json`. This collector does **not** expand nested JARs, inspect their `mods.toml` files, or build Forge's fully resolved dependency graph. A required library embedded inside another mod may therefore be reported as missing by this direct-inventory check; dependencies declared only by a nested mod may also be invisible. Conversely, a `complete` report is **not** proof that every transitive/nested dependency is present or version-compatible. Treat the dependency section as a conservative check of declarations found in top-level JARs only.
+
+Close this gap only by adding bounded, recursive Jar-in-Jar metadata inspection with cycle/depth/count/size limits and fixtures, then validating dependency range semantics against Forge's actual resolver or captured loader-resolved runtime evidence. Do not hand-roll a partial Maven range parser and label it Forge-compatible.
 
 ## Fail-closed behavior
 
@@ -51,7 +57,7 @@ JARs that cannot be classified are not silently ignored. Review those entries ag
 
 ## Acceptance boundary
 
-A `complete` report means only that the installed JAR metadata and Forge startup fingerprint were captured without known inventory blockers. The JSON deliberately leaves:
+A `complete` report means only that direct/top-level installed JAR metadata, the declared direct dependency checks visible in those JARs, and the Forge startup fingerprint were captured without known inventory blockers. It does not establish full Jar-in-Jar or transitive dependency closure. The JSON deliberately leaves:
 
 - `acceptance.gameplay` as `not_assessed`;
 - `acceptance.release_import` as `not_assessed`.
