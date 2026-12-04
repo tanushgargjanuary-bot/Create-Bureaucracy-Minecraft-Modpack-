@@ -13,6 +13,7 @@ import io
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
 import tomllib
@@ -125,12 +126,15 @@ def inspect_jar(
     hashes = seen_hashes if seen_hashes is not None else set()
     if depth > MAX_JARJAR_DEPTH:
         raise InventoryError(f"Jar-in-Jar nesting exceeds depth limit {MAX_JARJAR_DEPTH}")
+    if isinstance(path, Path) and path.stat().st_size > MAX_ARCHIVE_BYTES:
+        raise InventoryError(f"{jar_name} exceeds {MAX_ARCHIVE_BYTES} archive bytes")
     jar_bytes = path.read_bytes() if isinstance(path, Path) else path.getvalue()
     if len(jar_bytes) > MAX_ARCHIVE_BYTES:
         raise InventoryError(f"{jar_name} exceeds {MAX_ARCHIVE_BYTES} archive bytes")
-    limits["archive_count"] += 1
-    if limits["archive_count"] > MAX_EMBEDDED_ARCHIVES:
-        raise InventoryError(f"archive count exceeds limit {MAX_EMBEDDED_ARCHIVES}")
+    if depth > 0:
+        limits["archive_count"] += 1
+        if limits["archive_count"] > MAX_EMBEDDED_ARCHIVES:
+            raise InventoryError(f"embedded archive count exceeds limit {MAX_EMBEDDED_ARCHIVES}")
     jar_hash = hashlib.sha256(jar_bytes).hexdigest()
     if jar_hash in hashes:
         raise InventoryError(f"repeated or cyclic embedded archive hash: {jar_hash}")
@@ -138,6 +142,8 @@ def inspect_jar(
     try:
         with zipfile.ZipFile(io.BytesIO(jar_bytes), "r") as archive:
             entries = archive.infolist()
+            if len(entries) > MAX_ARCHIVE_ENTRIES:
+                raise InventoryError(f"{jar_name} has {len(entries)} ZIP entries; limit is {MAX_ARCHIVE_ENTRIES}")
             metadata_entries = [
                 item for item in entries
                 if item.filename.casefold() == "meta-inf/mods.toml"
@@ -334,7 +340,10 @@ def inspect_jar(
                     matches = names.get(nested_path.casefold(), [])
                     if len(matches) != 1:
                         raise InventoryError(f"{jar_name} embedded path {nested_path!r} resolves to {len(matches)} ZIP entries")
-                    nested_bytes = _read_bounded_entry(archive, matches[0], limits, MAX_ARCHIVE_ENTRY_BYTES, f"{jar_name}!/{nested_path}")
+                    nested_info = matches[0]
+                    if nested_info.is_dir() or stat.S_ISLNK(nested_info.external_attr >> 16):
+                        raise InventoryError(f"{jar_name} embedded path {nested_path!r} is not a regular ZIP file entry")
+                    nested_bytes = _read_bounded_entry(archive, nested_info, limits, MAX_ARCHIVE_ENTRY_BYTES, f"{jar_name}!/{nested_path}")
                     child = inspect_jar(io.BytesIO(nested_bytes), f"{jar_name}!/{nested_path}", limits, hashes, depth + 1, False)
                     child["jarjar"] = {
                         "group": coordinates[0], "artifact": coordinates[1],
