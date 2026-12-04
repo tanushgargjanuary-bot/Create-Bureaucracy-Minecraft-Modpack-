@@ -450,6 +450,11 @@ def collect_report(
                 missing_optional_dependencies,
                 key=lambda item: (item["source_mod_id"], item["dependency_mod_id"]),
             ),
+            "dependency_assessment": {
+                "scope": "direct_top_level_mods_toml_only",
+                "jarjar_inspection": "not_implemented",
+                "version_range_semantics": "not_evaluated",
+            },
         },
         "acceptance": {
             "runtime_fingerprint": "collected" if not log_error else "pending",
@@ -459,7 +464,8 @@ def collect_report(
         "status": "complete" if not blockers else "blocked",
         "blockers": blockers,
         "evidence_scope": (
-            "Installed JAR provenance and Forge startup fingerprint only. "
+            "Direct/top-level installed JAR provenance and Forge startup fingerprint only. "
+            "Jar-in-Jar archives and transitive dependencies are not inspected; declared version ranges are not evaluated. "
             "This report does not establish recipe correctness, quest behavior, "
             "multiplayer behavior, schematic commissioning, performance, or release readiness."
         ),
