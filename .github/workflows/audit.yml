@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - ".gitignore"
       - "kubejs/**"
       - "config/**"
       - "README.md"
@@ -38,6 +39,7 @@ on:
       - ".github/workflows/audit.yml"
   pull_request:
     paths:
+      - ".gitignore"
       - "kubejs/**"
       - "config/**"
       - "README.md"
