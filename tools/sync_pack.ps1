@@ -514,6 +514,209 @@ function Copy-DeploymentRoot {
     Get-ChildItem -LiteralPath $Source -Force | Copy-Item -Destination $Destination -Recurse -Force | Out-Null
 }
 
+function Expand-SafeArchive {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ArchivePath,
+        [Parameter(Mandatory = $true)]
+        [string]$DestinationPath
+    )
+
+    if (-not (Test-Path -LiteralPath $ArchivePath -PathType Leaf)) {
+        throw "Deployment archive is missing: $ArchivePath"
+    }
+    if (-not (Test-Path -LiteralPath $DestinationPath -PathType Container)) {
+        New-Item -ItemType Directory -Path $DestinationPath -Force | Out-Null
+    }
+
+    $root = [System.IO.Path]::GetFullPath($DestinationPath)
+    $rootPrefix = $root.TrimEnd([char[]]@('\','/')) + [System.IO.Path]::DirectorySeparatorChar
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($ArchivePath)
+    [long]$totalExpandedBytes = 0
+    $maximumExpandedBytes = 1GB
+    $maximumEntryBytes = 512MB
+
+    try {
+        foreach ($entry in $archive.Entries) {
+            $entryName = [string]$entry.FullName
+            if ([string]::IsNullOrWhiteSpace($entryName) -or
+                $entryName.Contains('\') -or
+                $entryName.StartsWith('/') -or
+                [System.IO.Path]::IsPathRooted($entryName) -or
+                $entryName.Contains(':')) {
+                throw "Unsafe absolute or platform-specific ZIP entry path: '$entryName'"
+            }
+
+            $isDirectory = $entryName.EndsWith('/')
+            $relativeName = if ($isDirectory) {
+                $entryName.Substring(0, $entryName.Length - 1)
+            } else {
+                $entryName
+            }
+            if ([string]::IsNullOrWhiteSpace($relativeName)) {
+                throw "ZIP archive contains an empty/root entry."
+            }
+
+            $segments = $relativeName.Split('/')
+            foreach ($segment in $segments) {
+                if ([string]::IsNullOrEmpty($segment) -or $segment -eq '.' -or $segment -eq '..') {
+                    throw "Unsafe traversal or empty path segment in ZIP entry: '$entryName'"
+                }
+                if ($segment.EndsWith('.') -or $segment.EndsWith(' ')) {
+                    throw "Windows-ambiguous path segment in ZIP entry: '$entryName'"
+                }
+                foreach ($character in $segment.ToCharArray()) {
+                    if ([int]$character -lt 32 -or '<>:"|?*'.Contains([string]$character)) {
+                        throw "Invalid cross-platform path character in ZIP entry: '$entryName'"
+                    }
+                }
+                $stem = ($segment.Split('.')[0]).TrimEnd([char[]]@(' ','.')).ToUpperInvariant()
+                if ($stem -in @('CON','PRN','AUX','NUL') -or $stem -match '^(COM|LPT)[1-9]
+    $temp=Join-Path $env:TEMP ("bureaucracy_sync_"+[Guid]::NewGuid().ToString("N"))
+    $zip=Join-Path $temp "repository.zip"; $extract=Join-Path $temp "extracted"; $snapshot=$null
+    New-Item -ItemType Directory -Path $temp -Force | Out-Null
+    try {
+        $uri="$ApiRoot/zipball/$([Uri]::EscapeDataString($TargetBranch))"
+        Invoke-GitHubRequest -Uri $uri -OutFile $zip | Out-Null
+        New-Item -ItemType Directory -Path $extract -Force | Out-Null
+        Expand-SafeArchive -ArchivePath $zip -DestinationPath $extract
+        $repoRoot=Get-ExtractedRepositoryRoot -ExtractionPath $extract
+        foreach ($name in $DeployRoots) {
+            if (-not (Test-Path -LiteralPath (Join-Path $repoRoot.FullName $name) -PathType Container)) { throw "Archive missing required directory: $name" }
+        }
+        New-SaveBackup $InstancePath
+        $snapshot=New-Snapshot $InstancePath
+        try {
+            foreach ($name in $DeployRoots) {
+                $source=Join-Path $repoRoot.FullName $name; $destination=Join-Path $InstancePath $name
+                Copy-DeploymentRoot -Source $source -Destination $destination
+            }
+            Invoke-PostSyncValidation $InstancePath
+            Invoke-GpuGuard $InstancePath
+        } catch {
+            $failure=$_
+            Write-Warning "Deployment or validation failed. Restoring the pre-sync snapshot automatically."
+            try { Restore-Snapshot $InstancePath $snapshot }
+            catch { throw "Deployment failed: $($failure.Exception.Message). Automatic rollback failed: $($_.Exception.Message). Snapshot retained at $snapshot" }
+            throw $failure
+        }
+        $state=Read-State; $map=@{}
+        if ($state) { foreach ($p in $state.PSObject.Properties) { $map[$p.Name]=$p.Value } }
+        $map["instance_dir"]=$InstancePath; $map["last_sha"]=$CommitSha; $map["branch"]=$TargetBranch; $map["last_sync_utc"]=[DateTime]::UtcNow.ToString("o")
+        Write-State $map
+        Write-Host "Sync complete. Branch: $TargetBranch  SHA: $($CommitSha.Substring(0,7))"
+        Write-Host "Rollback snapshot: $snapshot"
+    } finally {
+        if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+}
+
+if ($MyInvocation.InvocationName -ne ".") {
+try {
+    $state=Read-State
+    $target=Resolve-InstanceDir -ExplicitPath $InstanceDir -State $state
+    Write-Host "Target instance: $target"
+    if ($Rollback) {
+        Invoke-ManualRollback -InstancePath $target
+        exit 0
+    }
+    $script:GitHubToken=Get-GitHubToken
+    $latest=Invoke-GitHubRequest -Uri "$ApiRoot/commits/$([Uri]::EscapeDataString($Branch))"
+    if (-not $latest.sha) { throw "GitHub returned no commit SHA for branch '$Branch'." }
+    if (Test-SyncFastPath -CurrentSha ([string]$state.last_sha) -LatestSha ([string]$latest.sha) -Force:$Force) {
+        $short=([string]$latest.sha).Substring(0,7)
+        Write-Host "Already up to date (SHA: $short). Use -Force to re-apply."
+        exit 0
+    }
+    Invoke-Deployment -InstancePath $target -TargetBranch $Branch -CommitSha ([string]$latest.sha)
+    Show-LatestLogScan -InstancePath $target
+    if (Get-Process -Name javaw -ErrorAction SilentlyContinue) {
+        try { Set-Clipboard -Value "/reload"; Write-Host "Minecraft is running. Copied /reload to clipboard; paste it in chat to reload KubeJS." }
+        catch { Write-Warning "Minecraft is running, but clipboard access failed. Enter /reload manually." }
+    }
+} catch {
+    Write-Error $_
+    exit 1
+}
+}
+) {
+                    throw "Reserved Windows device name in ZIP entry: '$entryName'"
+                }
+            }
+
+            # Unix file-type bits in ZIP external attributes identify symlinks.
+            $unixType = ($entry.ExternalAttributes -shr 16) -band 0xF000
+            if ($unixType -eq 0xA000) {
+                throw "Symbolic links are forbidden in deployment archives: '$entryName'"
+            }
+
+            $relativePath = [string]::Join([System.IO.Path]::DirectorySeparatorChar, $segments)
+            $destination = [System.IO.Path]::GetFullPath((Join-Path $root $relativePath))
+            if (-not $destination.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                throw "ZIP entry resolves outside the extraction directory: '$entryName'"
+            }
+            if (-not $seen.Add($relativePath)) {
+                throw "Duplicate or case-colliding ZIP entry: '$entryName'"
+            }
+
+            if ($isDirectory) {
+                if (Test-Path -LiteralPath $destination -PathType Leaf) {
+                    throw "ZIP directory entry collides with an existing file: '$entryName'"
+                }
+                New-Item -ItemType Directory -Path $destination -Force | Out-Null
+                continue
+            }
+
+            if ($entry.Length -gt $maximumEntryBytes) {
+                throw "ZIP entry exceeds the per-file extraction limit: '$entryName'"
+            }
+            if ($entry.Length -gt ($maximumExpandedBytes - $totalExpandedBytes)) {
+                throw "ZIP archive exceeds the total extraction limit."
+            }
+            $totalExpandedBytes += $entry.Length
+
+            $parent = Split-Path -Parent $destination
+            if (-not (Test-Path -LiteralPath $parent -PathType Container)) {
+                New-Item -ItemType Directory -Path $parent -Force | Out-Null
+            }
+            if (Test-Path -LiteralPath $destination) {
+                throw "ZIP file entry collides with an existing path: '$entryName'"
+            }
+
+            $inputStream = $null
+            $outputStream = $null
+            try {
+                $inputStream = $entry.Open()
+                $outputStream = New-Object System.IO.FileStream(
+                    $destination,
+                    [System.IO.FileMode]::CreateNew,
+                    [System.IO.FileAccess]::Write,
+                    [System.IO.FileShare]::None
+                )
+                $inputStream.CopyTo($outputStream)
+            } finally {
+                if ($outputStream) { $outputStream.Dispose() }
+                if ($inputStream) { $inputStream.Dispose() }
+            }
+        }
+    } finally {
+        $archive.Dispose()
+    }
+}
+
+function Get-ExtractedRepositoryRoot {
+    param([string]$ExtractionPath)
+    $entries = @(Get-ChildItem -LiteralPath $ExtractionPath -Force)
+    $directories = @($entries | Where-Object { $_.PSIsContainer })
+    $files = @($entries | Where-Object { -not $_.PSIsContainer })
+    if ($directories.Count -ne 1 -or $files.Count -ne 0) {
+        throw "GitHub archive must contain exactly one repository root directory and no top-level files."
+    }
+    return $directories[0]
+}
+
 function Invoke-Deployment {
     param([string]$InstancePath,[string]$TargetBranch,[string]$CommitSha)
     $temp=Join-Path $env:TEMP ("bureaucracy_sync_"+[Guid]::NewGuid().ToString("N"))
