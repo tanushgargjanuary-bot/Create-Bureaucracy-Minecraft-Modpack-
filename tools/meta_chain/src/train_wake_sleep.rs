@@ -190,12 +190,21 @@ mod tests {
 
         assert!(block.reserve(101));
         assert!(block.reserve(101), "the owner may renew its reservation");
-        assert!(!block.reserve(202), "a second train must wait for block clearance");
-        assert!(!block.release(202), "a non-owner cannot clear the first train's lock");
+        assert!(
+            !block.reserve(202),
+            "a second train must wait for block clearance"
+        );
+        assert!(
+            !block.release(202),
+            "a non-owner cannot clear the first train's lock"
+        );
         assert_eq!(block.owner, Some(101));
 
         assert!(block.release(101));
-        assert!(block.reserve(202), "the waiting train may reserve after release");
+        assert!(
+            block.reserve(202),
+            "the waiting train may reserve after release"
+        );
         assert_eq!(block.owner, Some(202));
     }
 
