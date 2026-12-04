@@ -1911,7 +1911,7 @@ impl<'a> NbtReader<'a> {
 
     fn read_length(&mut self, element_bytes: usize) -> ToolResult<usize> {
         let length = self.read_i32()?;
-        if length < 0 || length > 1_000_000 {
+        if !(0..=1_000_000).contains(&length) {
             return Err(format!("invalid NBT collection length: {length}").into());
         }
         let length = length as usize;
@@ -2748,9 +2748,7 @@ mod tests {
         push_nbt_string(&mut output, "entities");
         output.push(10);
         output.extend_from_slice(&(entity_count as i32).to_be_bytes());
-        for _ in 0..entity_count {
-            output.push(0);
-        }
+        output.extend(std::iter::repeat_n(0, entity_count));
 
         output.push(0);
         output
