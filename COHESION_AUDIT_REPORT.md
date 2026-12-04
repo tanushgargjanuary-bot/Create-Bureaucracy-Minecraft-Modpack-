@@ -1,9 +1,9 @@
 # Repository Cohesion Audit Report
 
 **Audit procedure:** `COHESION_PROCESS_PROMPT.md`  
-**Branch:** `cohesion/full-repository-audit`  
-**Baseline commit:** `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
-**Audit status:** Implementation head `e29da4ba5684640a85276d27e78def7098f890b9` passed all seven PR workflows: Full Static Audit (run `47301860173`), Meta-Chain Rust QA (`47301860097`), Windows Tooling Tests (`47301860175`), Build Bureaucracy Sync EXE (`47301860557`), Native Kernel Release Build (`47301860091`), Meta-Chain Disposable Generation Review (`47301860166`), and Security and Code Review (`47301860120`). Full Static Audit passed Rust formatting/check/Clippy/tests, Meta-Chain audit, offline validator formatting/tests/repository validation, native-kernel formatting/tests/Clippy, Biome 2.6.10 and Taplo. Windows PowerShell 5.1 tests and self-contained EXE build passed; native Linux/Windows x86-64 builds passed; disposable generation and structural quest/schematic audits passed. Semgrep 1.188.0 and CodeQL Actions, JavaScript/TypeScript, and Rust all passed. Release staging/artifact upload was correctly skipped without a verified non-empty installed mod JAR inventory; Forge runtime acceptance remains open.
+**Default branch:** `main`  
+**Merged baseline commit:** `ed52356092d790f651e5afdc500d89e6fb8ea05f` (PR #1 merged 2026-12-04).  
+**Audit status:** Implementation head `e29da4ba5684640a85276d27e78def7098f890b9` passed all seven PR workflows: Full Static Audit (run `47301860173`), Meta-Chain Rust QA (`47301860097`), Windows Tooling Tests (`47301860175`), Build Bureaucracy Sync EXE (`47301860557`), Native Kernel Release Build (`47301860091`), Meta-Chain Disposable Generation Review (`47301860166`), and Security and Code Review (`47301860120`). Full Static Audit passed Rust formatting/check/Clippy/tests, Meta-Chain audit, offline validator formatting/tests/repository validation, native-kernel formatting/tests/Clippy, Biome 2.6.10 and Taplo. Windows PowerShell 5.1 tests and self-contained EXE build passed; native Linux/Windows x86-64 builds passed; disposable generation and structural quest/schematic audits passed. Semgrep 1.188.0 and CodeQL Actions, JavaScript/TypeScript, and Rust all passed. Release staging/artifact upload was correctly skipped without a verified non-empty installed mod JAR inventory; Forge runtime acceptance remains open. Four post-merge push workflows also passed on the merged baseline: Full Static Audit (run `47306058648`), Meta-Chain Rust QA (`47306058792`), Build Bureaucracy Sync EXE (`47306058606`), and Security and Code Review (`47306060190`).
 
 ## Findings from baseline inspection
 
@@ -271,3 +271,10 @@ Chapter 2's source-level Water Wheel/Large Water Wheel/Harvester/Millstone/Ploug
 - The README already describes conditional release staging/artifact upload when installed mod JARs exist; that review note required no additional change.
 
 All seven validation workflows passed on implementation head `e29da4ba5684640a85276d27e78def7098f890b9` (run IDs are listed above). Forge 1.20.1 runtime acceptance, real installed-mod release staging/import, and target-host performance tests remain open.
+
+
+## Runtime evidence pipeline — follow-up system design
+
+A read-only collector has been added on the follow-up systems branch in `tools/runtime_inventory.py`. It fingerprints the real Forge startup version, inventories direct mod JARs, records their SHA-256 hashes and `mods.toml` declarations, resolves Forge's documented `${file.jarVersion}` token through `Implementation-Version`, and fails closed on missing/ambiguous metadata. The tests construct synthetic JARs and Forge logs; they do not require or fabricate a real modpack installation.
+
+The JSON report intentionally keeps gameplay and release-import acceptance at `not_assessed`. The collector does not run Minecraft, execute JAR code, evaluate all Maven version ranges, or infer recipe/quest/schematic correctness. A real local instance inventory and separate in-game acceptance evidence remain required.
