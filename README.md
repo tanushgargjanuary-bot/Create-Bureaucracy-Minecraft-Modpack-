@@ -56,13 +56,15 @@ The pack's baseline rendering stack must remain hardware-agnostic. Nvidium is op
 
 ## Runtime Environment Evidence
 
-A static audit cannot identify which Forge build and mod JARs are actually installed in a launcher instance. After launching the target Forge 1.20.1 instance at least once, capture its exact runtime fingerprint and JAR provenance with Python 3.11+:
+A static audit cannot identify which Forge build and mod JARs are installed in a launcher instance. After launching the target Forge 1.20.1 / 47.3.0 instance at least once, capture its runtime fingerprint and JAR provenance with Python 3.11+:
 
 ~~~powershell
-python tools/runtime_inventory.py --instance-dir "D:\Games\CurseForge\Instances\Create Bureaucracy" --output runtime-evidence.json
+python tools/runtime_inventory.py --instance-dir "D:\Games\CurseForge\Instances\Create Bureaucracy" --side client --output runtime-evidence.json
 ~~~
 
-The collector records the Forge/Minecraft startup fingerprint, each direct mod JAR's SHA-256, declared mod IDs/versions and dependency ranges. It fails closed on missing logs, missing or ambiguous JAR metadata, invalid/duplicate IDs, unresolved versions, or a runtime other than Minecraft 1.20.1 / Forge 47.3.0. It does not launch or modify Minecraft and does not claim recipe, quest, worker, multiplayer, schematic, performance, or package-import acceptance. See [RUNTIME_EVIDENCE_PIPELINE.md](RUNTIME_EVIDENCE_PIPELINE.md) for its evidence schema and limits. Do not publish a local inventory unless you intend to share the installed mod list.
+For a dedicated server instance, pass `--side server`. The collector records each JAR's SHA-256, Forge mod IDs/versions and dependency declarations. It checks mandatory dependency presence for the selected physical side, records missing optional dependencies without blocking, and preserves declared version ranges without trying to emulate Forge's Maven range resolver. It fails closed on missing/ambiguous JAR metadata, invalid or duplicate IDs, unresolved placeholders, missing mandatory dependencies, or a runtime other than Minecraft 1.20.1 / Forge 47.3.0.
+
+The collector does not launch or modify Minecraft and does not claim recipe, quest, worker, multiplayer, schematic, performance, or package-import acceptance. See [RUNTIME_EVIDENCE_PIPELINE.md](RUNTIME_EVIDENCE_PIPELINE.md) for the evidence schema and limits. Do not publish a local inventory unless you intend to share the installed mod list.
 
 ## Release Packaging — v1.0.0-rc2
 
