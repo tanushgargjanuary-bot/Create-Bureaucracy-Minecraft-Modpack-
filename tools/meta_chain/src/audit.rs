@@ -111,15 +111,20 @@ fn is_repository_script(repo_root: &Path, path: &Path, relative: &str) -> bool {
 fn check_starter_kit_migration_contract(source: &str) -> ToolResult<()> {
     let legacy_guard = "if (!data.getBoolean('bureaucracy_starter_given') && data.getBoolean('bureaucracy_started'))";
     let Some(guard_offset) = source.find(legacy_guard) else {
-        return Err("auto_setup.js must recognize the legacy bureaucracy_started completion flag".into());
+        return Err(
+            "auto_setup.js must recognize the legacy bureaucracy_started completion flag".into(),
+        );
     };
     let Some(migration_offset) = source[guard_offset..]
         .find("data.putBoolean('bureaucracy_starter_given', true)")
         .map(|offset| guard_offset + offset)
     else {
-        return Err("auto_setup.js must migrate the legacy starter flag before kit delivery".into());
+        return Err(
+            "auto_setup.js must migrate the legacy starter flag before kit delivery".into(),
+        );
     };
-    let Some(grant_gate_offset) = source.find("if (!data.getBoolean('bureaucracy_starter_given'))") else {
+    let Some(grant_gate_offset) = source.find("if (!data.getBoolean('bureaucracy_starter_given'))")
+    else {
         return Err("auto_setup.js must retain the new one-time starter-kit gate".into());
     };
     let grant_source = &source[grant_gate_offset..];
@@ -153,8 +158,11 @@ fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()>
             )
             .into());
         }
-        let is_syntax_reference =
-            is_repository_script(repo_root, path, "kubejs/server_scripts/00_syntax_reference.js");
+        let is_syntax_reference = is_repository_script(
+            repo_root,
+            path,
+            "kubejs/server_scripts/00_syntax_reference.js",
+        );
         let is_manifest_loader =
             is_repository_script(repo_root, path, "kubejs/server_scripts/manifest_loader.js");
         if !is_syntax_reference
@@ -180,9 +188,7 @@ fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()>
                     .into());
                 }
             }
-            if source.contains("event.recipes.create.")
-                && !is_manifest_loader
-            {
+            if source.contains("event.recipes.create.") && !is_manifest_loader {
                 return Err(format!("{display}: custom Create processing recipes must be owned by manifest_loader.js").into());
             }
         }
@@ -2717,9 +2723,21 @@ mod tests {
         let root = Path::new("repo-root");
         let loader = root.join("kubejs/server_scripts/manifest_loader.js");
         let syntax = root.join("kubejs/server_scripts/00_syntax_reference.js");
-        assert!(is_repository_script(root, &loader, "kubejs/server_scripts/manifest_loader.js"));
-        assert!(is_repository_script(root, &syntax, "kubejs/server_scripts/00_syntax_reference.js"));
-        assert!(!is_repository_script(root, &loader, "kubejs/server_scripts/00_syntax_reference.js"));
+        assert!(is_repository_script(
+            root,
+            &loader,
+            "kubejs/server_scripts/manifest_loader.js"
+        ));
+        assert!(is_repository_script(
+            root,
+            &syntax,
+            "kubejs/server_scripts/00_syntax_reference.js"
+        ));
+        assert!(!is_repository_script(
+            root,
+            &loader,
+            "kubejs/server_scripts/00_syntax_reference.js"
+        ));
     }
 
     #[test]
