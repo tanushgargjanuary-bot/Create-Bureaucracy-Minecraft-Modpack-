@@ -223,3 +223,12 @@ The compact generated artifact also contains 25 custom 16×16 RGBA icons, 14 bal
 ### CI evidence
 
 On implementation/workflow head `a54219daea07428b27e652170520aee1e8a0d744`, Full Static Audit, Meta-Chain Rust QA, disposable generation plus generated-tree audit, Windows PowerShell 5.1 tooling tests, Smart Sync EXE build, Linux/Windows x64 native-kernel release builds, Semgrep and CodeQL (Rust, JavaScript/TypeScript and Actions) passed. Forge runtime acceptance remains separate.
+
+
+## Additional backlog completion — quest IDs and Chapter 2 source contracts
+
+| ID | Severity | Finding | Correction / remaining acceptance |
+|---|---|---|---|
+| C-049 | High | Slug-derived FTB Quests IDs intentionally replace prior numeric IDs during generation. Deterministic source IDs do not by themselves migrate progress in an existing world. | Static audit verifies all 227 permanent slug→FNV ID→localization mappings and rejects a slug rename without a matching generated-ID update. Added `FTB_QUEST_ID_MIGRATION.md` with full-world backup, old-ID→slug→new-ID mapping, and duplicate-world acceptance protocol. No converter is claimed; actual save migration remains blocked on inspecting and testing the exact installed FTB Quests save format. |
+
+Chapter 2's source-level Water Wheel/Large Water Wheel/Harvester/Millstone/Plough progression is also documented and guarded by nine canonical→generated→localization checks. Native Create recipe/actor behavior is referenced from the pinned upstream source baseline without duplicate custom recipes. The moving-contraption farm and milling path still needs Forge commissioning.
