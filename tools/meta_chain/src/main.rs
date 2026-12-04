@@ -94,6 +94,27 @@ fn main() {
         .expect("tools/meta_chain must be two directories below repository root")
         .to_path_buf();
 
+    // Release inventory is a mandatory preflight. Validate it before any
+    // generators can write PNG, SNBT, NBT or LUT outputs to the checkout.
+    let release_mods = if release_requested {
+        let mods_dir = match parse_mods_dir(&args, &repo_root) {
+            Ok(path) => path,
+            Err(error) => {
+                eprintln!("[Meta-Chain] Argument error: {error}");
+                std::process::exit(2);
+            }
+        };
+        match release::require_installed_mods(mods_dir.as_deref()) {
+            Ok(mods) => Some(mods),
+            Err(error) => {
+                eprintln!("[Meta-Chain] Release preflight failed: {error}");
+                std::process::exit(1);
+            }
+        }
+    } else {
+        None
+    };
+
     if mode == Mode::Audit {
         if let Err(error) = audit::run(&repo_root) {
             eprintln!("[Meta-Chain] Read-only static audit failed: {error}");
@@ -169,15 +190,8 @@ fn main() {
         std::process::exit(1);
     }
 
-    if release_requested {
-        let mods_dir = match parse_mods_dir(&args, &repo_root) {
-            Ok(path) => path,
-            Err(error) => {
-                eprintln!("[Meta-Chain] Argument error: {error}");
-                std::process::exit(2);
-            }
-        };
-        match release::run(&repo_root, mods_dir.as_deref()) {
+    if let Some(mods) = release_mods {
+        match release::run_with_mods(&repo_root, mods) {
             Ok(path) => println!("[Meta-Chain] Release packages ready at {}", path.display()),
             Err(error) => {
                 eprintln!("[Meta-Chain] Release packaging failed: {error}");
