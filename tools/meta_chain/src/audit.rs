@@ -122,8 +122,10 @@ fn check_starter_kit_migration_contract(source: &str) -> ToolResult<()> {
     let Some(grant_gate_offset) = source.find("if (!data.getBoolean('bureaucracy_starter_given'))") else {
         return Err("auto_setup.js must retain the new one-time starter-kit gate".into());
     };
+    let grant_source = &source[grant_gate_offset..];
     if migration_offset >= grant_gate_offset
-        || !source[grant_gate_offset..].contains("data.putBoolean('bureaucracy_started', true)")
+        || !grant_source.contains("data.putBoolean('bureaucracy_starter_given', true)")
+        || !grant_source.contains("data.putBoolean('bureaucracy_started', true)")
     {
         return Err("auto_setup.js must migrate legacy state before granting and preserve both completion flags".into());
     }
