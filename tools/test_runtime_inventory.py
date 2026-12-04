@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 from pathlib import Path
 
 from runtime_inventory import collect_report, inspect_jar, parse_forge_runtime, write_report
@@ -404,7 +405,41 @@ displayName = "Duplicate"
 
         stored = json.loads(output.read_text(encoding="utf-8"))
         self.assertEqual(stored["inventory"]["classified_mod_count"], 1)
-        self.assertFalse(output.with_name(output.name + ".tmp").exists())
+        self.assertEqual(list(self.root.glob(f".{output.name}.*.tmp")), [])
+
+    def test_atomic_report_write_does_not_follow_predictable_temp_symlink(self) -> None:
+        self.mods.mkdir()
+        write_jar(self.mods / "create.jar")
+        report = collect_report(self.mods, self.log)
+        output = self.root / "runtime-evidence.json"
+        sentinel = self.root / "outside.txt"
+        sentinel.write_text("unchanged", encoding="utf-8")
+        predictable_temp = output.with_name(output.name + ".tmp")
+        try:
+            predictable_temp.symlink_to(sentinel)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink creation is not supported on this runner")
+
+        write_report(report, output)
+
+        self.assertEqual(sentinel.read_text(encoding="utf-8"), "unchanged")
+        self.assertTrue(predictable_temp.is_symlink())
+        self.assertTrue(output.is_file())
+        self.assertEqual(list(self.root.glob(f".{output.name}.*.tmp")), [])
+
+    def test_failed_atomic_replace_preserves_previous_report_and_cleans_temp(self) -> None:
+        output = self.root / "runtime-evidence.json"
+        output.write_text('{"previous": true}\n', encoding="utf-8")
+        self.mods.mkdir()
+        write_jar(self.mods / "create.jar")
+        report = collect_report(self.mods, self.log)
+
+        with patch("runtime_inventory.os.replace", side_effect=OSError("injected replace failure")):
+            with self.assertRaises(OSError):
+                write_report(report, output)
+
+        self.assertEqual(output.read_text(encoding="utf-8"), '{"previous": true}\n')
+        self.assertEqual(list(self.root.glob(f".{output.name}.*.tmp")), [])
 
     def test_inspect_jar_resolves_forge_manifest_version_placeholder(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
