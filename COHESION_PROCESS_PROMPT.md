@@ -102,7 +102,7 @@ Specific checks:
 ### F. Validation and completion gate
 
 Run, in order:
-1. Run the runtime-evidence tool checks with Python 3.11+: `python -m py_compile tools/runtime_inventory.py tools/test_runtime_inventory.py` and `python -m unittest discover -s tools -p "test_*.py" -v`. On Windows, `tools/audit_all.ps1` resolves `py -3` first. These tests use synthetic JARs/logs and do not claim a real game launch.
+1. Run the runtime-evidence tool checks with Python 3.11+: `python -m py_compile tools/runtime_inventory.py tools/test_runtime_inventory.py` and `python -m unittest discover -s tools -p "test_*.py" -v`. On Windows, `tools/run_python_tests.ps1` resolves `py -3` first; `tools/audit_all.ps1` invokes that shared runner. These tests use synthetic JARs/logs and do not claim a real game launch.
 2. Run non-mutating formatting checks for all Rust crates:
    - `cargo fmt --manifest-path tools/meta_chain/Cargo.toml -- --check`
    - `cargo fmt --manifest-path tools/validator/Cargo.toml -- --check`
