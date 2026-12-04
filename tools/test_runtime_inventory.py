@@ -101,6 +101,15 @@ class RuntimeInventoryTests(unittest.TestCase):
             "[1.20.1,1.20.2)",
         )
         self.assertEqual(report["acceptance"]["gameplay"], "not_assessed")
+        self.assertEqual(
+            report["inventory"]["dependency_assessment"],
+            {
+                "scope": "direct_top_level_mods_toml_only",
+                "jarjar_inspection": "not_implemented",
+                "version_range_semantics": "not_evaluated",
+            },
+        )
+        self.assertIn("Jar-in-Jar archives and transitive dependencies are not inspected", report["evidence_scope"])
 
     def test_missing_mandatory_dependency_blocks_inventory(self) -> None:
         self.mods.mkdir()
