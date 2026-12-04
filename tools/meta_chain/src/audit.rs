@@ -2099,6 +2099,99 @@ fn check_starting_factory_claim_contract(script: &str) -> ToolResult<()> {
     Ok(())
 }
 
+fn check_permanent_quest_slug_ids(repo_root: &Path, markdown: &str) -> ToolResult<usize> {
+    const CHAPTERS: [&str; 9] = [
+        "chapter_1_the_outpost",
+        "chapter_2_the_hamlet",
+        "chapter_3_the_town",
+        "chapter_4_factory_district",
+        "chapter_5_railway_boom",
+        "chapter_6_bureaucracy",
+        "chapter_7_metropolis",
+        "chapter_8_megalopolis",
+        "chapter_9_capital",
+    ];
+
+    let mut generated = BTreeMap::<String, String>::new();
+    for (index, filename) in CHAPTERS.iter().enumerate() {
+        let key = format!("@ch{}:", index + 1);
+        generated.insert(
+            key,
+            fs::read_to_string(
+                repo_root.join(format!(
+                    "config/ftbquests/quests/chapters/{filename}.snbt"
+                )),
+            )?,
+        );
+    }
+    generated.insert(
+        "@gov:".to_owned(),
+        fs::read_to_string(
+            repo_root.join("config/ftbquests/quests/chapters/governance_shop.snbt"),
+        )?,
+    );
+    generated.insert(
+        "@corp:".to_owned(),
+        fs::read_to_string(
+            repo_root.join("config/ftbquests/quests/chapters/corporate_hierarchy.snbt"),
+        )?,
+    );
+    let language =
+        fs::read_to_string(repo_root.join("config/ftbquests/quests/lang/en_us.snbt"))?;
+
+    let mut checked = 0usize;
+    let mut seen_slugs = BTreeSet::new();
+    for line in markdown.lines().filter(|line| line.starts_with("### @")) {
+        let header = line
+            .strip_prefix("### ")
+            .ok_or("malformed canonical quest heading")?;
+        let slug = header.split_whitespace().next().unwrap_or_default();
+        if slug.is_empty() || !seen_slugs.insert(slug.to_owned()) {
+            return Err(format!("missing or duplicate permanent quest slug: {slug}").into());
+        }
+
+        let generated_file = if slug.starts_with("@gov:") {
+            generated.get("@gov:")
+        } else if slug.starts_with("@corp:") {
+            generated.get("@corp:")
+        } else if let Some(rest) = slug.strip_prefix("@ch") {
+            let chapter_text = rest.split(':').next().unwrap_or_default();
+            let chapter = chapter_text
+                .parse::<u8>()
+                .map_err(|_| format!("invalid chapter namespace in permanent quest slug {slug}"))?;
+            generated.get(&format!("@ch{chapter}:"))
+        } else {
+            None
+        }
+        .ok_or_else(|| format!("no generated chapter file for permanent quest slug {slug}"))?;
+
+        let expected_id = format!("{:016X}", crate::quest_compiler::fnv1a64(slug));
+        let generated_id = format!("id: \"{expected_id}\"");
+        if generated_file.matches(&generated_id).count() != 1 {
+            return Err(format!(
+                "{slug}: generated quest ID is missing or no longer matches its permanent FNV-1a slug ID {expected_id}"
+            )
+            .into());
+        }
+        let language_key = format!("quest.{expected_id}.title:");
+        if language.matches(&language_key).count() != 1 {
+            return Err(format!(
+                "{slug}: localization title is missing or duplicated for permanent ID {expected_id}"
+            )
+            .into());
+        }
+        checked += 1;
+    }
+
+    if checked != 227 {
+        return Err(format!(
+            "permanent quest ID audit checked {checked} slugs; expected 227"
+        )
+        .into());
+    }
+    Ok(checked)
+}
+
 fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     let readme = fs::read_to_string(repo_root.join("README.md"))?;
     let wip = fs::read_to_string(repo_root.join("WIP.md"))?;
@@ -2237,6 +2330,7 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let late_chapter_recipes = check_late_chapter_processing_contract(repo_root)?;
     check_quest_artifact_coherence(repo_root, &markdown)?;
     check_custom_item_localization(repo_root, &registry)?;
+    check_permanent_quest_slug_ids(repo_root, &markdown)?;
     check_documentation_coherence(repo_root)?;
 
     for relative in [
@@ -2269,7 +2363,7 @@ mod tests {
     use super::{
         check_chapter_four_to_six_key_task_contract, check_chapter_two_agriculture_contract,
         check_corporate_quest_contract, check_late_chapter_processing_contract,
-        check_starting_factory_claim_contract,
+        check_starting_factory_claim_contract, check_permanent_quest_slug_ids,
     };
     use std::path::Path;
 
@@ -2298,6 +2392,24 @@ mod tests {
             "ftbchunks admin claim_as ' + username + ' 32",
         );
         assert!(check_starting_factory_claim_contract(&old_radius).is_err());
+    }
+
+    #[test]
+    fn all_227_permanent_quest_slugs_match_generated_fnv_ids_and_titles() {
+        assert_eq!(
+            check_permanent_quest_slug_ids(repo_root(), canonical_quests()).unwrap(),
+            227
+        );
+    }
+
+    #[test]
+    fn permanent_quest_slug_change_is_rejected_without_a_migration() {
+        let changed = canonical_quests().replacen(
+            "@ch2:hamlet_02",
+            "@ch2:hamlet_02_renamed",
+            1,
+        );
+        assert!(check_permanent_quest_slug_ids(repo_root(), &changed).is_err());
     }
 
     #[test]
