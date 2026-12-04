@@ -3,7 +3,7 @@
 **Audit procedure:** `COHESION_PROCESS_PROMPT.md`  
 **Branch:** `cohesion/full-repository-audit`  
 **Baseline commit:** `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
-**Audit status:** Implementation head `582b86cc45a1de9e17ab713a03188ba362e7f27a` passed all seven current PR workflows: Full Static Audit (run `47297112655`), Meta-Chain Rust QA (`47297112614`), Windows Tooling Tests (`47297112720`), Build Bureaucracy Sync EXE (`47297112931`), Native Kernel Release Build (`47297112605`), Meta-Chain Disposable Generation Review (`47297112616`), and Security and Code Review (`47297112608`). Full Static Audit included the offline validator, Biome, Taplo, Rust formatting/check/Clippy/tests, and native-kernel formatting/tests. Semgrep is pinned to 1.188.0 with findings treated as errors; CodeQL covers Actions, JavaScript/TypeScript, and Rust. All subsequent commits in this status-refresh series modify documentation only and do not change the tested source. Release staging remains intentionally skipped without a verified non-empty installed mod JAR inventory; Forge runtime acceptance remains open.
+**Audit status:** Implementation head `582b86cc45a1de9e17ab713a03188ba362e7f27a` passed all seven current PR workflows: Full Static Audit (run `47297112655`), Meta-Chain Rust QA (`47297112614`), Windows Tooling Tests (`47297112720`), Build Bureaucracy Sync EXE (`47297112931`), Native Kernel Release Build (`47297112605`), Meta-Chain Disposable Generation Review (`47297112616`), and Security and Code Review (`47297112608`). Full Static Audit included the offline validator, Biome, Taplo, Rust formatting/check/Clippy/tests, and native-kernel formatting/tests. Semgrep is pinned to 1.188.0 with findings treated as errors; CodeQL covers Actions, JavaScript/TypeScript, and Rust. Review-hardening commits after the verified `582b86cc` implementation head change source and are awaiting fresh CI; the earlier passing workflows do not validate those later changes. Release staging remains intentionally skipped without a verified non-empty installed mod JAR inventory; Forge runtime acceptance remains open.
 
 ## Findings from baseline inspection
 
@@ -258,3 +258,16 @@ Chapter 2's source-level Water Wheel/Large Water Wheel/Harvester/Millstone/Ploug
 | Severity | Finding | Correction / remaining acceptance |
 |---|---|---|
 | High | Smart Sync used `.NET ExtractToDirectory` on a downloaded GitHub ZIP archive. That delegated path validation, duplicate/case collision handling, symlink treatment and extraction-size behavior to an implicit runtime implementation. | Replace it with `Expand-SafeArchive`: canonical root containment, segment validation, Windows device/invalid-character rejection, duplicate-path rejection, Unix symlink rejection, `CreateNew` file writes, 512 MiB per-file and 1 GiB total expanded-size limits, and exactly one repository-root directory. The check occurs before save backup, rollback snapshot and deployment copying. Nine Windows PowerShell 5.1 synthetic-ZIP scenarios pass. Native GitHub auth/UI and real deployment remain separate acceptance. See `SMART_SYNC_ARCHIVE_SECURITY.md`. |
+
+
+## Review-hardening batch — 2026-12-04
+
+- Isolated PR and main-branch sync executable builds by event/ref concurrency group.
+- Fixed KubeJS audit exemptions to use native `Path` comparisons rather than platform-specific display strings.
+- Added migration of the legacy `bureaucracy_started` persistent flag before the new starter-kit gate, with a static contract checking legacy migration and both persisted flags.
+- Updated Modrinth `/version_files` parsing to the documented hash-keyed object response. Tests now cover a valid object, an empty object, and a rejected array.
+- Made post-sync `latest.log` read failures non-fatal; a Windows PowerShell regression test injects the read failure.
+- Corrected the reusable audit gate to use non-mutating Rust formatting checks, Clippy across all three crates, and pinned Biome 2.6.10. README release wording no longer implies that a present mods directory supplies CurseForge project/file IDs.
+- The README already describes conditional release staging/artifact upload when installed mod JARs exist; that review note required no additional change.
+
+Fresh CI for the review-hardening source commits is pending. Forge 1.20.1 runtime acceptance, real installed-mod release staging/import, and target-host performance tests remain open.
