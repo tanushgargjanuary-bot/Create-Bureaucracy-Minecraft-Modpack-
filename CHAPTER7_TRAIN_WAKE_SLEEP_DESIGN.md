@@ -100,7 +100,8 @@ Run repeated idle periods and repeated inbound cycles. Report both average savin
 
 The Meta-Chain test target now includes `tools/meta_chain/src/train_wake_sleep.rs`, a pure Rust reference model of the state table above. It is compiled only for tests and is not linked into KubeJS, Create, FTB Chunks or the production Forge runtime.
 
-Nine deterministic cases cover:
+Ten deterministic cases cover:
+- exclusive single-track block reservation: the first train owns the block, a second train is denied while it is occupied, a non-owner cannot release the reservation, and the waiting train may reserve after the owner clears;
 - the 95% stop and 75% restart boundaries;
 - a reserved/inbound train or occupied transfer boundary preventing sleep;
 - sleeping only when schedule, relay feedback, station state and transfer interlocks are safe;
@@ -110,7 +111,7 @@ Nine deterministic cases cover:
 - restart only after the train clears, storage is at or below 75%, and the station/target-chunk loaded confirmation remains valid; and
 - unavailable production I/O preventing restart.
 
-This model validates the intended state transitions, not actual Redstone behavior, FTB Chunks loading latency, Create train scheduling, or server MSPT. The physical two-zone prototype remains mandatory.
+This model validates the intended state transitions and one exclusive single-track reservation. It is not yet a multi-block route graph, deadlock detector, FIFO dispatcher, or Create train callback integration. It does not validate actual Redstone behavior, FTB Chunks loading latency, Create train scheduling, or server MSPT. The physical two-zone prototype and two-train contention tests remain mandatory.
 
 ## 8. Acceptance boundary
 
