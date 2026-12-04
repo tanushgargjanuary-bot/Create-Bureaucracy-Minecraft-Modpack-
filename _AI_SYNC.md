@@ -146,3 +146,12 @@ Release-mode ordering was hardened: `--release` now resolves and hashes the expl
 
 
 Smart Sync archive security: replaced `.NET ExtractToDirectory` with `Expand-SafeArchive` in `tools/sync_pack.ps1`. It rejects traversal/absolute/drive/backslash paths, Windows-invalid/reserved path segments, duplicate/case-colliding names and symlink entries, enforces 512 MiB per-file / 1 GiB total expanded limits, and requires one repository root. This executes before save backup/snapshot/deployment copying. Windows PowerShell 5.1 CI passed nine synthetic ZIP archive scenarios; see `SMART_SYNC_ARCHIVE_SECURITY.md`. Interactive UI and credentialed GitHub access remain open.
+
+
+## 2026-12-04 — Current static verification checkpoint
+
+The current implementation head `582b86cc45a1de9e17ab713a03188ba362e7f27a` passed all seven current PR workflows: Full Static Audit, Meta-Chain Rust QA, Windows Tooling Tests, Build Bureaucracy Sync EXE, Native Kernel Release Build, Meta-Chain Disposable Generation Review, and Security and Code Review. The Full Static Audit includes the offline validator, Biome, Taplo, Rust formatting/check/Clippy/tests, and native-kernel formatting/tests. The disposable generation workflow ran the generator and the read-only structural audit; generated templates remain structural scaffolds, not working Create machines.
+
+The WIP checklist now records 277 of 358 items complete (77.4%), with 81 remaining. Two previously unchecked items were confirmed from existing source/docs and CI: the 4–10 GB heap is explicitly a player-selected launcher setting (README + `_RULES.md`), and the required static/tooling CI suite passed on the current implementation head.
+
+Release staging remains blocked because no verified, non-empty installed `mods/` inventory is available. The remaining critical acceptance work requires a real Forge 1.20.1 instance and exact mod JARs: recipe reload, FTB Quests Edit Mode and progression, Villager Workers food strike/recovery, four FTB Chunks claims, Schematicannon printing and Create machine commissioning, multi-train circuit tests, and live UI/resource-pack validation. Hardware-dependent memory, backup/restore and MSPT/GC/VRAM benchmarks also remain open. Do not infer any of these from static CI.
