@@ -278,3 +278,14 @@ All seven validation workflows passed on implementation head `e29da4ba5684640a85
 A read-only collector has been added on the follow-up systems branch in `tools/runtime_inventory.py`. It fingerprints the real Forge startup version, inventories direct mod JARs, records their SHA-256 hashes and `mods.toml` declarations, resolves Forge's documented `${file.jarVersion}` token through `Implementation-Version`, and fails closed on missing/ambiguous metadata. The tests construct synthetic JARs and Forge logs; they do not require or fabricate a real modpack installation.
 
 The JSON report intentionally keeps gameplay and release-import acceptance at `not_assessed`. The collector does not run Minecraft, execute JAR code, evaluate all Maven version ranges, or infer recipe/quest/schematic correctness. A real local instance inventory and separate in-game acceptance evidence remain required.
+
+
+## Runtime evidence pipeline — CI verification
+
+Follow-up PR #2 head `bf9b7fa397419ecf04f5915cc8573b15dda23ca7` passed all three PR workflows on 2026-12-04:
+
+- Full Static Audit: run `47310385098` — success, including Python compilation/unit tests, Meta-Chain audit, offline validator, native kernel, Biome and Taplo.
+- Windows Tooling Tests: run `47310385202` — success, including the shared Python runner, PowerShell 5.1 parse of `tools/audit_all.ps1`, GPU guard and sync rollback cases.
+- Security and Code Review: run `47310385120` — success, including Semgrep and CodeQL for Actions, JavaScript/TypeScript, Python and Rust.
+
+The runtime collector enforces the declared Minecraft 1.20.1 / Forge 47.3.0 target and records exact installed JAR provenance. This is tool verification only. No actual launcher inventory, gameplay test, schematic commissioning, FTB Quests Edit Mode review, multiplayer test, release import, or host benchmark was performed.
