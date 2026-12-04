@@ -36,7 +36,7 @@ The report uses JAR basenames rather than absolute instance paths. It does not i
 
 ## Fail-closed conditions
 
-The inventory is blocked when the mods directory is absent or empty, a JAR cannot be read, a JAR lacks a single valid META-INF/mods.toml, metadata is malformed/oversized, a mod ID is duplicated, a version remains a placeholder such as the literal ${file.jarVersion}, the Forge startup fingerprint is missing, or the runtime Minecraft version is not 1.20.1.
+The inventory is blocked when the mods directory is absent or empty, a JAR cannot be read, a JAR lacks a single valid META-INF/mods.toml, metadata is malformed/oversized, a mod ID is duplicated, a version placeholder cannot be resolved, the Forge startup fingerprint is missing, or the runtime Minecraft version is not 1.20.1. Forge defines ${file.jarVersion} as a substitution from the JAR manifest's Implementation-Version attribute; the collector resolves only that documented token and blocks when the attribute is absent. See the [Forge 1.20.1 mod-file documentation](https://docs.minecraftforge.net/en/1.20.1/gettingstarted/modfiles/).
 
 Dependency version ranges are recorded as declared metadata. The tool does not implement Maven range evaluation or claim that every mod is compatible with every other mod. A version range is not proof of a successful load.
 
