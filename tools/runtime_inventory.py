@@ -126,6 +126,8 @@ def inspect_jar(path: Path) -> dict[str, Any]:
     loader_version_range = document.get("loaderVersion")
     if not isinstance(mod_loader, str) or not mod_loader.strip():
         raise InventoryError("mods.toml is missing its modLoader")
+    if UNRESOLVED_VERSION_RE.search(mod_loader):
+        raise InventoryError("mods.toml has an unresolved modLoader placeholder")
     if not isinstance(loader_version_range, str) or not loader_version_range.strip():
         raise InventoryError("mods.toml is missing its loaderVersion")
     if UNRESOLVED_VERSION_RE.search(loader_version_range):
@@ -181,11 +183,11 @@ def inspect_jar(path: Path) -> dict[str, Any]:
                 raise InventoryError(
                     f"{mod_id}: dependency {dependency_id} must declare boolean mandatory"
                 )
-            if ordering not in {"BEFORE", "AFTER", "NONE"}:
+            if not isinstance(ordering, str) or ordering not in {"BEFORE", "AFTER", "NONE"}:
                 raise InventoryError(
                     f"{mod_id}: dependency {dependency_id} has invalid ordering {ordering!r}"
                 )
-            if dependency_side not in {"CLIENT", "SERVER", "BOTH"}:
+            if not isinstance(dependency_side, str) or dependency_side not in {"CLIENT", "SERVER", "BOTH"}:
                 raise InventoryError(
                     f"{mod_id}: dependency {dependency_id} has invalid side {dependency_side!r}"
                 )
