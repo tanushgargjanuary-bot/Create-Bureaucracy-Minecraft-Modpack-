@@ -321,3 +321,12 @@ PR #2, `Add fail-closed Forge runtime evidence pipeline`, was squash-merged into
 - Post-merge main commit `d162af5`: Full Static Audit `47320837685` and Security and Code Review `47320837748` — both succeeded.
 
 The runtime evidence collector is a verified engineering tool, not proof of a working pack. It inspects direct/top-level mod JARs only, does not expand Forge Jar-in-Jar metadata, and preserves but does not evaluate Maven/Forge version ranges. The WIP backlog tracks both remaining dependency-closure tasks. Actual client/server inventory capture and in-game acceptance remain unperformed.
+
+
+## Handoff update — 2026-12-04 (PR #4)
+
+The bounded recursive Jar-in-Jar inventory was merged to `main` in PR #4 (`fe20210a251cd0cdfbe2518c3ae48a0af25fef96`). The PR head `b695e2ce8ff7c238ee5922e5c86b4ef7744caead` passed all eight reported checks: Full Static Audit, Windows Tooling Tests, CodeQL aggregate, CodeQL Rust, Python, Actions, JavaScript/TypeScript, and Semgrep. The Windows tooling workflow ran 47 Python tests.
+
+The collector now uses schema v2 and recursively inspects explicitly declared Jar-in-Jar archives in memory under bounded resource and path-safety limits. Top-level mods and embedded mod candidates are separate. Candidate metadata is not proof of Forge selection or a loaded mod. Forge JarSelector selection and dependency version-range semantics remain `not_evaluated`; no partial Maven resolver was introduced.
+
+The repository handoff is documented in [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md). The WIP checklist snapshot is 275 checked / 80 unchecked / 355 total (77.5%); this is not a runtime or release-completion percentage. Actual installed mod inventories, Forge gameplay acceptance, FTB Quests Edit Mode, Schematicannon commissioning, host benchmarks, and release import remain open.
