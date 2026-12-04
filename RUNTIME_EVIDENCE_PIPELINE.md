@@ -33,7 +33,7 @@ The report is written with a unique, exclusively created temporary file in the d
 - Mandatory dependency presence is checked only against the selected physical side's direct/top-level JAR inventory (`client` by default; use `--side server` for a dedicated server). Missing optional dependencies are recorded but do not block the inventory. Forge and Minecraft are treated as present only when their runtime fingerprint is found. It rejects unresolved placeholders in the mod version, loader range, and dependency ranges.
 - Duplicate mod IDs, unclassified JARs, unresolved versions, missing/empty inventory, unreadable logs, malformed metadata, and Minecraft-version mismatches.
 
-The report records JAR basenames rather than absolute instance paths. It does not include log contents.
+The report records JAR basenames rather than absolute instance paths. It does not include log contents. The JSON `inventory.dependency_assessment` object carries machine-readable scope values: `direct_top_level_mods_toml_only`, `not_implemented` for Jar-in-Jar inspection, and `not_evaluated` for version-range semantics.
 
 ## Forge 1.20.1 metadata rules
 
