@@ -311,3 +311,13 @@ Read the owner-controlled `tanushgargjanuary-bot/Agent-Universal-Devkit` reposit
 The runtime collector enumerates direct/top-level JARs only. Forge also supports nested Jar-in-Jar archives described by `META-INF/jarjar/metadata.json`; these are not recursively inspected, so the collector does not certify full loader-resolved or transitive dependency closure. It preserves dependency version ranges and explicitly marks them unevaluated. A `complete` report is limited to the direct-JAR inventory and visible direct dependency declarations. Two follow-ups remain open: bounded Jar-in-Jar inspection and range evaluation against Forge's actual resolver or captured loader-resolved data.
 
 The latest implementation code head is `f4256c93283fe0253a13b063b33c96e6091972d0`. Full Static Audit (`47319475197`), Windows Tooling Tests (`47319475225`), and Security and Code Review (`47319475237`) all passed on that code head. The JSON report carries explicit machine-readable dependency-assessment limits. Documentation/status synchronization is the only remaining PR delta and will receive its own final-head CI run before merge.
+
+
+## PR #2 merge and main-branch verification — 2026-12-04
+
+PR #2, `Add fail-closed Forge runtime evidence pipeline`, was squash-merged into `main` at `d162af5386e91fd33527f0e44f23b4e5c0880eda`.
+
+- Final PR head `900d6a2842069bae044f25ca3ff0afb6b2cb7ba2): Full Static Audit `47320149131`, Windows Tooling Tests `47320149240`, Security and Code Review `47320149177` — all succeeded.
+- Post-merge main commit `d162af5`: Full Static Audit `47320837685` and Security and Code Review `47320837748` — both succeeded.
+
+The runtime evidence collector is a verified engineering tool, not proof of a working pack. It inspects direct/top-level mod JARs only, does not expand Forge Jar-in-Jar metadata, and preserves but does not evaluate Maven/Forge version ranges. The WIP backlog tracks both remaining dependency-closure tasks. Actual client/server inventory capture and in-game acceptance remain unperformed.
