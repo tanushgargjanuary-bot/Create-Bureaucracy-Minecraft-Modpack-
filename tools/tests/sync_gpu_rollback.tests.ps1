@@ -60,13 +60,13 @@ function Invoke-RollbackScenario {
         $metadataPath = Join-Path $snapshot "snapshot_state.json"
         [System.IO.File]::WriteAllText($metadataPath, ($metadata | ConvertTo-Json -Depth 4))
 
-        $global:StatePath = Join-Path $instance ".bureaucracy_sync_state.json"
+        $script:StatePath = Join-Path $instance ".bureaucracy_sync_state.json"
         $currentState = @{
             instance_dir = $instance
             last_sha = "post-sync-sha"
             branch = "feature"
         }
-        [System.IO.File]::WriteAllText($global:StatePath, ($currentState | ConvertTo-Json -Depth 4))
+        [System.IO.File]::WriteAllText($script:StatePath, ($currentState | ConvertTo-Json -Depth 4))
 
         Restore-Snapshot -InstancePath $instance -SnapshotPath $snapshot
 
@@ -85,7 +85,7 @@ function Invoke-RollbackScenario {
             Assert-True ($actualFiles[$entry.Key] -eq [string]$entry.Value) "$Label changed contents of $($entry.Key)."
         }
 
-        $restoredState = Get-Content -LiteralPath $global:StatePath -Raw | ConvertFrom-Json
+        $restoredState = Get-Content -LiteralPath $script:StatePath -Raw | ConvertFrom-Json
         Assert-True ($restoredState.last_sha -eq "snapshot-sha") "$Label did not restore the previous commit SHA."
         Assert-True ($restoredState.branch -eq "stable") "$Label did not restore the previous branch."
         Write-Output "PASS: $Label"
@@ -115,5 +115,5 @@ try {
 
     Write-Output "Sync Nvidium rollback tests passed: $scenarioCount isolated scenarios."
 } finally {
-    Remove-Variable -Name StatePath -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name StatePath -Scope Script -ErrorAction SilentlyContinue
 }
