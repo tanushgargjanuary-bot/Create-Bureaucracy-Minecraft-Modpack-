@@ -6,6 +6,7 @@ on:
       - "tools/infrastructure/optional_extreme_tuning/**"
       - "tools/sync_pack.ps1"
       - "tools/audit_all.ps1"
+      - "tools/run_python_tests.ps1"
       - "tools/runtime_inventory.py"
       - "tools/test_runtime_inventory.py"
       - "tools/tests/**"
@@ -35,16 +36,9 @@ jobs:
             throw "This compatibility test must run under Windows PowerShell 5.1."
           }
 
-      - name: Run runtime evidence Python tests
+      - name: Run runtime evidence Python tests through shared runner
         shell: powershell
-        run: |
-          $python = Get-Command py -ErrorAction Stop
-          & $python.Source -3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)'
-          if ($LASTEXITCODE -ne 0) { throw "Python 3.11+ is required" }
-          & $python.Source -3 -m py_compile tools/runtime_inventory.py tools/test_runtime_inventory.py
-          if ($LASTEXITCODE -ne 0) { throw "Python compilation failed" }
-          & $python.Source -3 -m unittest discover -s tools -p "test_*.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "Runtime evidence tests failed" }
+        run: .\tools\run_python_tests.ps1
 
       - name: Parse local audit runner under PowerShell 5.1
         shell: powershell
