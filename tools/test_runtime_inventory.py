@@ -178,6 +178,72 @@ class RuntimeInventoryTests(unittest.TestCase):
         self.assertEqual(report["status"], "blocked")
         self.assertTrue(any("repeated or cyclic embedded archive hash" in item for item in report["blockers"]))
 
+
+    def test_jarjar_archive_count_limit_is_enforced(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            archive.writestr("assets/x.txt", "different")
+        nested_bytes = nested.getvalue()
+        jar = self.mods / "too-many.jar"
+        with zipfile.ZipFile(jar, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            declarations = []
+            for name in ("one.jar", "two.jar"):
+                declarations.append({
+                    "identifier":{"group":"g","artifact":name},
+                    "version":{"range":"*","artifactVersion":"1"},
+                    "path":f"META-INF/jarjar/{name}",
+                })
+                archive.writestr(f"META-INF/jarjar/{name}", nested_bytes + name.encode())
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": declarations}))
+        with patch("runtime_inventory.MAX_EMBEDDED_ARCHIVES", 2):
+            report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("archive count exceeds limit 2" in item for item in report["blockers"]))
+
+    def test_jarjar_depth_limit_is_enforced(self) -> None:
+        self.mods.mkdir()
+        grandchild = io.BytesIO()
+        with zipfile.ZipFile(grandchild, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+        child = io.BytesIO()
+        with zipfile.ZipFile(child, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": [{
+                "identifier":{"group":"g","artifact":"grandchild"},
+                "version":{"range":"*","artifactVersion":"1"},
+                "path":"META-INF/jarjar/grandchild.jar"}]}))
+            archive.writestr("META-INF/jarjar/grandchild.jar", grandchild.getvalue())
+        self._write_jarjar_outer(self.mods / "deep.jar", child.getvalue())
+        with patch("runtime_inventory.MAX_JARJAR_DEPTH", 1):
+            report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("nesting exceeds depth limit 1" in item for item in report["blockers"]))
+
+    def test_total_decompressed_byte_budget_is_enforced(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+        self._write_jarjar_outer(self.mods / "expanded.jar", nested.getvalue())
+        with patch("runtime_inventory.MAX_TOTAL_DECOMPRESSED_BYTES", 256):
+            report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("archive expansion exceeds" in item for item in report["blockers"]))
+
+    def test_jarjar_metadata_byte_limit_is_enforced(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+        self._write_jarjar_outer(self.mods / "large-metadata.jar", nested.getvalue())
+        with patch("runtime_inventory.MAX_JARJAR_METADATA_BYTES", 32):
+            report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("Jar-in-Jar metadata exceeds its 32-byte limit" in item for item in report["blockers"]))
+
     def test_complete_inventory_records_versions_ranges_and_hashes(self) -> None:
         jar = self.mods / "create-6.0.8.jar"
         write_jar(jar)
