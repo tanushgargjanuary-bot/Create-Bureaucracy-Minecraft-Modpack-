@@ -253,7 +253,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Benchmark MSPT, 1% low FPS, GC maximum pause, and dedicated VRAM against the documented workload rubric.
 
 ## Chapter 7 — The Metropolis
-- [ ] Prototype multi-train gridlock management and scheduled chunk-loading. `tools/meta_chain/src/train_wake_sleep.rs` now includes a test-only exclusive single-track reservation: a second train cannot acquire an occupied block and a non-owner cannot release it. This is not yet a multi-block route graph, deadlock detector, FIFO dispatcher, or Create runtime integration; physical relay/circuit commissioning and two-train Forge contention remain open. See `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md`.
+- [ ] Prototype multi-train gridlock management and scheduled chunk-loading. `tools/meta_chain/src/train_wake_sleep.rs` now has 10 test-only cases, including exclusive single-track ownership: a second train cannot acquire an occupied block, a non-owner cannot release it, and the next train may reserve after release. This is not yet a multi-block route graph, deadlock detector, FIFO dispatcher, or Create runtime integration; physical relay/circuit commissioning and two-train Forge contention remain open. See `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md` and `BATCH_51_75_EXECUTION_LOG.md`.
 
 
 ## Questbook UI & Release Packaging
@@ -543,3 +543,12 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 - Added deterministic Windows PowerShell 5.1 tests proving a unique top-ranked instance is auto-selected, equal-ranked instances invoke the picker and honor the selected path, and picker cancellation does not persist instance state.
 - The picker is mocked for CI; native WinForms rendering/navigation and real GitHub token authentication remain interactive acceptance tasks.
 - Detailed test contract: `SMART_SYNC_DISCOVERY_TESTS.md`.
+
+
+## Batch 51–75 implementation note — 2026-12-04
+
+- Meta-Chain NBT audit now distinguishes executable template interpolation from template text and has additional multiline NBT regression fixtures.
+- Chapter 7 test model includes exclusive single-track block reservation, but the multi-block scheduler and physical Forge circuit remain open.
+- Windows ZIP deployment fixtures now emit standard forward-slash archive names; Windows Tooling Tests passed on commit `387a17a0a50315e0c0c9bc5c548e9f90e015bc51`.
+- The Meta-Chain release-preflight unit test was changed to avoid a `Debug` trait requirement on `LocalMod`. Latest-head Rust QA and full audit must be green before static verification is closed.
+- Detailed change and acceptance record: `BATCH_51_75_EXECUTION_LOG.md`.
