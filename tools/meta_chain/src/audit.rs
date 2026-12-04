@@ -2067,15 +2067,17 @@ fn check_starting_factory_claim_contract(script: &str) -> ToolResult<()> {
     for (flag, x, z) in ANCHORS {
         let expected = format!("{{ flag: '{flag}', x: {x}, z: {z} }}");
         if !script.contains(&expected) {
-            return Err(format!("starting 2x2 claim is missing anchor {flag} at ({x}, {z})").into());
+            return Err(
+                format!("starting 2x2 claim is missing anchor {flag} at ({x}, {z})").into(),
+            );
         }
     }
 
-    let claim_command =
-        "ftbchunks admin claim_as ' + username + ' 0 ' + chunk.x + ' ' + chunk.z";
+    let claim_command = "ftbchunks admin claim_as ' + username + ' 0 ' + chunk.x + ' ' + chunk.z";
     if script.matches(claim_command).count() != 1 {
         return Err(
-            "starting claim must use one radius-0 command over the four explicit X/Z anchors".into(),
+            "starting claim must use one radius-0 command over the four explicit X/Z anchors"
+                .into(),
         );
     }
     if script.contains("ftbchunks admin claim_as ' + username + ' 32") {
