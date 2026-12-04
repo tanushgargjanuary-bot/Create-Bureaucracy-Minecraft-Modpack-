@@ -119,6 +119,71 @@ function Invoke-AdditionalSyncTests {
         if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
     }
 
+
+    # Launcher discovery must auto-select only a unique top score. Equal-ranked
+    # instances must be passed to the native picker; tests mock that picker and
+    # verify the selected path is persisted, without opening UI.
+    $root = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-discovery-selection-" + [guid]::NewGuid().ToString("N"))
+    $originalCandidates = (Get-Item Function:\\Get-LauncherCandidates).ScriptBlock
+    $originalRecency = (Get-Item Function:\\Get-InstanceRecency).ScriptBlock
+    $originalDialog = (Get-Item Function:\\Select-InstanceWithDialog).ScriptBlock
+    try {
+        $first = Join-Path $root "Custom-A"
+        $second = Join-Path $root "Custom-B"
+        $unique = Join-Path $root "Create-Bureaucracy"
+        foreach ($candidate in @($first, $second, $unique)) {
+            New-Item -ItemType Directory -Path (Join-Path $candidate "mods") -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $candidate "config") -Force | Out-Null
+            Write-TestFile -Path (Join-Path $candidate "mods/create-6.0.8-1.20.1.jar") -Value "create"
+            Write-TestFile -Path (Join-Path $candidate "mods/kubejs-forge-1.20.1.jar") -Value "kubejs"
+        }
+        $script:StatePath = Join-Path $root "state.json"
+        $script:MockLauncherCandidates = @($first, $second)
+        $script:MockDialogChoice = $second
+        $script:MockDialogInitial = $null
+        $script:MockDialogCount = 0
+
+        Set-Item -Path Function:\\Get-LauncherCandidates -Value {
+            return @($script:MockLauncherCandidates)
+        }
+        Set-Item -Path Function:\\Get-InstanceRecency -Value {
+            param([string]$Path)
+            return [datetime]::MinValue
+        }
+        Set-Item -Path Function:\\Select-InstanceWithDialog -Value {
+            param([string]$InitialPath)
+            $script:MockDialogCount++
+            $script:MockDialogInitial = $InitialPath
+            if (-not (Test-MinecraftInstance $script:MockDialogChoice)) {
+                throw "Mock picker selection is not a valid Minecraft instance."
+            }
+            Save-InstancePath $script:MockDialogChoice
+            return $script:MockDialogChoice
+        }
+
+        $resolvedTie = Resolve-InstanceDir -ExplicitPath $null -State $null
+        Assert-True ($resolvedTie -eq [System.IO.Path]::GetFullPath($second)) "Tied launcher scores did not honor the mocked user selection."
+        Assert-True ($script:MockDialogCount -eq 1) "Tied launcher scores did not invoke the folder picker exactly once."
+        Assert-True ($script:MockDialogInitial -eq $first) "Folder picker was not seeded with the first discovered candidate."
+        $saved = Get-Content -LiteralPath $script:StatePath -Raw | ConvertFrom-Json
+        Assert-True ($saved.instance_dir -eq [System.IO.Path]::GetFullPath($second)) "User-selected tied instance was not persisted."
+        $additional++
+
+        # A unique stronger match should not show the picker.
+        $script:MockLauncherCandidates = @($first, $unique)
+        $script:MockDialogCount = 0
+        $resolvedUnique = Resolve-InstanceDir -ExplicitPath $null -State $null
+        Assert-True ($resolvedUnique -eq [System.IO.Path]::GetFullPath($unique)) "Unique best launcher candidate was not selected."
+        Assert-True ($script:MockDialogCount -eq 0) "Unique best launcher candidate unexpectedly opened the picker."
+        $additional++
+    } finally {
+        Set-Item -Path Function:\\Get-LauncherCandidates -Value $originalCandidates
+        Set-Item -Path Function:\\Get-InstanceRecency -Value $originalRecency
+        Set-Item -Path Function:\\Select-InstanceWithDialog -Value $originalDialog
+        Remove-Variable -Name MockLauncherCandidates, MockDialogChoice, MockDialogInitial, MockDialogCount -Scope Script -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+
     # The same-SHA fast path is bypassed only when Force is set.
     Assert-True (Test-SyncFastPath -CurrentSha "same-sha" -LatestSha "same-sha") "Same-SHA path should skip deployment."
     Assert-True (-not (Test-SyncFastPath -CurrentSha "same-sha" -LatestSha "same-sha" -Force)) "Force must bypass the same-SHA fast path."
