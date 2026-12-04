@@ -221,15 +221,10 @@ fn is_safe_modrinth_jar_filename(filename: &str) -> bool {
         .next()
         .unwrap_or_default()
         .to_ascii_uppercase();
-    if matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+    !(matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
         || (stem.len() == 4
             && (stem.starts_with("COM") || stem.starts_with("LPT"))
-            && matches!(stem.as_bytes()[3], b'1'..=b'9'))
-    {
-        return false;
-    }
-
-    true
+            && matches!(stem.as_bytes()[3], b'1'..=b'9')))
 }
 
 fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Value>> {
