@@ -135,3 +135,6 @@ This entry supersedes earlier notes that described `verify_all` as absent and ad
 - Alibaba Open Code Review was inspected but its `ocr` CLI was not executed in this environment. Semgrep, CodeQL, Rustfmt, Clippy, Biome, PSScriptAnalyzer, and manual review were used instead.
 
 On `0c5655e`, Full Static Audit, Meta-Chain QA, Windows PowerShell parser/PSScriptAnalyzer/EXE build, Semgrep, and all CodeQL analysis jobs passed. Static checks do not replace Forge 1.20.1 runtime acceptance. Do not call the pack release-ready until recipes, quests, FTB Chunks, Villager Workers, schematic physics, sync rollback, and launcher behavior are validated in the target instance.
+
+
+Smart Sync follow-up: `tools/tests/sync_gpu_rollback.tests.ps1` now deterministically verifies unique-best launcher auto-selection, equal-score candidates invoking the picker and honoring the user's selection, and cancellation leaving sync state untouched. The Windows tooling workflow runs these tests under Windows PowerShell 5.1. See `SMART_SYNC_DISCOVERY_TESTS.md`. The native WinForms UI and real credentialed GitHub access remain unverified.
