@@ -464,7 +464,6 @@ function Invoke-ArchiveSafetyTests {
         Assert-True $failed "Archive with a stray top-level file was accepted."
         $scenarios++
 
-        Write-Output "Sync archive safety tests passed: $scenarios isolated scenarios."
         return $scenarios
     } finally {
         if (Test-Path -LiteralPath $root) {
@@ -568,6 +567,7 @@ try {
     $archiveCount = Invoke-ArchiveSafetyTests
     Write-Output "Sync Nvidium rollback tests passed: $scenarioCount isolated scenarios."
     Write-Output "Sync deployment tests passed: $additionalCount deterministic scenarios."
+    Write-Output "Sync archive safety tests passed: $archiveCount isolated scenarios."
 } finally {
     Remove-Variable -Name StatePath -Scope Script -ErrorAction SilentlyContinue
 }
