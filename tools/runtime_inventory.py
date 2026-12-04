@@ -341,6 +341,8 @@ def inspect_jar(
                     if len(matches) != 1:
                         raise InventoryError(f"{jar_name} embedded path {nested_path!r} resolves to {len(matches)} ZIP entries")
                     nested_info = matches[0]
+                    if nested_info.filename != nested_path:
+                        raise InventoryError(f"{jar_name} embedded path {nested_path!r} does not match ZIP entry case exactly")
                     if nested_info.is_dir() or stat.S_ISLNK(nested_info.external_attr >> 16):
                         raise InventoryError(f"{jar_name} embedded path {nested_path!r} is not a regular ZIP file entry")
                     nested_bytes = _read_bounded_entry(archive, nested_info, limits, MAX_ARCHIVE_ENTRY_BYTES, f"{jar_name}!/{nested_path}")
