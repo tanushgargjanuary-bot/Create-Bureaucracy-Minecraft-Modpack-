@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   powershell-51:
-    name: Windows PowerShell 5.1 GPU Guard scenarios
+    name: Windows PowerShell 5.1 GPU Guard and Sync Rollback Tests
     runs-on: windows-2022
     steps:
       - name: Checkout
