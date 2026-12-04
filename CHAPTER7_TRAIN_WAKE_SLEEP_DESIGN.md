@@ -100,14 +100,14 @@ Run repeated idle periods and repeated inbound cycles. Report both average savin
 
 The Meta-Chain test target now includes `tools/meta_chain/src/train_wake_sleep.rs`, a pure Rust reference model of the state table above. It is compiled only for tests and is not linked into KubeJS, Create, FTB Chunks or the production Forge runtime.
 
-Eight deterministic cases cover:
+Nine deterministic cases cover:
 - the 95% stop and 75% restart boundaries;
 - a reserved/inbound train or occupied transfer boundary preventing sleep;
 - sleeping only when schedule, relay feedback, station state and transfer interlocks are safe;
 - a pre-arrival wake enabling the loader but not authorizing approach;
 - loaded-chunk and station-ready confirmation before approach;
 - unknown timetable or missing relay feedback forcing a loaded, production-stopped state;
-- restart only after the train clears and storage is at or below 75%; and
+- restart only after the train clears, storage is at or below 75%, and the station/target-chunk loaded confirmation remains valid; and
 - unavailable production I/O preventing restart.
 
 This model validates the intended state transitions, not actual Redstone behavior, FTB Chunks loading latency, Create train scheduling, or server MSPT. The physical two-zone prototype remains mandatory.
