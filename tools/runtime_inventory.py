@@ -144,21 +144,38 @@ def inspect_jar(path: Path) -> dict[str, Any]:
             version_range = dependency.get("versionRange")
             if not isinstance(dependency_id, str) or not dependency_id:
                 raise InventoryError(f"{mod_id}: dependency is missing modId")
-            if version_range is not None and not isinstance(version_range, str):
+            if version_range is None:
+                version_range = ""
+            if not isinstance(version_range, str):
                 raise InventoryError(
                     f"{mod_id}: dependency {dependency_id} has a non-string versionRange"
                 )
-            if isinstance(version_range, str) and UNRESOLVED_VERSION_RE.search(version_range):
+            if UNRESOLVED_VERSION_RE.search(version_range):
                 raise InventoryError(
                     f"{mod_id}: dependency {dependency_id} has an unresolved versionRange placeholder"
+                )
+            mandatory = dependency.get("mandatory")
+            ordering = dependency.get("ordering", "NONE")
+            dependency_side = dependency.get("side", "BOTH")
+            if not isinstance(mandatory, bool):
+                raise InventoryError(
+                    f"{mod_id}: dependency {dependency_id} must declare boolean mandatory"
+                )
+            if ordering not in {"BEFORE", "AFTER", "NONE"}:
+                raise InventoryError(
+                    f"{mod_id}: dependency {dependency_id} has invalid ordering {ordering!r}"
+                )
+            if dependency_side not in {"CLIENT", "SERVER", "BOTH"}:
+                raise InventoryError(
+                    f"{mod_id}: dependency {dependency_id} has invalid side {dependency_side!r}"
                 )
             dependencies.append(
                 {
                     "mod_id": dependency_id,
                     "version_range": version_range,
-                    "mandatory": dependency.get("mandatory"),
-                    "ordering": dependency.get("ordering"),
-                    "side": dependency.get("side"),
+                    "mandatory": mandatory,
+                    "ordering": ordering,
+                    "side": dependency_side,
                 }
             )
 
@@ -240,8 +257,15 @@ def read_runtime_log(log_path: Path) -> tuple[dict[str, str | None], str | None]
         )
 
 
-def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
+def collect_report(
+    mods_dir: Path,
+    latest_log: Path,
+    side: str = "client",
+) -> dict[str, Any]:
     """Create a privacy-conscious evidence report without changing the instance."""
+    if side not in {"client", "server"}:
+        raise ValueError("side must be 'client' or 'server'")
+
     blockers: list[str] = []
     jar_records: list[dict[str, Any]] = []
     unclassified: list[dict[str, str]] = []
@@ -330,6 +354,45 @@ def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
             f"project target is {TARGET_FORGE}"
         )
 
+    installed_ids = {mod["mod_id"] for mod in all_mods}
+    if runtime["minecraft_version"]:
+        installed_ids.add("minecraft")
+    if runtime["forge_version"]:
+        installed_ids.add("forge")
+
+    missing_mandatory_dependencies: list[dict[str, Any]] = []
+    missing_optional_dependencies: list[dict[str, Any]] = []
+    dependency_inventory: list[dict[str, Any]] = []
+    applicable_sides = {"BOTH", "CLIENT"} if side == "client" else {"BOTH", "SERVER"}
+
+    for mod in all_mods:
+        for dependency in mod["dependencies"]:
+            applies_to_side = dependency["side"] in applicable_sides
+            present = dependency["mod_id"] in installed_ids
+            dependency_record = {
+                "source_mod_id": mod["mod_id"],
+                "source_jar": mod["jar"],
+                "dependency_mod_id": dependency["mod_id"],
+                "mandatory": dependency["mandatory"],
+                "version_range": dependency["version_range"],
+                "ordering": dependency["ordering"],
+                "side": dependency["side"],
+                "applies_to_requested_side": applies_to_side,
+                "present": present,
+                "version_range_assessment": "not_evaluated",
+            }
+            dependency_inventory.append(dependency_record)
+            if not applies_to_side or present:
+                continue
+            if dependency["mandatory"]:
+                missing_mandatory_dependencies.append(dependency_record)
+                blockers.append(
+                    f"{mod['mod_id']} in {mod['jar']} requires missing "
+                    f"{dependency['mod_id']} on the {side} side"
+                )
+            else:
+                missing_optional_dependencies.append(dependency_record)
+
     blockers = sorted(set(blockers))
     return {
         "schema_version": 1,
@@ -338,6 +401,7 @@ def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
             "minecraft_version": TARGET_MINECRAFT,
             "forge_version": TARGET_FORGE,
             "loader": "Forge",
+            "side": side,
         },
         "runtime": runtime,
         "inventory": {
@@ -348,6 +412,22 @@ def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
             "mods": all_mods,
             "unclassified_jars": sorted(unclassified, key=lambda item: item["jar"].casefold()),
             "duplicate_mod_ids": duplicates,
+            "dependencies": sorted(
+                dependency_inventory,
+                key=lambda item: (
+                    item["source_mod_id"],
+                    item["source_jar"].casefold(),
+                    item["dependency_mod_id"],
+                ),
+            ),
+            "missing_mandatory_dependencies": sorted(
+                missing_mandatory_dependencies,
+                key=lambda item: (item["source_mod_id"], item["dependency_mod_id"]),
+            ),
+            "missing_optional_dependencies": sorted(
+                missing_optional_dependencies,
+                key=lambda item: (item["source_mod_id"], item["dependency_mod_id"]),
+            ),
         },
         "acceptance": {
             "runtime_fingerprint": "collected" if not log_error else "pending",
@@ -386,6 +466,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mods-dir", type=Path, help="Explicit installed mods directory")
     parser.add_argument("--latest-log", type=Path, help="Explicit Forge logs/latest.log path")
     parser.add_argument(
+        "--side",
+        choices=("client", "server"),
+        default="client",
+        help="Physical runtime side used to scope mandatory dependency presence checks",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         help="Write JSON evidence to this path (stdout is used when omitted)",
@@ -402,7 +488,7 @@ def main(argv: list[str] | None = None) -> int:
         mods_dir = args.mods_dir or Path("mods")
         latest_log = args.latest_log or (mods_dir.parent / "logs" / "latest.log")
 
-    report = collect_report(mods_dir, latest_log)
+    report = collect_report(mods_dir, latest_log, side=args.side)
     if args.output:
         write_report(report, args.output)
         print(f"Runtime inventory: {report['status']} ({args.output})")
