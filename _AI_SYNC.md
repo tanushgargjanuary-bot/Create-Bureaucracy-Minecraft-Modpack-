@@ -155,3 +155,12 @@ The current implementation head `e29da4ba5684640a85276d27e78def7098f890b9` passe
 The WIP checklist records 277 of 358 items complete (77.4%), with 81 remaining. The 4–10 GB heap remains an explicit player-selected launcher setting (README + `_RULES.md`). The current static/tooling/security CI suite passed on implementation head `e29da4ba`.
 
 Release staging remains blocked because no verified, non-empty installed `mods/` inventory is available. The remaining critical acceptance work requires a real Forge 1.20.1 instance and exact mod JARs: recipe reload, FTB Quests Edit Mode and progression, Villager Workers food strike/recovery, four FTB Chunks claims, Schematicannon printing and Create machine commissioning, multi-train circuit tests, and live UI/resource-pack validation. Hardware-dependent memory, backup/restore and MSPT/GC/VRAM benchmarks also remain open. Do not infer any of these from static CI.
+
+
+## 2026-12-04 — DEVKIT-assisted evidence tooling review
+
+Read `tanushgargjanuary-bot/Agent-Universal-Devkit` using its read-only cross-repository resource guidance. Applied its Mini-PRP planning, scientific debugging, triple-pass audit, provenance discipline, and universal/software-engineering/game-simulation quality rubrics. DEVKIT's registry snapshot did not register this modpack; its catalog had no Forge/KubeJS-specific resource and all nine native knowledge entries were drafts. No external code, dependency, or unverified Minecraft API was imported.
+
+Runtime evidence scope is now explicitly limited to direct/top-level `mods/*.jar` files. Nested Forge Jar-in-Jar metadata (`META-INF/jarjar/metadata.json`) and the fully resolved transitive dependency graph are not inspected. Maven/Forge version ranges are preserved but not evaluated. Two WIP tasks track bounded Jar-in-Jar traversal and resolver-backed dependency-range verification. A complete inventory is not gameplay acceptance or full loader dependency closure.
+
+Latest implementation code head: `f4256c93283fe0253a13b063b33c96e6091972d0`. Full Static Audit (`47319475197`), Windows Tooling Tests (`47319475225`), and Security and Code Review (`47319475237`) passed. The JSON output explicitly marks top-level dependency scope, unimplemented Jar-in-Jar inspection, and unevaluated version-range semantics. Final documentation synchronization must be revalidated before merge.

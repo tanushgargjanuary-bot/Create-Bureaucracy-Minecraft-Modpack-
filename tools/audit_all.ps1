@@ -2,6 +2,9 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
+& (Join-Path $PSScriptRoot "run_python_tests.ps1")
+if ($LASTEXITCODE -ne 0) { throw "Runtime inventory Python tests failed" }
+
 cargo fmt --manifest-path tools/meta_chain/Cargo.toml -- --check
 if ($LASTEXITCODE -ne 0) { throw "cargo fmt failed" }
 

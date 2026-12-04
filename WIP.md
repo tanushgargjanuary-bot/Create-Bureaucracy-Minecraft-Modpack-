@@ -2,7 +2,7 @@
 
 Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for the current cross-system status and canonical file ownership. Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for future full-repository passes. This checklist retains chronological implementation sections; old entries are not proof of current runtime acceptance.
 
-This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current canonical scope: 227 quests (198 chapter + 15 governance/recovery + 14 corporate) and 65 manifest recipes. The quest compiler now validates permanent slug grammar, parser field uniqueness, command reward permissions, dependency integrity, and correct repeatable task consumption; these are static compiler checks, not FTB Quests Edit Mode acceptance. The cohesion matrix tracks implementation and runtime acceptance separately. The current PR branch has added Chapter 1 Create recipe-baseline documentation, a corrected KubeJS smoker registration path, Smart Halt commissioning documentation, static contracts for progression recipes and assets, a vanilla-scoped plank gate, synchronized Chapter 2 and Chapter 4–6 quest tasks, worker-food/agriculture baselines, Windows sync lifecycle tests, offline-validator fixtures, a corrected FTB Chunks radius-0 four-anchor 2x2 starting claim, and a bounded structural NBT parser. The disposable generation workflow now runs a read-only audit after generation; all nine generated NBT templates passed DataVersion, dimensions, palette, state-index, block-position and entity validation. These are structural marker templates, not working Create machines. Exact Forge runtime, installed mod JAR, FTB Quests Edit Mode, multiplayer/claim, schematic commissioning and target-host validation remain open. Release staging remains blocked until a real, non-empty mod inventory is supplied.
+This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current canonical scope: 227 quests (198 chapter + 15 governance/recovery + 14 corporate) and 65 manifest recipes. The quest compiler now validates permanent slug grammar, parser field uniqueness, command reward permissions, dependency integrity, and correct repeatable task consumption; these are static compiler checks, not FTB Quests Edit Mode acceptance. The cohesion matrix tracks implementation and runtime acceptance separately. The merged main branch includes Chapter 1 Create recipe-baseline documentation, a corrected KubeJS smoker registration path, Smart Halt commissioning documentation, static contracts for progression recipes and assets, a vanilla-scoped plank gate, synchronized Chapter 2 and Chapter 4–6 quest tasks, worker-food/agriculture baselines, Windows sync lifecycle tests, offline-validator fixtures, a corrected FTB Chunks radius-0 four-anchor 2x2 starting claim, and a bounded structural NBT parser. The disposable generation workflow now runs a read-only audit after generation; all nine generated NBT templates passed DataVersion, dimensions, palette, state-index, block-position and entity validation. These are structural marker templates, not working Create machines. Exact Forge runtime, installed mod JAR, FTB Quests Edit Mode, multiplayer/claim, schematic commissioning and target-host validation remain open. Release staging remains blocked until a real, non-empty mod inventory is supplied. A follow-up runtime-evidence collector now provides a read-only way to capture the exact Forge 47.3.0 / Minecraft 1.20.1 startup fingerprint and direct/top-level installed-JAR metadata from a real instance; it does not inspect embedded Jar-in-Jar archives, resolve the full transitive graph, or infer gameplay acceptance.
 
 ## Chapter 1 — Outpost
 
@@ -559,7 +559,7 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 - Verified implementation head: `e29da4ba5684640a85276d27e78def7098f890b9` (all seven PR workflows passed).
 - GitHub Actions completed successfully on that head: Full Static Audit, Meta-Chain Rust QA, Windows Tooling Tests, Build Bureaucracy Sync EXE, Native Kernel Release Build, Meta-Chain Disposable Generation Review, and Security and Code Review.
 - Release staging was not performed: the repository has no verified, non-empty installed `mods/` inventory. The release packager intentionally fails closed without one.
-- The current checklist has 277 checked / 81 unchecked items (77.4%); checked boxes count source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
+- The current checklist has 279 checked / 83 unchecked items (77.1%); checked boxes count source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
 
 
 ## Review-hardening batch — 2026-12-04
@@ -570,3 +570,26 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 - Made post-sync `latest.log` read errors a non-fatal warning and added a mocked Windows PowerShell regression scenario.
 - Isolated PR and main sync-EXE workflow concurrency; corrected audit-verifier wording and synchronized the reusable validation gate with pinned CI tooling.
 - All seven validation workflows passed on implementation head `e29da4ba5684640a85276d27e78def7098f890b9`. Forge runtime acceptance, exact installed mod inventory, package import, and host benchmarks remain separate and open.
+
+
+## Runtime evidence pipeline — 2026-12-04
+
+- [x] Add and validate the read-only Forge 1.20.1 / 47.3.0 runtime inventory collector. Synthetic JAR/log tests pass in Ubuntu CI; the shared PowerShell runner and `audit_all.ps1` parse pass in Windows PowerShell 5.1 CI; CodeQL Python, Actions, JavaScript/TypeScript, Rust, Semgrep, and the full static audit pass. It records JAR SHA-256, mod IDs/versions, Forge manifest substitutions, and loader/dependency ranges. No live game acceptance is implied.
+
+## Post-merge verification — 2026-12-04
+
+- Main merge commit: `ed52356092d790f651e5afdc500d89e6fb8ea05f`.
+- Four push workflows passed on that main commit: Full Static Audit, Meta-Chain Rust QA, Build Bureaucracy Sync EXE, and Security and Code Review.
+- The seven PR workflows on pre-merge implementation head `e29da4ba5684640a85276d27e78def7098f890b9` remain historical evidence for the full pre-merge test matrix. Do not conflate those two commits.
+
+
+## Runtime direct-JAR dependency inventory — 2026-12-04
+
+- [x] Implement and CI-validate side-aware dependency checks over direct/top-level JARs: required dependencies must exist for the selected physical side, missing optional dependencies are recorded without blocking, malformed dependency declarations and unresolved loader metadata fail closed, and Maven version ranges are preserved rather than reimplemented. The report writer uses unique atomic temp files; Forge version-token resolution is restricted to the main manifest section. Implementation code head `f4256c93283fe0253a13b063b33c96e6091972d0` passed Full Static Audit (`47319475197`), Windows Tooling Tests (`47319475225`), and Security and Code Review (`47319475237`). The JSON now also exposes machine-readable `dependency_assessment` scope values. This is not full Jar-in-Jar/transitive dependency closure.
+- [ ] Recursively inspect Forge Jar-in-Jar metadata (`META-INF/jarjar/metadata.json`) and embedded mod metadata with strict recursion, archive count, entry-size, decompression-size, cycle, path, and hash limits. Add synthetic nested-JAR fixtures and prove malformed/zip-bomb-like inputs fail safely.
+- [ ] Validate declared dependency version ranges against Forge's actual resolver semantics or captured loader-resolved runtime data. Do not implement a partial Maven parser and claim compatibility.
+
+
+## DEVKIT engineering workflow review — 2026-12-04
+
+- Used the read-only `tanushgargjanuary-bot/Agent-Universal-Devkit` guidance as process input: Mini-PRP planning, scientific debugging, triple-pass contract/edge-case/privacy review, and the universal + software-engineering + game/simulation rubrics. DEVKIT's current resource registry did not contain this modpack and its native knowledge entries were drafts; no unreviewed code, dependency, or API guidance was imported. Target-repository policy and Forge-version evidence remained authoritative.
