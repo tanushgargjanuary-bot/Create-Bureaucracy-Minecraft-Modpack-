@@ -653,7 +653,7 @@ mod tests {
         assert!(generated.contains("idA < 1 || idA > 1023"));
         assert!(generated.contains("idB < 0 || idB > 1023"));
         assert!(generated.contains("idC < 0 || idC > 1023"));
-        assert!(generated.contains("return 0;\\n  const key =") == false);
+        assert!(!generated.contains("return 0;\\n  const key ="));
         assert!(generated.contains("return 0;\n  const key ="));
     }
 
