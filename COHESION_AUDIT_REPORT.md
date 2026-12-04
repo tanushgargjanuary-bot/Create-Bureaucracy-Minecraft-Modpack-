@@ -239,3 +239,9 @@ Chapter 2's source-level Water Wheel/Large Water Wheel/Harvester/Millstone/Ploug
 | Severity | Finding | Correction / remaining acceptance |
 |---|---|---|
 | Medium | `Resolve-InstanceDir` ranks launcher candidates and should prompt when multiple candidates share the top score, but the equal-score, unique-score and cancellation branches had no isolated regression tests. | Added three Windows PowerShell 5.1 scenarios with injected candidate lists/recency and a mocked picker: unique best score auto-selects without UI; tied top scores invoke the picker and persist the user's selected path; cancelled selection aborts and does not create/update instance state. Documented in `SMART_SYNC_DISCOVERY_TESTS.md`. Actual WinForms picker rendering/navigation, real GitHub authentication and end-user EXE flow remain manual Windows acceptance. |
+
+## C-051 — Modrinth release filenames were not safe for all target filesystems
+
+| Severity | Finding | Correction / remaining acceptance |
+|---|---|---|
+| High | The release packager joined a filename from the Modrinth API beneath `overrides/mods/` after checking only slashes, backslashes and the literal dot names. It did not reject Windows drive/alternate-stream syntax, reserved device names, control characters, invalid Windows punctuation or non-JAR extensions. | Added `is_safe_modrinth_jar_filename` and applied it before creating the index entry. Remote names must be a safe single `.jar` basename, with no forbidden characters or reserved Windows device stem; output names remain case-insensitively unique. Extracted a pure staging helper and added four offline tests for invalid names, traversal, duplicate names and unresolved local fallback. Real installed-mod release staging and launcher import tests remain open. See `RELEASE_PACKAGE_FILENAME_SAFETY.md`. |
