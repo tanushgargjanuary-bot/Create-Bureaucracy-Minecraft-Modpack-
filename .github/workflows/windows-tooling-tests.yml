@@ -5,6 +5,7 @@ on:
     paths:
       - "tools/infrastructure/optional_extreme_tuning/**"
       - "tools/sync_pack.ps1"
+      - "tools/tests/**"
       - ".github/workflows/windows-tooling-tests.yml"
   workflow_dispatch:
 
@@ -30,3 +31,7 @@ jobs:
       - name: Run mocked GPU guard scenarios
         shell: powershell
         run: .\tools\infrastructure\optional_extreme_tuning\tests\gpu_guard.tests.ps1
+
+      - name: Run Nvidium sync rollback scenarios
+        shell: powershell
+        run: .\tools\tests\sync_gpu_rollback.tests.ps1
