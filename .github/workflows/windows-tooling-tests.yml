@@ -5,6 +5,9 @@ on:
     paths:
       - "tools/infrastructure/optional_extreme_tuning/**"
       - "tools/sync_pack.ps1"
+      - "tools/audit_all.ps1"
+      - "tools/runtime_inventory.py"
+      - "tools/test_runtime_inventory.py"
       - "tools/tests/**"
       - ".github/workflows/windows-tooling-tests.yml"
   workflow_dispatch:
@@ -26,6 +29,32 @@ jobs:
           $PSVersionTable | Format-List
           if ($PSVersionTable.PSVersion.Major -ne 5) {
             throw "This compatibility test must run under Windows PowerShell 5.1."
+          }
+
+      - name: Run runtime evidence Python tests
+        shell: powershell
+        run: |
+          $python = Get-Command py -ErrorAction Stop
+          & $python.Source -3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)'
+          if ($LASTEXITCODE -ne 0) { throw "Python 3.11+ is required" }
+          & $python.Source -3 -m py_compile tools/runtime_inventory.py tools/test_runtime_inventory.py
+          if ($LASTEXITCODE -ne 0) { throw "Python compilation failed" }
+          & $python.Source -3 -m unittest discover -s tools -p "test_*.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "Runtime evidence tests failed" }
+
+      - name: Parse local audit runner under PowerShell 5.1
+        shell: powershell
+        run: |
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path "tools/audit_all.ps1").Path,
+            [ref]$tokens,
+            [ref]$parseErrors
+          ) | Out-Null
+          if ($parseErrors.Count -gt 0) {
+            $parseErrors | Format-List
+            throw "tools/audit_all.ps1 failed PowerShell 5.1 parsing"
           }
 
       - name: Run mocked GPU guard scenarios
