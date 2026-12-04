@@ -573,75 +573,7 @@ function Expand-SafeArchive {
                     }
                 }
                 $stem = ($segment.Split('.')[0]).TrimEnd([char[]]@(' ','.')).ToUpperInvariant()
-                if ($stem -in @('CON','PRN','AUX','NUL') -or $stem -match '^(COM|LPT)[1-9]
-    $temp=Join-Path $env:TEMP ("bureaucracy_sync_"+[Guid]::NewGuid().ToString("N"))
-    $zip=Join-Path $temp "repository.zip"; $extract=Join-Path $temp "extracted"; $snapshot=$null
-    New-Item -ItemType Directory -Path $temp -Force | Out-Null
-    try {
-        $uri="$ApiRoot/zipball/$([Uri]::EscapeDataString($TargetBranch))"
-        Invoke-GitHubRequest -Uri $uri -OutFile $zip | Out-Null
-        New-Item -ItemType Directory -Path $extract -Force | Out-Null
-        Expand-SafeArchive -ArchivePath $zip -DestinationPath $extract
-        $repoRoot=Get-ExtractedRepositoryRoot -ExtractionPath $extract
-        foreach ($name in $DeployRoots) {
-            if (-not (Test-Path -LiteralPath (Join-Path $repoRoot.FullName $name) -PathType Container)) { throw "Archive missing required directory: $name" }
-        }
-        New-SaveBackup $InstancePath
-        $snapshot=New-Snapshot $InstancePath
-        try {
-            foreach ($name in $DeployRoots) {
-                $source=Join-Path $repoRoot.FullName $name; $destination=Join-Path $InstancePath $name
-                Copy-DeploymentRoot -Source $source -Destination $destination
-            }
-            Invoke-PostSyncValidation $InstancePath
-            Invoke-GpuGuard $InstancePath
-        } catch {
-            $failure=$_
-            Write-Warning "Deployment or validation failed. Restoring the pre-sync snapshot automatically."
-            try { Restore-Snapshot $InstancePath $snapshot }
-            catch { throw "Deployment failed: $($failure.Exception.Message). Automatic rollback failed: $($_.Exception.Message). Snapshot retained at $snapshot" }
-            throw $failure
-        }
-        $state=Read-State; $map=@{}
-        if ($state) { foreach ($p in $state.PSObject.Properties) { $map[$p.Name]=$p.Value } }
-        $map["instance_dir"]=$InstancePath; $map["last_sha"]=$CommitSha; $map["branch"]=$TargetBranch; $map["last_sync_utc"]=[DateTime]::UtcNow.ToString("o")
-        Write-State $map
-        Write-Host "Sync complete. Branch: $TargetBranch  SHA: $($CommitSha.Substring(0,7))"
-        Write-Host "Rollback snapshot: $snapshot"
-    } finally {
-        if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }
-    }
-}
-
-if ($MyInvocation.InvocationName -ne ".") {
-try {
-    $state=Read-State
-    $target=Resolve-InstanceDir -ExplicitPath $InstanceDir -State $state
-    Write-Host "Target instance: $target"
-    if ($Rollback) {
-        Invoke-ManualRollback -InstancePath $target
-        exit 0
-    }
-    $script:GitHubToken=Get-GitHubToken
-    $latest=Invoke-GitHubRequest -Uri "$ApiRoot/commits/$([Uri]::EscapeDataString($Branch))"
-    if (-not $latest.sha) { throw "GitHub returned no commit SHA for branch '$Branch'." }
-    if (Test-SyncFastPath -CurrentSha ([string]$state.last_sha) -LatestSha ([string]$latest.sha) -Force:$Force) {
-        $short=([string]$latest.sha).Substring(0,7)
-        Write-Host "Already up to date (SHA: $short). Use -Force to re-apply."
-        exit 0
-    }
-    Invoke-Deployment -InstancePath $target -TargetBranch $Branch -CommitSha ([string]$latest.sha)
-    Show-LatestLogScan -InstancePath $target
-    if (Get-Process -Name javaw -ErrorAction SilentlyContinue) {
-        try { Set-Clipboard -Value "/reload"; Write-Host "Minecraft is running. Copied /reload to clipboard; paste it in chat to reload KubeJS." }
-        catch { Write-Warning "Minecraft is running, but clipboard access failed. Enter /reload manually." }
-    }
-} catch {
-    Write-Error $_
-    exit 1
-}
-}
-) {
+                if ($stem -in @('CON','PRN','AUX','NUL') -or $stem -match '^(COM|LPT)[1-9]$') {
                     throw "Reserved Windows device name in ZIP entry: '$entryName'"
                 }
             }
@@ -689,7 +621,7 @@ try {
             $outputStream = $null
             try {
                 $inputStream = $entry.Open()
-                $outputStream = New-Object System.IO.FileStream(
+                $outputStream = [System.IO.FileStream]::new(
                     $destination,
                     [System.IO.FileMode]::CreateNew,
                     [System.IO.FileAccess]::Write,
@@ -726,9 +658,8 @@ function Invoke-Deployment {
         $uri="$ApiRoot/zipball/$([Uri]::EscapeDataString($TargetBranch))"
         Invoke-GitHubRequest -Uri $uri -OutFile $zip | Out-Null
         New-Item -ItemType Directory -Path $extract -Force | Out-Null
-        [System.IO.Compression.ZipFile]::ExtractToDirectory($zip,$extract)
-        $repoRoot=Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1
-        if (-not $repoRoot) { throw "GitHub archive contains no repository root." }
+        Expand-SafeArchive -ArchivePath $zip -DestinationPath $extract
+        $repoRoot=Get-ExtractedRepositoryRoot -ExtractionPath $extract
         foreach ($name in $DeployRoots) {
             if (-not (Test-Path -LiteralPath (Join-Path $repoRoot.FullName $name) -PathType Container)) { throw "Archive missing required directory: $name" }
         }
