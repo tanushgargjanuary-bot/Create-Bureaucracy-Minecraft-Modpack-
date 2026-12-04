@@ -1,22 +1,10 @@
 # Create: Bureaucracy (Minecraft Modpack)
 
-> **[SYSTEM DIRECTIVE & DECISION ENGINE]**
-> You are the autonomous lead technical architect for this Forge 1.20.1 modpack. 
-> When told to "resume work", "sync", or "decide what's next", silently execute this loop before writing code:
-> 
-> **Step 1: State Assessment**
-> Read `COHESION_MATRIX.md` for the current implementation/status map and `WIP.md` for active tasks. `_AI_SYNC.md` is a chronological history, not the current source of truth.
-> 
-> **Step 2: The Logic Loop (Find the Gap)**
-> For each active chapter and cross-cutting system, evaluate these four pillars:
-> 1. **Progression Gates:** Are vanilla recipes (e.g., manual plank crafting, manual smelting) disabled for this tier? 
-> 2. **Automation Pipeline:** Are the custom Create/Villager Workers pathways built to replace those vanilla recipes?
-> 3. **Failsafes:** Is the "Smart Halt" (Stockpile Switch -> Clutch -> Display Board) accounted for?
-> 4. **Quests & Rewards:** Are FTB Quests (and 60-minute timed QoL Edicts; Saturation is instant) drafted for this tier?
-> 
-> **Step 3: Action Execution**
-> * If a gap is found: Update `WIP.md`, append `// TODO: AI_RESUME - [Task]` to the active file, and write the code.
-> * Advance a chapter only after source implementation, generated quest/config outputs, static checks, and required runtime acceptance are complete. Record partial/runtime-pending status in `COHESION_MATRIX.md` and `WIP.md`; never infer completion from a drafted quest or passing static CI.
+> **Agent entry point:** Start with [AGENT_HANDOFF.md](AGENT_HANDOFF.md), then read [`_RULES.md`](_RULES.md), [`COHESION_MATRIX.md`](COHESION_MATRIX.md), and [`WIP.md`](WIP.md). The handoff records the current repository snapshot, verified checks, unresolved runtime work, and recommended next steps.
+>
+> **Status discipline:** Source implementation, static validation, runtime acceptance, and release readiness are separate states. A passing CI run or generated artifact does not prove behavior in Minecraft. `COHESION_MATRIX.md` and the current summary at the top of `WIP.md` are the status authorities; `_AI_SYNC.md` is historical.
+>
+> **Resume procedure:** Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for a repository-wide audit. Preserve the source-of-truth hierarchy: platform/API reference → `_RULES.md` → `MASTER_SPEC_V1.md` → canonical data → implementation/generated outputs → cohesion matrix/WIP → README → historical log. Never invent APIs or silently mark runtime work complete.
 
 ## 1. Core Philosophy: The Economic Barrier
 Players can physically mine and build for decoration, but manual labor is not intended to bypass progression. KubeJS gates selected progression-critical vanilla recipes, while the complete recipe/bypass audit across installed mods and datapacks remains open. The design requires raw materials to enter Create machinery or Villager Workers production chains; not every chapter's processing chain is implemented or runtime-verified yet.
