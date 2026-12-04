@@ -294,7 +294,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Add reversible Nvidium GPU guard filename state, SNBT ordered-bracket audit, and a LevelEvents.tick policy audit across every gameplay script; no entity_sweeper.js exception.
 - [x] Add javaw.exe detection and clipboard /reload helper.
 - [x] Document Quick Local Sync (No Git Clone), auto-discovery, -Force, -Rollback, token handling, and protected directories in README.
-- [ ] Complete Smart Sync Windows PowerShell 5.1 acceptance. CI now tests saved instance path, all five launcher-root paths, same-SHA fast path and `-Force`; ambiguous FolderBrowserDialog selection and real public/private GitHub authentication/access still need dedicated interactive/credentialed validation.
+- [ ] Complete Smart Sync Windows PowerShell 5.1 acceptance. CI now covers saved instance path, all five launcher-root paths, same-SHA/`-Force`, and three mocked discovery cases (unique best score, equal-score picker selection, and cancelled selection without state mutation). The actual WinForms FolderBrowserDialog on Windows 10/11 and real public/private GitHub authentication/access still need interactive/credentialed validation. See `SMART_SYNC_DISCOVERY_TESTS.md`.
 - [x] Test successful deployment, injected copy failure auto-rollback, manual -Rollback without network, three-snapshot pruning, and absent-before-sync directories. Seven deterministic Windows PowerShell 5.1 scenarios pass in Windows Tooling Tests CI.
 - [x] Add explicit restore/rollback coverage for active and pre-disabled Nvidium filenames. `Restore-NvidiumFilenames` reconciles snapshot names without overwriting collisions; Windows PowerShell 5.1 CI passes five isolated snapshot rollback scenarios.
 - [x] Complete Full Static Audit for offline-validator fixtures covering malformed/mismatched SNBT brackets, comment/string false positives, whitespace-separated unauthorized tick hooks, executable template interpolation, and the forbidden `entity_sweeper.js` filename. Full Static Audit passed including Rust tests, offline-validator tests, repository validation, Clippy, Biome and Taplo.
@@ -534,3 +534,10 @@ The implementation and evidence are recorded in `BATCH_76_100_EXECUTION_LOG.md`.
 - [x] Verify all static CI jobs on the current implementation/workflow head: Full Static Audit, Meta-Chain Rust QA, disposable generation + generated-file audit, Windows PowerShell 5.1 tooling tests, sync EXE build, Linux/Windows x64 native-kernel build/export checks, Semgrep and CodeQL for Rust, JavaScript/TypeScript and Actions all passed.
 
 Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/KubeJS recipe reloads, FTB Quests Edit Mode, Schematicannon printing and actual Create block-entity/redstone behavior, FTB Chunks multiplayer claims, freight/train commissioning and host performance/backup recovery.
+
+
+## Smart Sync discovery follow-up
+
+- Added deterministic Windows PowerShell 5.1 tests proving a unique top-ranked instance is auto-selected, equal-ranked instances invoke the picker and honor the selected path, and picker cancellation does not persist instance state.
+- The picker is mocked for CI; native WinForms rendering/navigation and real GitHub token authentication remain interactive acceptance tasks.
+- Detailed test contract: `SMART_SYNC_DISCOVERY_TESTS.md`.
