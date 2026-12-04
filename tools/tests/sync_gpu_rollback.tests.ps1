@@ -124,9 +124,9 @@ function Invoke-AdditionalSyncTests {
     # instances must be passed to the native picker; tests mock that picker and
     # verify the selected path is persisted, without opening UI.
     $root = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-discovery-selection-" + [guid]::NewGuid().ToString("N"))
-    $originalCandidates = (Get-Item Function:\\Get-LauncherCandidates).ScriptBlock
-    $originalRecency = (Get-Item Function:\\Get-InstanceRecency).ScriptBlock
-    $originalDialog = (Get-Item Function:\\Select-InstanceWithDialog).ScriptBlock
+    $originalCandidates = (Get-Item Function:\Get-LauncherCandidates).ScriptBlock
+    $originalRecency = (Get-Item Function:\Get-InstanceRecency).ScriptBlock
+    $originalDialog = (Get-Item Function:\Select-InstanceWithDialog).ScriptBlock
     try {
         $first = Join-Path $root "Custom-A"
         $second = Join-Path $root "Custom-B"
@@ -143,14 +143,14 @@ function Invoke-AdditionalSyncTests {
         $script:MockDialogInitial = $null
         $script:MockDialogCount = 0
 
-        Set-Item -Path Function:\\Get-LauncherCandidates -Value {
+        Set-Item -Path Function:\Get-LauncherCandidates -Value {
             return @($script:MockLauncherCandidates)
         }
-        Set-Item -Path Function:\\Get-InstanceRecency -Value {
+        Set-Item -Path Function:\Get-InstanceRecency -Value {
             param([string]$Path)
             return [datetime]::MinValue
         }
-        Set-Item -Path Function:\\Select-InstanceWithDialog -Value {
+        Set-Item -Path Function:\Select-InstanceWithDialog -Value {
             param([string]$InitialPath)
             $script:MockDialogCount++
             $script:MockDialogInitial = $InitialPath
@@ -177,9 +177,9 @@ function Invoke-AdditionalSyncTests {
         Assert-True ($script:MockDialogCount -eq 0) "Unique best launcher candidate unexpectedly opened the picker."
         $additional++
     } finally {
-        Set-Item -Path Function:\\Get-LauncherCandidates -Value $originalCandidates
-        Set-Item -Path Function:\\Get-InstanceRecency -Value $originalRecency
-        Set-Item -Path Function:\\Select-InstanceWithDialog -Value $originalDialog
+        Set-Item -Path Function:\Get-LauncherCandidates -Value $originalCandidates
+        Set-Item -Path Function:\Get-InstanceRecency -Value $originalRecency
+        Set-Item -Path Function:\Select-InstanceWithDialog -Value $originalDialog
         Remove-Variable -Name MockLauncherCandidates, MockDialogChoice, MockDialogInitial, MockDialogCount -Scope Script -ErrorAction SilentlyContinue
         if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
     }
