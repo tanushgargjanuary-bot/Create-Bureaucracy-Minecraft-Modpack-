@@ -612,12 +612,19 @@ try {
         param([string]$LiteralPath, [string]$Pattern, [switch]$CaseSensitive)
         throw "Injected latest.log access failure."
     }
-    $scanWarnings = @()
-    Show-LatestLogScan -InstancePath $logInstance -WarningVariable scanWarnings
-    Assert-True (($scanWarnings -join " ") -match "deployment remains complete") "Unreadable latest.log incorrectly aborted post-sync handling."
+    $script:CapturedLogScanWarning = $null
+    function Write-Warning {
+        [CmdletBinding()]
+        param([Parameter(Position=0)][string]$Message)
+        $script:CapturedLogScanWarning = $Message
+    }
+    Show-LatestLogScan -InstancePath $logInstance
+    Assert-True ($script:CapturedLogScanWarning -match "deployment remains complete") "Unreadable latest.log incorrectly aborted post-sync handling."
     Write-Output "PASS: unreadable latest.log is a non-fatal post-sync warning."
 } finally {
     Remove-Item Function:\Select-String -ErrorAction SilentlyContinue
+    Remove-Item Function:\Write-Warning -ErrorAction SilentlyContinue
+    Remove-Variable -Name CapturedLogScanWarning -Scope Script -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $logScanRoot) {
         Remove-Item -LiteralPath $logScanRoot -Recurse -Force
     }
