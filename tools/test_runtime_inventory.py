@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
-from runtime_inventory import collect_report, inspect_jar, parse_forge_runtime
+from runtime_inventory import collect_report, inspect_jar, parse_forge_runtime, write_report
 
 
 FORGE_LOG = (
@@ -226,6 +227,28 @@ displayName = "Duplicate"
 
         self.assertEqual(report["status"], "blocked")
         self.assertTrue(any("symbolic-link JAR refused" in item for item in report["blockers"]))
+
+    def test_report_does_not_disclose_absolute_instance_paths(self) -> None:
+        self.mods.mkdir()
+        write_jar(self.mods / "create.jar")
+
+        report = collect_report(self.mods, self.log)
+        serialized = json.dumps(report)
+
+        self.assertNotIn(str(self.root), serialized)
+        self.assertEqual(report["inventory"]["mods"][0]["jar"], "create.jar")
+
+    def test_report_is_written_as_valid_json_without_temporary_file(self) -> None:
+        self.mods.mkdir()
+        write_jar(self.mods / "create.jar")
+        report = collect_report(self.mods, self.log)
+        output = self.root / "runtime-evidence.json"
+
+        write_report(report, output)
+
+        stored = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(stored["inventory"]["classified_mod_count"], 1)
+        self.assertFalse(output.with_name(output.name + ".tmp").exists())
 
     def test_inspect_jar_resolves_forge_manifest_version_placeholder(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
