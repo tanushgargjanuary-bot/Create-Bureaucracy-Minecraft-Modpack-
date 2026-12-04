@@ -56,11 +56,11 @@ fn mask_comments(source: &str) -> String {
         match mode {
             ScanMode::SingleQuoted | ScanMode::DoubleQuoted => {
                 let delimiter = if matches!(mode, ScanMode::SingleQuoted) {
-                    b'\''
+                    b'\x27'
                 } else {
                     b'"'
                 };
-                if bytes[index] == b'\\' {
+                if bytes[index] == b'\x5c' {
                     index = (index + 2).min(bytes.len());
                     continue;
                 }
@@ -70,7 +70,7 @@ fn mask_comments(source: &str) -> String {
                 index += 1;
             }
             ScanMode::TemplateRaw => {
-                if bytes[index] == b'\\' {
+                if bytes[index] == b'\x5c' {
                     masked[index] = b' ';
                     index += 1;
                     if index < bytes.len() {
@@ -199,7 +199,7 @@ fn has_inline_nbt_after_item(source: &str, item_end: usize) -> bool {
         let quote = bytes[index];
         index += 1;
         while index < bytes.len() {
-            if bytes[index] == b'\\' {
+            if bytes[index] == b'\x5c' {
                 index = (index + 2).min(bytes.len());
                 continue;
             }
