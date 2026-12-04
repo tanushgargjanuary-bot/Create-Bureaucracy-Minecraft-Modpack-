@@ -280,6 +280,13 @@ fn stage_modrinth_mods_with_index(
             }));
             println!("[Modrinth] Resolved {} via SHA-512", local.filename);
         } else {
+            if !is_safe_modrinth_jar_filename(&local.filename) {
+                return Err(format!(
+                    "unsafe local mod filename for cross-platform packaging: {}",
+                    local.filename
+                )
+                .into());
+            }
             if !output_names.insert(local.filename.to_ascii_lowercase()) {
                 return Err(format!("duplicate fallback mod filename: {}", local.filename).into());
             }
@@ -646,6 +653,25 @@ mod tests {
             fs::read(overrides.join("mods/source.jar")).unwrap(),
             b"local-jar-bytes"
         );
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn unsafe_local_fallback_filename_is_rejected() {
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_modrinth_unsafe_local_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let source = root.join("CON.jar");
+        fs::write(&source, b"local-jar-bytes").unwrap();
+        let mut local = hash_file(&source).unwrap();
+        local.filename = "CON.jar".to_owned();
+        let result =
+            stage_modrinth_mods_with_index(&[local], &root.join("overrides"), &HashMap::new());
+        assert!(result.is_err());
+        assert!(!root.join("overrides/mods/CON.jar").exists());
         let _ = fs::remove_dir_all(root);
     }
 
