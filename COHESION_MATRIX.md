@@ -3,7 +3,7 @@
 **Current branch:** `cohesion/full-repository-audit`  
 **Baseline:** `main` at `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
 **Purpose:** current status and canonical ownership. This matrix separates source implementation from runtime acceptance.
-**Last fully validated implementation head:** `582b86cc45a1de9e17ab713a03188ba362e7f27a` (2026-12-04). Review-hardening commits after that head include source changes and are pending a fresh CI pass.
+**Last fully validated implementation head:** `e29da4ba5684640a85276d27e78def7098f890b9` (2026-12-04); all seven PR workflows passed.
 
 ## Status definitions
 
@@ -29,7 +29,7 @@
 
 | Generated FTB Quests | `tools/meta_chain/src/quest_compiler.rs`, `tools/meta_chain/src/audit.rs` | Nine chapter SNBT, Governance, Corporate, localization; 227 permanent slug-derived quest IDs | Generated and statically audited; all 227 slug→FNV ID→localization mappings pass | FTB Quests Edit Mode, live rewards/commands, existing-world progress migration and restart acceptance |
 | Existing-world quest ID migration | `FTB_QUEST_ID_MIGRATION.md`, `tools/meta_chain/src/audit.rs` | Deterministic permanent IDs and 227-entry slug mapping are tested; backup, mapping and duplicate-world migration protocol documented | No save converter is implemented; inspect the exact FTB Quests save format and test a complete duplicate world before any real migration |
-| Static audit | `tools/meta_chain/src/audit.rs` + `tools/meta_chain/src/main.rs` | CI and local runner | `--audit` is read-only and does not execute generators; Full Static Audit, Meta-Chain QA, offline validator, Biome, Taplo, native-kernel tests and hardened Semgrep/CodeQL passed on implementation head `582b86cc`; the subsequent review-hardening source changes are pending fresh CI | Keep runtime acceptance separate; release packaging still requires an actual installed mod inventory |
+| Static audit | `tools/meta_chain/src/audit.rs` + `tools/meta_chain/src/main.rs` | CI and local runner | `--audit` is read-only and does not execute generators; Full Static Audit, Meta-Chain QA, offline validator, Biome, Taplo, native-kernel tests, Windows tooling, disposable generation review and hardened Semgrep/CodeQL all passed on implementation head `e29da4ba` | Keep runtime acceptance separate; release packaging still requires an actual installed mod inventory |
 | Offline repository validator | `tools/validator/` | Full Static Audit CI and `tools/audit_all.ps1` | Six new unit fixtures cover quoted SNBT strings, malformed strings, duplicate IDs, unresolved dependencies, Create block limits, and oversized PNG warnings; current-head Full Static Audit is rerunning | Preserve the validator's documented heuristic limits; this is not a Forge runtime test |
 | VRAM squasher and mesh culler | `tools/meta_chain/src/vram.rs`, `tools/meta_chain/src/mesh.rs` | `kubejs/assets/`, `resourcepacks/`, and custom block models | Nine new fixture tests cover aspect-ratio bounds, nearest-neighbor pixels, no-op handling, six-direction culling, configured-face preservation, border preservation, and malformed JSON; Meta-Chain QA passed on code head `2a775d6` | Visual output still requires target-client review; do not treat geometric culling heuristics as runtime certification |
 | Experimental native kernel | `tools/native_kernel/` | Rust tests; no gameplay caller/JNI bridge | Formatting, tests and Clippy pass on latest validated snapshot; raw-pointer exported entrypoint is now `unsafe extern "C"` on the Rust side | Build target cdylibs and review ABI/lifetime contract before any JNI integration |
@@ -38,7 +38,7 @@
 | Java 21 JVM profile | `config/jvm_args_java21.txt` | Launcher-imported ZGC flags; README limitations | Implemented, runtime validation pending | Benchmark startup, memory commitment, GC pauses, and stability on target hardware; not a zero-pause guarantee |
 | Procedural custom item textures | `tools/meta_chain/src/assets.rs` | `kubejs/assets/kubejs/textures/item/*.png` | Meta-Chain generator integration tests cover registered-item PNG creation, 16x16 output and preservation of authored textures | Run generator in the local pack build, verify KubeJS item loading and inspect each icon in the target Forge client |
 | Release packaging | `tools/meta_chain/src/release.rs`, `RELEASE_PACKAGE_FILENAME_SAFETY.md` | `dist/curseforge`, `dist/modrinth`, generic package; Modrinth basenames reject path/drive/ADS/Windows-invalid/reserved names and duplicate names | Meta-Chain QA #116 tests passed; fail-closed missing/empty mods checks remain. Eight release.rs offline tests cover remote/local filename safety, traversal, case-insensitive collisions, local fallback, atomic replacement rollback and Unix symlink refusal; two main.rs tests prove release preflight rejects missing inventory before touching repository outputs and accepts a non-empty JAR directory. | Supply verified mod inventory; run release staging and import-test packages; CurseForge IDs remain unavailable |
-| Current status | This matrix + top of `WIP.md` | README overview | `WIP.md` currently records 276/358 checked (77.1%) and 82 remaining because the review-hardening CI checklist item is reopened pending fresh runs. The previous source head `582b86cc` passed static CI; the current patch is not yet validated. No Forge runtime acceptance is claimed. | Update whenever a cross-cutting implementation/status changes |
+| Current status | This matrix + top of `WIP.md` | README overview | `WIP.md` records 277/358 checked (77.4%) and 81 remaining after all seven workflows passed on `e29da4ba`. No Forge runtime acceptance is claimed. | Update whenever a cross-cutting implementation/status changes |
 | Historical development log | `_AI_SYNC.md` | Contributor context | Historical record | Add dated notes; do not use old pending statements as current truth |
 
 ## Chapter and progression status
@@ -120,10 +120,10 @@ Passing Rust/JavaScript/TOML static checks proves repository consistency only. I
 - Adaptive memory uses the Minecraft 1.20.1 method-style `OptionInstance()` accessors and its unused tick callback argument is explicitly marked.
 - Meta-Chain `--audit` is read-only; generators run only under `--generate`, the compatibility default, or `--release`.
 - Rust `cargo fmt --check` is non-mutating, Clippy runs across all three Rust crates, and native raw-pointer FFI is marked `unsafe` for Rust callers.
-- Third-party GitHub Actions are SHA-pinned. Semgrep CE reported zero findings and CodeQL Actions, JavaScript/TypeScript, and Rust analyses all completed successfully on implementation head `582b86cc`.
+- Third-party GitHub Actions are SHA-pinned. Semgrep CE reported zero blocking findings and CodeQL Actions, JavaScript/TypeScript, and Rust analyses all completed successfully on implementation head `e29da4ba`.
 - Windows sync CI runs PowerShell 5.1 parser validation, PSScriptAnalyzer 1.25.0, and launcher compilation. No PSScriptAnalyzer errors; expected style and API-design warnings remain.
 - Save ZIPs are first written to a temporary file and only published after successful compression; an active Java process triggers a consistency warning.
-- Latest fully verified implementation snapshot `582b86cc45a1de9e17ab713a03188ba362e7f27a` passed Full Static Audit, Meta-Chain QA, Security and Code Review, Windows tooling tests, and sync EXE build. The review-hardening changes that follow this snapshot require a fresh CI pass.
+- Latest fully verified implementation snapshot `e29da4ba5684640a85276d27e78def7098f890b9` passed all seven PR workflows: Full Static Audit, Meta-Chain QA, Security and Code Review, Windows tooling, sync EXE, native-kernel release build and disposable generation review.
 
 
 ## Late-game recipe and Corporate Hierarchy contracts

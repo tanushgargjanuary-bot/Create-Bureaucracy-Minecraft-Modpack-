@@ -410,7 +410,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Add optional Java 21 Generational ZGC launcher arguments in `config/jvm_args_java21.txt`; document that ZGC is not zero-pause and `AlwaysPreTouch` increases startup/memory costs.
 - [x] Add deterministic Rust-generated 16x16 RGBA item icons for registered custom items; generator preserves existing custom textures and runs before static audit.
 - [x] Update adaptive memory option access to the Minecraft 1.20.1 `OptionInstance()` accessors.
-- [ ] Re-run Meta-Chain, offline validator, Biome, Taplo, and Windows PowerShell CI after the current review-hardening batch; the last fully verified source head was `582b86cc45a1de9e17ab713a03188ba362e7f27a`.
+- [x] Re-run Meta-Chain, offline validator, Biome, Taplo, Windows PowerShell, generation, native-kernel and security CI after review hardening; all seven workflows passed on implementation head `e29da4ba5684640a85276d27e78def7098f890b9`.
 - [ ] Run `/bureaucracy_bench verify_all` in a Forge 1.20.1 instance after generating/copying schematic NBT outputs; then verify actual quest progression and schematic physics in-game.
 
 
@@ -556,10 +556,10 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 
 ## Current verification checkpoint — 2026-12-04
 
-- Verified implementation head: `582b86cc45a1de9e17ab713a03188ba362e7f27a`.
+- Verified implementation head: `e29da4ba5684640a85276d27e78def7098f890b9` (all seven PR workflows passed).
 - GitHub Actions completed successfully on that head: Full Static Audit, Meta-Chain Rust QA, Windows Tooling Tests, Build Bureaucracy Sync EXE, Native Kernel Release Build, Meta-Chain Disposable Generation Review, and Security and Code Review.
 - Release staging was not performed: the repository has no verified, non-empty installed `mods/` inventory. The release packager intentionally fails closed without one.
-- The current checklist has 276 checked / 82 unchecked items while the latest review-hardening CI is pending; checked boxes count source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
+- The current checklist has 277 checked / 81 unchecked items (77.4%); checked boxes count source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
 
 
 ## Review-hardening batch — 2026-12-04
@@ -569,4 +569,4 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 - Corrected Modrinth `/version_files` parsing to consume its documented hash-keyed JSON object response; added successful-object, empty-object, and invalid-array regression tests.
 - Made post-sync `latest.log` read errors a non-fatal warning and added a mocked Windows PowerShell regression scenario.
 - Isolated PR and main sync-EXE workflow concurrency; corrected audit-verifier wording and synchronized the reusable validation gate with pinned CI tooling.
-- These changes require fresh CI. Forge runtime acceptance, exact installed mod inventory, package import, and host benchmarks remain separate and open.
+- All seven validation workflows passed on implementation head `e29da4ba5684640a85276d27e78def7098f890b9`. Forge runtime acceptance, exact installed mod inventory, package import, and host benchmarks remain separate and open.
