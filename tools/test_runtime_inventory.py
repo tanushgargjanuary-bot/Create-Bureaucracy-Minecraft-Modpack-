@@ -87,6 +87,16 @@ class RuntimeInventoryTests(unittest.TestCase):
         )
         self.assertEqual(report["acceptance"]["gameplay"], "not_assessed")
 
+    def test_hyphenated_forge_mod_id_is_valid(self) -> None:
+        self.mods.mkdir()
+        hyphenated = CREATE_MODS_TOML.replace('modId = "create"', 'modId = "create-addon"')
+        write_jar(self.mods / "addon.jar", hyphenated)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["inventory"]["mods"][0]["mod_id"], "create-addon")
+
     def test_runtime_parser_uses_last_forge_startup_fingerprint(self) -> None:
         earlier = "Forge mod loading, version 47.2.0, for MC 1.20.1, MCP old\n"
         runtime = parse_forge_runtime(earlier + FORGE_LOG)
