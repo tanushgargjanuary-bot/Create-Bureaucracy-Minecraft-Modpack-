@@ -120,6 +120,19 @@ class RuntimeInventoryTests(unittest.TestCase):
         self.assertEqual(report["status"], "blocked")
         self.assertTrue(any("project target is 1.20.1" in item for item in report["blockers"]))
 
+    def test_wrong_forge_version_blocks_inventory(self) -> None:
+        self.mods.mkdir()
+        write_jar(self.mods / "create.jar")
+        self.log.write_text(
+            "Forge mod loading, version 47.4.0, for MC 1.20.1, MCP test\n",
+            encoding="utf-8",
+        )
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("project target is 47.3.0" in item for item in report["blockers"]))
+
     def test_missing_forge_log_blocks_inventory(self) -> None:
         self.mods.mkdir()
         write_jar(self.mods / "create.jar")
