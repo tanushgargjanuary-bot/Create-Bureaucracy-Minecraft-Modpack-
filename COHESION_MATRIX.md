@@ -195,3 +195,11 @@ Passing Rust/JavaScript/TOML static checks proves repository consistency only. I
 |---|---|---|---|
 | Starting factory claim | `kubejs/server_scripts/auto_setup.js`, `FTB_CHUNKS_STARTING_CLAIM.md`, `tools/meta_chain/src/audit.rs` | Corrected old radius-32 command (25-chunk 5×5 square) to four radius-0 claims at chunk centers (8,8), (24,8), (8,24), (24,24); per-chunk retry flags and non-destructive legacy warning; static regression guard and two Rust tests | Exact packaged FTB Chunks/Teams JAR, fresh-world claim map, retry/failure cases, player-party behavior, +4 claim/force-load slot grants and legacy warning in Forge |
 | Disposable Meta-Chain artifact | `BATCH_51_75_EXECUTION_LOG.md`, run artifact 47280257570 | All 14 minified SNBT preview files have balanced strings/brackets and 710 unique IDs; all nine schematic NBT files parse, palette/coordinates validate, no entities or block-entity payloads; 25 icons visually checked | FTB Quests Edit Mode, block-entity/filter/redstone commissioning, full schematic printing, structural-NBT interpretation and live LUT consumer still require dedicated review/runtime |
+
+
+## Chapter 7 wake/sleep model verification
+
+| System | Canonical owner | Current status | Remaining acceptance |
+|---|---|---|---|
+| Train-triggered outpost wake/sleep | `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md`, test-only `tools/meta_chain/src/train_wake_sleep.rs` | Nine Rust reference-model tests cover 95%/75% hysteresis, safe sleep, pre-arrival wake, loaded/station-ready approach, stale-schedule fail-safe, train occupancy, and restart confirmation | Build the two-zone Redstone/loader circuit, prove the relay chunk remains loaded, test real Create train approaches/unloads, chunk boundaries, two-train contention and MSPT/wake-latency benchmarks |
+| Disposable generated structures | `schematics/*.nbt`, `BATCH_51_75_EXECUTION_LOG.md` | Nine NBT structures parse with valid palette/position data; currently marker scaffolds with no block-entity payloads | Design/commission actual Create machine layouts, block-entity filters, redstone/fluid/stress networks and Schematicannon print physics in Forge |
