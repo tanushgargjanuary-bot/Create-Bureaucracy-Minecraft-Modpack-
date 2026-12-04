@@ -25,6 +25,10 @@ The Windows PowerShell 5.1 tooling suite now injects candidate lists, determinis
 
 These augment existing coverage for saved instance precedence, all five launcher roots, same-SHA/Force behavior, deploy/rollback lifecycle and Nvidium filename reconciliation.
 
+## CI evidence
+
+Windows Tooling Tests run `47293514394` passed on commit `f671f880ab981a96e7ba82ea6f71670fd3223e38` under Windows PowerShell 5.1. The job reported six GPU Guard scenarios, five Nvidium rollback scenarios, and ten deterministic Smart Sync discovery/deployment scenarios. This is mocked Windows test coverage, not a real user's interactive GUI or credentials.
+
 ## Acceptance boundary
 
 A mocked picker verifies resolver control flow and persistence, not WinForms rendering, DPI behavior, manual folder navigation or the end-user executable's window lifecycle. Real public/private GitHub authentication and token permissions also require credentialed testing on Windows 10/11. Keep the overall Smart Sync acceptance item open until those interactive checks pass.
