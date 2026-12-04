@@ -27,7 +27,7 @@ The Meta-Chain unit tests cover:
 7. Replacing an existing package successfully and removing the temporary previous-package directory.
 8. Refusing to follow symlinks during release-tree copying (Unix-only test; Windows path-name rules are covered by the portable filename predicate).
 
-The Modrinth API response is supplied as an in-memory test fixture; no external network request is made by these tests.
+Release mode also preflights the installed mod inventory before starting any generator. Tests in `tools/meta_chain/src/main.rs` verify a missing inventory fails without modifying a repository marker/output file and a non-empty JAR directory is accepted. The Modrinth API response is supplied as an in-memory test fixture; no external network request is made by these tests.
 
 ## Acceptance boundary
 
