@@ -140,8 +140,8 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Add a Rayon-parallel CLI that runs all three stages and reports elapsed milliseconds.
 - [x] Add mesh-culling unit tests for all six interior directions and outer-border preservation.
 - [x] Document the required pre-launch command in `_RULES.md`.
-- [ ] Run `cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check` and `cargo check --manifest-path tools/meta_chain/Cargo.toml` with the target Rust toolchain.
-- [ ] Run on a copy of the complete pack first; inspect image/model diffs because the squasher and culler overwrite source assets in place.
+- [x] Run Meta-Chain Rust formatting, `cargo check --all-targets`, Clippy, and unit tests with the stable CI toolchain; Full Static Audit and Meta-Chain QA passed on the current source head.
+- [x] Run Meta-Chain generation on an ephemeral complete repository checkout and inspect its diff before accepting generated output. The latest artifact contains 25 reviewed 16x16 RGBA icons and nine parsed structural NBT templates; no block-model changes appeared in the generated diff. The workflow never applies generated files to the PR.
 - [ ] Confirm the generated LUT's fixed entries match the live progression recipes and integrate `getO1Recipe` into an actual recipe consumer only after validating the KubeJS runtime/API.
 - [ ] Validate culled block models in Minecraft; interior-face removal is a geometry heuristic and may alter intentional internal surfaces.
 - [x] VRAM fixture: landscape textures retain aspect ratio when reduced to the 64px bound.
@@ -164,7 +164,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Run all three Meta-Chain stages concurrently through Rayon and report execution time.
 - [x] Resolve Meta-Chain asset paths from Cargo's manifest directory when invoked from `tools/meta_chain/`.
 - [x] Document the required `cargo run --release` pre-flight command.
-- [ ] Run Cargo build/tests and execute Meta-Chain on a copy of the pack; review texture and model diffs before accepting generated changes.
+- [x] Run Meta-Chain Cargo build/tests and the full generator on a disposable repository copy; inspect the generated texture, structure, SNBT and LUT outputs. The generated artefacts remain review-only and are not auto-committed.
 - [ ] Wire the generated recipe LUT into actual recipe lookup call sites only after a separate compatibility and correctness review; current generation does not alter KubeJS recipe execution.
 
 ## Worker, JNI, and Optional Tuning Corrections
@@ -229,7 +229,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Extend Meta-Chain Recipe LUT stage with static NBT hygiene scanning across KubeJS server/startup JavaScript files while preserving generated_recipe_lut.js output.
 - [x] Add Rust unit tests for .withNBT( detection, inline payload detection, comment exclusion, unlisted-item exclusion, and line reporting.
 - [x] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml with the target Rust toolchain. The template/multiline scanner fixtures pass in Meta-Chain Rust QA.
-- [ ] Run cargo run --release --manifest-path tools/meta_chain/Cargo.toml on the disposable checkout workflow; manually inspect the uploaded LUT, SNBT, texture and model diff before accepting any generated output. The workflow does not modify the PR.
+- [x] Run `cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --generate` and the read-only `--audit` on the disposable checkout; manually inspect the uploaded LUT, SNBT, texture and model diff before accepting output. The workflow does not modify the PR.
 - [ ] Add fixtures for project-specific NBT helper APIs discovered during runtime review. Generic template interpolation, inert template text, multiline Item.of inline NBT, and multiline .withNBT helper-chain fixtures are now covered in Meta-Chain tests.
 - [ ] Prototype and benchmark the Chapter 7 train wake/sleep control circuit. `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md` now includes a test-only Rust reference model with nine CI cases for 95%/75% hysteresis, safe sleep, pre-arrival wake, loaded/station-ready approach gating, stale-schedule fail-safe, train occupancy, and restart confirmation. This validates the abstract state machine only; the physical Redstone/FTB Chunks prototype, live train/chunk-boundary tests, two-train contention and MSPT benchmark remain open.
 
@@ -245,7 +245,8 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml in CI.
 - [x] Run native-kernel formatting and unit tests in Full Static Audit CI.
 - [x] Build the cdylib for the declared Windows x64 and Linux x64 targets and inspect the PE/ELF architecture plus exported C symbol. JNI remains deferred until Chapter 6 profiling proves a bottleneck.
-- [ ] Complete manual review of the latest compact Meta-Chain artifact. Generation ran on a disposable checkout; 25 generated 16x16 RGBA item icons were inspected at native/enlarged scale; all 14 minified SNBT preview files have balanced strings/brackets and 710 unique ID occurrences; all nine schematic NBT files decompress/parse with valid palette indexes and unique in-bounds block coordinates. The NBTs contain no entities/block-entity payloads and place marker blocks only at Y=0–2, so they are scaffolds rather than working Create machines. Full FTB Quests semantic/Edit Mode review, machine layout/commissioning, LUT mapping against a real recipe consumer, and any source/model transformations still require review.
+- [x] Complete static/binary review of the latest compact Meta-Chain artifact. Twenty-five generated 16x16 RGBA item icons were inspected at native/enlarged scale; all 14 minified SNBT previews have balanced strings/brackets and 710 unique ID occurrences. The new Rust NBT parser validates all nine generated structures at `DataVersion 3465`, including dimensions, namespaced palette entries, optional Properties compounds, palette indices, unique in-bounds positions, entity lists and block-entity payload types. All nine passed; each has zero entity and block-entity payloads and is a marker/scaffold, not a functioning Create machine. The generated LUT passes Node syntax checking; no model files changed in the artifact and no generated output was committed.
+- [ ] Finish FTB Quests semantic/Edit Mode review, physical Schematicannon printing, machine layout/commissioning, block-entity/filter/redstone setup, and LUT mapping against a real recipe consumer.
 - [ ] Verify the LUT's item-ID contract with a real KubeJS recipe consumer before wiring it into runtime lookups.
 - [ ] Validate every expanded performance mod against exact Forge 1.20.1 versions, side requirements, dependencies, and mixin conflicts.
 - [x] Test gpu_guard.ps1 on NVIDIA, Intel/AMD-only, query-failure, pre-existing-disabled-file and missing-mods-directory scenarios using mocked Windows PowerShell 5.1 adapters. Dedicated Windows Tooling Tests CI passed.
@@ -296,7 +297,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [ ] Complete Smart Sync Windows PowerShell 5.1 acceptance. CI now tests saved instance path, all five launcher-root paths, same-SHA fast path and `-Force`; ambiguous FolderBrowserDialog selection and real public/private GitHub authentication/access still need dedicated interactive/credentialed validation.
 - [x] Test successful deployment, injected copy failure auto-rollback, manual -Rollback without network, three-snapshot pruning, and absent-before-sync directories. Seven deterministic Windows PowerShell 5.1 scenarios pass in Windows Tooling Tests CI.
 - [x] Add explicit restore/rollback coverage for active and pre-disabled Nvidium filenames. `Restore-NvidiumFilenames` reconciles snapshot names without overwriting collisions; Windows PowerShell 5.1 CI passes five isolated snapshot rollback scenarios.
-- [ ] Complete Full Static Audit for offline-validator fixtures covering malformed/mismatched SNBT brackets, comment/string false positives, whitespace-separated unauthorized tick hooks, executable template interpolation, and the forbidden `entity_sweeper.js` filename. Fixture code is present; the latest Full Static Audit is still running.
+- [x] Complete Full Static Audit for offline-validator fixtures covering malformed/mismatched SNBT brackets, comment/string false positives, whitespace-separated unauthorized tick hooks, executable template interpolation, and the forbidden `entity_sweeper.js` filename. Full Static Audit passed including Rust tests, offline-validator tests, repository validation, Clippy, Biome and Taplo.
 
 
 ## One-Click Sync Executable
@@ -520,3 +521,16 @@ Still open:
 - Important team caveat: claim ownership is shared through FTB Teams while completion flags are player-persistent. A second party member may encounter already-claimed results; multiplayer semantics have not been accepted.
 - The latest compact generation artifact has been structurally inspected: 14 SNBT previews balanced, 710 unique ID occurrences, nine valid palette/coordinate NBT templates with no entity or block-entity payloads, and 25 consistent 16×16 icons. The schematic files remain marker/scaffold layouts, not operational Create contraptions; full semantic/FTB Quests Edit Mode and live LUT-consumer review remain open.
 - Offline-validator fixture tests were extended; the latest CI caught and fixed a Rust format-string issue in the mismatched-bracket test message. Only mark the validator acceptance item complete after the latest Full Static Audit succeeds.
+
+
+## Backlog batch 76–100 — source-level hardening and validation
+
+The implementation and evidence are recorded in `BATCH_76_100_EXECUTION_LOG.md`. This batch does **not** close the remaining live Forge, installed-mod, FTB Quests Edit Mode, Schematicannon, multiplayer, train-circuit or target-host tasks.
+
+- [x] Replace the schematic footprint byte-pattern scan with a bounded, structural NBT parser. Validate Minecraft 1.20.1 DataVersion, dimensions, palette Name/Properties, block positions, state indexes, duplicate coordinates, entities and block-entity payload types.
+- [x] Add six NBT regression fixtures: valid structure, duplicate positions, out-of-bounds position, invalid palette index, wrong DataVersion and embedded entity.
+- [x] Run the generated-assets audit after `--generate` on the disposable checkout. This ensures the nine ephemeral NBT files are parsed by the actual Rust audit rather than leaving the regular source checkout's absent generated files as a zero-file scan.
+- [x] Correct the offline validator's newline-separated tick-hook fixture so the test contains an actual newline rather than the two literal characters `\\n`.
+- [x] Verify all static CI jobs on the current implementation/workflow head: Full Static Audit, Meta-Chain Rust QA, disposable generation + generated-file audit, Windows PowerShell 5.1 tooling tests, sync EXE build, Linux/Windows x64 native-kernel build/export checks, Semgrep and CodeQL for Rust, JavaScript/TypeScript and Actions all passed.
+
+Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/KubeJS recipe reloads, FTB Quests Edit Mode, Schematicannon printing and actual Create block-entity/redstone behavior, FTB Chunks multiplayer claims, freight/train commissioning and host performance/backup recovery.
