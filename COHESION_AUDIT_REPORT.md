@@ -300,3 +300,14 @@ Code head `0c03b551a871a441d075cdc926fb582d1141e045` passed all three PR workflo
 - Security and Code Review: run `47313000008` — success. Semgrep and CodeQL for Actions, JavaScript/TypeScript, Python and Rust passed.
 
 The tool now checks mandatory dependency presence by selected physical side, records missing optional dependencies without blocking, validates dependency metadata types/enums, resolves the Forge version token only from the main manifest section, and uses unique atomic report files. This verifies the collector only. No real launcher inventory, Forge gameplay acceptance, FTB Quests Edit Mode review, schematic commissioning, multiplayer test, release import, or host benchmark was performed.
+
+
+## DEVKIT-assisted engineering review — 2026-12-04
+
+Read the owner-controlled `tanushgargjanuary-bot/Agent-Universal-Devkit` repository read-only and applied its Mini-PRP planning, scientific debugging, triple-pass audit, provenance discipline, and universal/software-engineering/game-simulation rubrics. The DEVKIT resource registry snapshot did not register this modpack, its catalog had no Forge/KubeJS-specific resource, and its nine native knowledge entries were drafts. No DEVKIT code, unreviewed dependency, or unverified Minecraft API was imported. Local `_RULES.md` and actual Forge-version evidence remained authoritative.
+
+## Dependency evidence boundary
+
+The runtime collector enumerates direct/top-level JARs only. Forge also supports nested Jar-in-Jar archives described by `META-INF/jarjar/metadata.json`; these are not recursively inspected, so the collector does not certify full loader-resolved or transitive dependency closure. It preserves dependency version ranges and explicitly marks them unevaluated. A `complete` report is limited to the direct-JAR inventory and visible direct dependency declarations. Two follow-ups remain open: bounded Jar-in-Jar inspection and range evaluation against Forge's actual resolver or captured loader-resolved data.
+
+The final verified PR #2 code head before this documentation clarification was `000253cd2bfc4534e0375c6030f37863bb942ea7`. Full Static Audit (`47313777219`), Windows Tooling Tests (`47313776998`), and Security and Code Review (`47313777062`) passed on that code head. This documentation clarification triggers a new final-head CI run before merge.
