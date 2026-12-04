@@ -47,20 +47,28 @@ def sha256_file(path: Path) -> str:
 
 
 def parse_manifest(raw: bytes) -> dict[str, str]:
-    """Read simple JAR manifest attributes, including RFC-style continuations."""
+    """Read main JAR manifest attributes, including RFC-style continuations."""
     text = raw.decode("utf-8", errors="replace")
     unfolded: list[str] = []
     for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
-        if line.startswith(" ") and unfolded:
+        if not line:
+            break  # Stop at the first blank line; later sections are per-entry metadata.
+        if line.startswith(" "):
+            if not unfolded:
+                raise InventoryError("manifest continuation has no preceding attribute")
             unfolded[-1] += line[1:]
-        elif line:
+        else:
             unfolded.append(line)
 
     values: dict[str, str] = {}
     for line in unfolded:
         key, separator, value = line.partition(":")
-        if separator:
-            values[key.strip().casefold()] = value.strip()
+        if not separator or not key.strip():
+            raise InventoryError("JAR manifest contains a malformed main attribute")
+        normalized_key = key.strip().casefold()
+        if normalized_key in values:
+            raise InventoryError(f"JAR manifest contains duplicate {key.strip()} attributes")
+        values[normalized_key] = value.strip()
     return values
 
 
