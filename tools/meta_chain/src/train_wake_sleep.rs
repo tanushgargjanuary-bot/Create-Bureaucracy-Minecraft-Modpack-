@@ -27,6 +27,37 @@ struct Inputs {
     production_io_available: bool,
 }
 
+/// Exclusive reservation for one single-track block or station approach.
+///
+/// This is a test-only reference primitive. A future multi-block scheduler must
+/// acquire every block in route order and release them on train-clear signals;
+/// this type is not wired to Create train callbacks.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct SingleTrackReservation {
+    owner: Option<u64>,
+}
+
+impl SingleTrackReservation {
+    fn reserve(&mut self, train_id: u64) -> bool {
+        match self.owner {
+            None => {
+                self.owner = Some(train_id);
+                true
+            }
+            Some(owner) => owner == train_id,
+        }
+    }
+
+    fn release(&mut self, train_id: u64) -> bool {
+        if self.owner == Some(train_id) {
+            self.owner = None;
+            true
+        } else {
+            false
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Outputs {
     production_enabled: bool,
@@ -117,7 +148,7 @@ fn outputs(state: State, input: Inputs) -> Outputs {
 
 #[cfg(test)]
 mod tests {
-    use super::{outputs, step, Inputs, Outputs, State};
+    use super::{outputs, step, Inputs, Outputs, SingleTrackReservation, State};
 
     fn inputs() -> Inputs {
         Inputs {
@@ -151,6 +182,21 @@ mod tests {
                 train_approach_permitted: false,
             }
         );
+    }
+
+    #[test]
+    fn two_trains_cannot_reserve_the_same_single_track_block_concurrently() {
+        let mut block = SingleTrackReservation::default();
+
+        assert!(block.reserve(101));
+        assert!(block.reserve(101), "the owner may renew its reservation");
+        assert!(!block.reserve(202), "a second train must wait for block clearance");
+        assert!(!block.release(202), "a non-owner cannot clear the first train's lock");
+        assert_eq!(block.owner, Some(101));
+
+        assert!(block.release(101));
+        assert!(block.reserve(202), "the waiting train may reserve after release");
+        assert_eq!(block.owner, Some(202));
     }
 
     #[test]
