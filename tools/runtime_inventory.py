@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""Collect reproducible Forge runtime and installed-mod evidence.
+
+This tool fingerprints an existing Minecraft instance. It does not launch Minecraft,
+validate gameplay behavior, or convert static source checks into runtime acceptance.
+Python 3.11+ is required for the standard-library TOML parser.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+import tomllib
+import zipfile
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+TARGET_MINECRAFT = "1.20.1"
+MAX_MODS_TOML_BYTES = 1024 * 1024
+MAX_LOG_BYTES = 32 * 1024 * 1024
+MOD_ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+UNRESOLVED_VERSION_RE = re.compile(r"\$\{[^}]+\}")
+FORGE_RUNTIME_RE = re.compile(
+    r"Forge mod loading,\s*version\s+([^,\s]+),\s*for MC\s+([^,\s]+)",
+    re.IGNORECASE,
+)
+
+
+class InventoryError(Exception):
+    """Raised when a JAR cannot be classified as a Forge mod."""
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def parse_manifest(raw: bytes) -> dict[str, str]:
+    """Read simple JAR manifest attributes, including RFC-style continuations."""
+    text = raw.decode("utf-8", errors="replace")
+    unfolded: list[str] = []
+    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        if line.startswith(" ") and unfolded:
+            unfolded[-1] += line[1:]
+        elif line:
+            unfolded.append(line)
+
+    values: dict[str, str] = {}
+    for line in unfolded:
+        key, separator, value = line.partition(":")
+        if separator:
+            values[key.strip().casefold()] = value.strip()
+    return values
+
+
+def inspect_jar(path: Path) -> dict[str, Any]:
+    """Read a JAR's Forge metadata and hash its exact bytes."""
+    jar_hash = sha256_file(path)
+    try:
+        with zipfile.ZipFile(path, "r") as archive:
+            entries = archive.infolist()
+            metadata_entries = [
+                item for item in entries
+                if item.filename.casefold() == "meta-inf/mods.toml"
+            ]
+            if len(metadata_entries) != 1:
+                raise InventoryError(
+                    "expected exactly one META-INF/mods.toml; "
+                    f"found {len(metadata_entries)}"
+                )
+
+            metadata_entry = metadata_entries[0]
+            if metadata_entry.file_size > MAX_MODS_TOML_BYTES:
+                raise InventoryError(
+                    f"META-INF/mods.toml exceeds {MAX_MODS_TOML_BYTES} bytes"
+                )
+            raw_metadata = archive.read(metadata_entry)
+            document = tomllib.loads(raw_metadata.decode("utf-8-sig"))
+
+            manifest_entries = [
+                item for item in entries
+                if item.filename.casefold() == "meta-inf/manifest.mf"
+            ]
+            if len(manifest_entries) > 1:
+                raise InventoryError("JAR contains duplicate manifest entries")
+            manifest: dict[str, str] = {}
+            if manifest_entries:
+                if manifest_entries[0].file_size > 256 * 1024:
+                    raise InventoryError("JAR manifest exceeds 256 KiB")
+                manifest = parse_manifest(archive.read(manifest_entries[0]))
+
+    except (OSError, zipfile.BadZipFile, UnicodeError, tomllib.TOMLDecodeError) as error:
+        raise InventoryError(f"cannot read Forge JAR metadata: {error}") from error
+
+    declared_mods = document.get("mods")
+    if not isinstance(declared_mods, list) or not declared_mods:
+        raise InventoryError("mods.toml has no non-empty [[mods]] entries")
+
+    mod_records: list[dict[str, Any]] = []
+    for declared in declared_mods:
+        if not isinstance(declared, dict):
+            raise InventoryError("a [[mods]] entry is not a TOML table")
+
+        mod_id = declared.get("modId")
+        version = declared.get("version")
+        if not isinstance(mod_id, str) or not MOD_ID_RE.fullmatch(mod_id):
+            raise InventoryError(f"invalid or missing modId: {mod_id!r}")
+        if not isinstance(version, str) or not version.strip():
+            raise InventoryError(f"{mod_id}: missing string version")
+
+        dependencies_root = document.get("dependencies", {})
+        if not isinstance(dependencies_root, dict):
+            raise InventoryError("dependencies must be a TOML table")
+        raw_dependencies = dependencies_root.get(mod_id, [])
+        if not isinstance(raw_dependencies, list):
+            raise InventoryError(f"{mod_id}: dependencies must be an array of tables")
+
+        dependencies: list[dict[str, Any]] = []
+        for dependency in raw_dependencies:
+            if not isinstance(dependency, dict):
+                raise InventoryError(f"{mod_id}: malformed dependency entry")
+            dependency_id = dependency.get("modId")
+            version_range = dependency.get("versionRange")
+            if not isinstance(dependency_id, str) or not dependency_id:
+                raise InventoryError(f"{mod_id}: dependency is missing modId")
+            if version_range is not None and not isinstance(version_range, str):
+                raise InventoryError(
+                    f"{mod_id}: dependency {dependency_id} has a non-string versionRange"
+                )
+            dependencies.append(
+                {
+                    "mod_id": dependency_id,
+                    "version_range": version_range,
+                    "mandatory": dependency.get("mandatory"),
+                    "ordering": dependency.get("ordering"),
+                    "side": dependency.get("side"),
+                }
+            )
+
+        mod_records.append(
+            {
+                "mod_id": mod_id,
+                "version": version.strip(),
+                "version_resolved": UNRESOLVED_VERSION_RE.search(version) is None,
+                "display_name": declared.get("displayName"),
+                "description": declared.get("description"),
+                "mod_loader": document.get("modLoader"),
+                "loader_version_range": document.get("loaderVersion"),
+                "manifest_implementation_version": manifest.get("implementation-version"),
+                "manifest_specification_version": manifest.get("specification-version"),
+                "dependencies": sorted(
+                    dependencies, key=lambda item: (item["mod_id"], item["version_range"] or "")
+                ),
+                "jar": path.name,
+                "jar_sha256": jar_hash,
+            }
+        )
+
+    return {
+        "jar": path.name,
+        "jar_sha256": jar_hash,
+        "mods": mod_records,
+    }
+
+
+def parse_forge_runtime(log_text: str) -> dict[str, str | None]:
+    """Extract the exact Forge and Minecraft versions printed by Forge at startup."""
+    matches = list(FORGE_RUNTIME_RE.finditer(log_text))
+    if not matches:
+        return {
+            "loader": None,
+            "forge_version": None,
+            "minecraft_version": None,
+        }
+    match = matches[-1]
+    return {
+        "loader": "Forge",
+        "forge_version": match.group(1),
+        "minecraft_version": match.group(2),
+    }
+
+
+def read_runtime_log(log_path: Path) -> tuple[dict[str, str | None], str | None]:
+    if not log_path.is_file():
+        return parse_forge_runtime(""), "Forge runtime log is missing"
+    try:
+        size = log_path.stat().st_size
+        if size > MAX_LOG_BYTES:
+            with log_path.open("rb") as stream:
+                stream.seek(-MAX_LOG_BYTES, 2)
+                raw = stream.read(MAX_LOG_BYTES)
+        else:
+            raw = log_path.read_bytes()
+        runtime = parse_forge_runtime(raw.decode("utf-8", errors="replace"))
+        if runtime["forge_version"] is None:
+            return runtime, "latest.log contains no recognizable Forge version fingerprint"
+        return runtime, None
+    except OSError as error:
+        return parse_forge_runtime(""), f"cannot read Forge runtime log: {error}"
+
+
+def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
+    """Create a privacy-conscious evidence report without changing the instance."""
+    blockers: list[str] = []
+    jar_records: list[dict[str, Any]] = []
+    unclassified: list[dict[str, str]] = []
+
+    if not mods_dir.is_dir():
+        blockers.append("mods directory is missing or is not a directory")
+        jar_paths: list[Path] = []
+    else:
+        try:
+            children = sorted(mods_dir.iterdir(), key=lambda item: item.name.casefold())
+        except OSError as error:
+            children = []
+            blockers.append(f"cannot enumerate mods directory: {error}")
+        jar_paths = [item for item in children if item.suffix.casefold() == ".jar"]
+
+    if mods_dir.is_dir() and not jar_paths:
+        blockers.append("mods directory contains no .jar files")
+
+    for jar_path in jar_paths:
+        if jar_path.is_symlink():
+            unclassified.append(
+                {"jar": jar_path.name, "reason": "symbolic-link JAR refused"}
+            )
+            blockers.append(f"{jar_path.name}: symbolic-link JAR refused")
+            continue
+        if not jar_path.is_file():
+            unclassified.append({"jar": jar_path.name, "reason": "not a regular file"})
+            blockers.append(f"{jar_path.name}: not a regular file")
+            continue
+        try:
+            jar_records.append(inspect_jar(jar_path))
+        except (InventoryError, OSError) as error:
+            reason = str(error)
+            unclassified.append({"jar": jar_path.name, "reason": reason})
+            blockers.append(f"{jar_path.name}: {reason}")
+
+    all_mods = [
+        mod
+        for jar in jar_records
+        for mod in jar["mods"]
+    ]
+    all_mods.sort(key=lambda item: (item["mod_id"], item["jar"].casefold()))
+
+    mod_files: dict[str, list[str]] = defaultdict(list)
+    for mod in all_mods:
+        mod_files[mod["mod_id"]].append(mod["jar"])
+        if not mod["version_resolved"]:
+            blockers.append(
+                f"{mod['mod_id']} in {mod['jar']}: version remains an unresolved "
+                f"mods.toml placeholder ({mod['version']})"
+            )
+
+    duplicates = [
+        {"mod_id": mod_id, "jars": sorted(set(files), key=str.casefold)}
+        for mod_id, files in sorted(mod_files.items())
+        if len(set(files)) > 1
+    ]
+    for duplicate in duplicates:
+        blockers.append(
+            f"duplicate modId {duplicate['mod_id']} appears in "
+            + ", ".join(duplicate["jars"])
+        )
+
+    if unclassified:
+        blockers.append(
+            "one or more JARs could not be classified from Forge mods.toml metadata"
+        )
+
+    runtime, log_error = read_runtime_log(latest_log)
+    if log_error:
+        blockers.append(log_error)
+    if runtime["minecraft_version"] and runtime["minecraft_version"] != TARGET_MINECRAFT:
+        blockers.append(
+            f"runtime Minecraft is {runtime['minecraft_version']}; "
+            f"project target is {TARGET_MINECRAFT}"
+        )
+
+    blockers = sorted(set(blockers))
+    return {
+        "schema_version": 1,
+        "captured_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "target": {
+            "minecraft_version": TARGET_MINECRAFT,
+            "loader": "Forge",
+        },
+        "runtime": runtime,
+        "inventory": {
+            "mods_directory_present": mods_dir.is_dir(),
+            "jar_count": len(jar_paths),
+            "classified_jar_count": len(jar_records),
+            "classified_mod_count": len(all_mods),
+            "mods": all_mods,
+            "unclassified_jars": sorted(unclassified, key=lambda item: item["jar"].casefold()),
+            "duplicate_mod_ids": duplicates,
+        },
+        "acceptance": {
+            "runtime_fingerprint": "complete" if not log_error else "pending",
+            "gameplay": "not_assessed",
+            "release_import": "not_assessed",
+        },
+        "status": "complete" if not blockers else "blocked",
+        "blockers": blockers,
+        "evidence_scope": (
+            "Installed JAR provenance and Forge startup fingerprint only. "
+            "This report does not establish recipe correctness, quest behavior, "
+            "multiplayer behavior, schematic commissioning, performance, or release readiness."
+        ),
+    }
+
+
+def write_report(report: dict[str, Any], output: Path) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = output.with_name(output.name + ".tmp")
+    temporary.write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(output)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Fingerprint an existing Forge 1.20.1 instance; never launch or modify it."
+    )
+    parser.add_argument(
+        "--instance-dir",
+        type=Path,
+        help="Minecraft instance root; reads mods/ and logs/latest.log beneath it",
+    )
+    parser.add_argument("--mods-dir", type=Path, help="Explicit installed mods directory")
+    parser.add_argument("--latest-log", type=Path, help="Explicit Forge logs/latest.log path")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Write JSON evidence to this path (stdout is used when omitted)",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.instance_dir is not None:
+        mods_dir = args.mods_dir or (args.instance_dir / "mods")
+        latest_log = args.latest_log or (args.instance_dir / "logs" / "latest.log")
+    else:
+        mods_dir = args.mods_dir or Path("mods")
+        latest_log = args.latest_log or (mods_dir.parent / "logs" / "latest.log")
+
+    report = collect_report(mods_dir, latest_log)
+    if args.output:
+        write_report(report, args.output)
+        print(f"Runtime inventory: {report['status']} ({args.output})")
+    else:
+        print(json.dumps(report, indent=2, sort_keys=True))
+
+    for blocker in report["blockers"]:
+        print(f"BLOCKED: {blocker}", file=sys.stderr)
+    return 0 if report["status"] == "complete" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
