@@ -289,3 +289,14 @@ Follow-up PR #2 head `bf9b7fa397419ecf04f5915cc8573b15dda23ca7` passed all three
 - Security and Code Review: run `47310385120` — success, including Semgrep and CodeQL for Actions, JavaScript/TypeScript, Python and Rust.
 
 The runtime collector enforces the declared Minecraft 1.20.1 / Forge 47.3.0 target and records exact installed JAR provenance. This is tool verification only. No actual launcher inventory, gameplay test, schematic commissioning, FTB Quests Edit Mode review, multiplayer test, release import, or host benchmark was performed.
+
+
+## Runtime evidence pipeline — final PR #2 validation
+
+Code head `0c03b551a871a441d075cdc926fb582d1141e045` passed all three PR workflows on 2026-12-04:
+
+- Full Static Audit: run `47312999915` — success. Rust formatting, Meta-Chain cargo check/Clippy/tests and read-only audit, Python runtime inventory tests, offline validator, native kernel, Biome 2.6.10 and Taplo all passed.
+- Windows Tooling Tests: run `47312999806` — success. The 34 Python inventory tests ran through the shared Python 3.11+ runner on Windows PowerShell 5.1; the local audit runner parsed; GPU guard and sync rollback tests passed.
+- Security and Code Review: run `47313000008` — success. Semgrep and CodeQL for Actions, JavaScript/TypeScript, Python and Rust passed.
+
+The tool now checks mandatory dependency presence by selected physical side, records missing optional dependencies without blocking, validates dependency metadata types/enums, resolves the Forge version token only from the main manifest section, and uses unique atomic report files. This verifies the collector only. No real launcher inventory, Forge gameplay acceptance, FTB Quests Edit Mode review, schematic commissioning, multiplayer test, release import, or host benchmark was performed.
