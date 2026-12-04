@@ -158,6 +158,23 @@ side = "SERVER"
             "server_helper",
         )
 
+    def test_invalid_dependency_id_is_rejected(self) -> None:
+        self.mods.mkdir()
+        mods_toml = CREATE_MODS_TOML + """
+[[dependencies.create]]
+modId = "Invalid-Dependency"
+mandatory = true
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+"""
+        write_jar(self.mods / "create.jar", mods_toml)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("invalid or missing modId" in item for item in report["blockers"]))
+
     def test_dependency_metadata_requires_boolean_mandatory(self) -> None:
         self.mods.mkdir()
         mods_toml = CREATE_MODS_TOML + """
