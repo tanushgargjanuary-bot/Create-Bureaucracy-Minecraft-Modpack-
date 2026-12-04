@@ -29,7 +29,7 @@ The report is written atomically. The process exits with code 0 only when the in
 - The Forge and Minecraft versions printed in `logs/latest.log`.
 - Every direct `.jar` file in the supplied `mods/` directory.
 - SHA-256 of each JAR's exact bytes.
-- Every declared `modId`, version, display name, loader range, manifest version attributes, and dependency version range in `META-INF/mods.toml`.
+- Every declared `modId`, version, display name, loader range, manifest version attributes, and dependency version range in `META-INF/mods.toml`. It rejects unresolved placeholders in the mod version, loader range, and dependency ranges.
 - Duplicate mod IDs, unclassified JARs, unresolved versions, missing/empty inventory, unreadable logs, malformed metadata, and Minecraft-version mismatches.
 
 The report records JAR basenames rather than absolute instance paths. It does not include log contents.
@@ -44,7 +44,7 @@ Dependency version ranges are recorded as declared metadata. The tool does not i
 
 ## Fail-closed behavior
 
-The report is blocked when the Forge version is not 47.3.0, the Minecraft version is not 1.20.1, the mods directory is absent or empty, a JAR cannot be read, a JAR lacks exactly one valid `META-INF/mods.toml`, metadata is malformed or oversized, a mod ID is invalid or duplicated, a version placeholder cannot be resolved, the Forge startup fingerprint is missing, or the runtime Minecraft version is not 1.20.1.
+The report is blocked when the Forge version is not 47.3.0, the Minecraft version is not 1.20.1, the mods directory is absent or empty, a JAR cannot be read, a JAR lacks exactly one valid `META-INF/mods.toml`, metadata is malformed or oversized, a mod ID is invalid or duplicated, a mod/loader/dependency version placeholder cannot be resolved, the Forge startup fingerprint is missing, or the runtime Minecraft version is not 1.20.1.
 
 JARs that cannot be classified are not silently ignored. Review those entries against the actual launcher installation before deciding whether they are valid libraries or invalid mod files.
 
