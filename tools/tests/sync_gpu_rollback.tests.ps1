@@ -190,7 +190,7 @@ function Invoke-AdditionalSyncTests {
     $root = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-snapshot-prune-" + [guid]::NewGuid().ToString("N"))
     try {
         $instance = New-TestSyncInstance -Root $root -Label "prune"
-        1..4 | ForEach-Object { New-Snapshot -InstancePath $instance | Out-Null }
+        1..4 | ForEach-Object { New-Snapshot -InstancePath $instance | Out-Null; Start-Sleep -Milliseconds 20 }
         $snapshots = @(Get-SnapshotDirectories -InstancePath $instance)
         Assert-True ($snapshots.Count -eq 3) "Snapshot pruning kept $($snapshots.Count) snapshots instead of 3."
         $additional++
