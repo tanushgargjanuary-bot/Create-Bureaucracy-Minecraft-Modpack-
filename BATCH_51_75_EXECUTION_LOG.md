@@ -158,3 +158,14 @@ The model has nine deterministic tests:
 - unavailable production I/O keeps the system stopped.
 
 The existing Chapter 7 design doc now describes this model and explicitly limits what it proves. The tests validate abstract state transitions only. They do **not** prototype a physical Redstone Link/relay controller, prove an actual chunk loader can be controlled from a separate loaded chunk, verify Create train schedule signals, measure wake latency, or establish MSPT savings. WIP tasks 234/255 remain open for physical circuit build, two-train contention, loaded/unloaded boundary tests and real-server benchmarks.
+
+
+## 10. Follow-up test hardening on 2026-12-04
+
+- **Template-aware NBT scanner:** four added fixtures cover multiline inline-NBT constructors, NBT inside `${...}`, non-executable template text, and multiline `.withNBT(...)` helper calls. The scanner's byte delimiters now use unambiguous hex escapes. Rust formatting passed this code; Meta-Chain QA then reached unit-test compilation and found a separate test-only `Debug` bound in release preflight. `main.rs` now matches the Result explicitly instead of calling `unwrap_err()`.
+- **Train state model:** added a tenth regression test for exclusive single-track reservation. Train 101 owns the block; Train 202 is rejected while occupied and cannot release Train 101's reservation; after Train 101 releases, Train 202 may reserve it. This remains a one-block model, not a route scheduler.
+- **Windows ZIP fixture:** the sync test archive is now assembled with explicit forward-slash ZIP entry names using .NET `ZipArchive`. This preserves the production extractor's rejection of backslash member names while making the fixture portable.
+- **Windows Tooling Tests:** the run on commit `387a17a0a50315e0c0c9bc5c548e9f90e015bc51` passed, including all six mocked GPU Guard scenarios and Nvidium rollback/deployment scenarios. The newer head with the Meta-Chain test-only compile fix is being rechecked.
+- **Current CI head:** `3b0a6b1daf94d9e9527b5008443c19961178142e`. Full Static Audit, Meta-Chain QA, Windows tooling, Windows executable build, native release, disposable generation and security workflows were triggered; confirm their final statuses before considering static QA green.
+
+No Forge runtime task is completed by these test harnesses. The physical multi-train circuit, full route reservation/deadlock logic, chunk-loader API behavior and server benchmarks remain open.
