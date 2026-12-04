@@ -2056,6 +2056,47 @@ fn check_custom_item_localization(repo_root: &Path, registry: &BTreeSet<String>)
     Ok(())
 }
 
+fn check_starting_factory_claim_contract(script: &str) -> ToolResult<()> {
+    const ANCHORS: [(&str, i32, i32); 4] = [
+        ("bureaucracy_factory_chunk_00_claimed", 8, 8),
+        ("bureaucracy_factory_chunk_10_claimed", 24, 8),
+        ("bureaucracy_factory_chunk_01_claimed", 8, 24),
+        ("bureaucracy_factory_chunk_11_claimed", 24, 24),
+    ];
+
+    for (flag, x, z) in ANCHORS {
+        let expected = format!("{{ flag: '{flag}', x: {x}, z: {z} }}");
+        if !script.contains(&expected) {
+            return Err(format!("starting 2x2 claim is missing anchor {flag} at ({x}, {z})").into());
+        }
+    }
+
+    let claim_command =
+        "ftbchunks admin claim_as ' + username + ' 0 ' + chunk.x + ' ' + chunk.z";
+    if script.matches(claim_command).count() != 1 {
+        return Err(
+            "starting claim must use one radius-0 command over the four explicit X/Z anchors".into(),
+        );
+    }
+    if script.contains("ftbchunks admin claim_as ' + username + ' 32") {
+        return Err(
+            "starting claim must not use radius 32: FTB Chunks expands that to a 5x5 chunk square"
+                .into(),
+        );
+    }
+    if !script.contains("bureaucracy_claim_layout_2x2")
+        || !script.contains("bureaucracy_legacy_claim_notice")
+        || !script.contains("bureaucracy_legacy_claim_notice', true")
+        || !script.contains("will not delete existing claims automatically")
+    {
+        return Err(
+            "starting claim must persist its 2x2 layout and warn without deleting legacy claims"
+                .into(),
+        );
+    }
+    Ok(())
+}
+
 fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     let readme = fs::read_to_string(repo_root.join("README.md"))?;
     let wip = fs::read_to_string(repo_root.join("WIP.md"))?;
@@ -2067,6 +2108,7 @@ fn check_documentation_coherence(repo_root: &Path) -> ToolResult<()> {
     let sync_engine = fs::read_to_string(repo_root.join("tools/sync_pack.ps1"))?;
     let offline_validator = fs::read_to_string(repo_root.join("tools/validator/src/main.rs"))?;
     let starter = fs::read_to_string(repo_root.join("kubejs/server_scripts/auto_setup.js"))?;
+    check_starting_factory_claim_contract(&starter)?;
     let manifest: serde_json::Value = serde_json::from_str(&fs::read_to_string(
         repo_root.join("config/bureaucracy/recipes_manifest.json"),
     )?)?;
@@ -2225,6 +2267,7 @@ mod tests {
     use super::{
         check_chapter_four_to_six_key_task_contract, check_chapter_two_agriculture_contract,
         check_corporate_quest_contract, check_late_chapter_processing_contract,
+        check_starting_factory_claim_contract,
     };
     use std::path::Path;
 
@@ -2237,6 +2280,22 @@ mod tests {
 
     fn canonical_quests() -> &'static str {
         include_str!("../../../config/bureaucracy/Quests.md")
+    }
+
+    #[test]
+    fn starting_factory_claim_has_exactly_four_one_chunk_anchors() {
+        let script = include_str!("../../../kubejs/server_scripts/auto_setup.js");
+        assert!(check_starting_factory_claim_contract(script).is_ok());
+    }
+
+    #[test]
+    fn starting_factory_claim_rejects_the_old_25_chunk_radius() {
+        let script = include_str!("../../../kubejs/server_scripts/auto_setup.js");
+        let old_radius = script.replace(
+            "ftbchunks admin claim_as ' + username + ' 0 ' + chunk.x + ' ' + chunk.z",
+            "ftbchunks admin claim_as ' + username + ' 32",
+        );
+        assert!(check_starting_factory_claim_contract(&old_radius).is_err());
     }
 
     #[test]
