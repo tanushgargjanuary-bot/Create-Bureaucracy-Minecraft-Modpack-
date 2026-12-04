@@ -143,3 +143,6 @@ Release-packager hardening: `tools/meta_chain/src/release.rs` now validates Modr
 
  
 Release-mode ordering was hardened: `--release` now resolves and hashes the explicit/discovered non-empty `mods/` inventory before any Meta-Chain generator writes generated outputs, then passes the prevalidated inventory into packaging. Two `main.rs` tests cover missing-inventory fail-before-mutation and successful non-empty JAR preflight. See C-052 in `COHESION_AUDIT_REPORT.md`.
+
+
+Smart Sync archive security: replaced `.NET ExtractToDirectory` with `Expand-SafeArchive` in `tools/sync_pack.ps1`. It rejects traversal/absolute/drive/backslash paths, Windows-invalid/reserved path segments, duplicate/case-colliding names and symlink entries, enforces 512 MiB per-file / 1 GiB total expanded limits, and requires one repository root. This executes before save backup/snapshot/deployment copying. Windows PowerShell 5.1 CI passed nine synthetic ZIP archive scenarios; see `SMART_SYNC_ARCHIVE_SECURITY.md`. Interactive UI and credentialed GitHub access remain open.
