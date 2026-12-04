@@ -8,6 +8,231 @@ if (-not (Test-Path -LiteralPath $syncScript -PathType Leaf)) {
 # Dot-sourcing imports rollback functions without starting network/UI work.
 . $syncScript
 
+
+$script:TestArchivePath = $null
+$script:TestNetworkCalls = 0
+$script:InjectCopyFailure = $false
+$script:DeployCopyCount = 0
+
+# Replace network and host-sensitive side effects with deterministic fixtures.
+function Invoke-GitHubRequest {
+    param([string]$Uri,[string]$OutFile)
+    $script:TestNetworkCalls++
+    if (-not $OutFile) { throw "Unexpected network metadata request in a local deployment test." }
+    if (-not $script:TestArchivePath -or -not (Test-Path -LiteralPath $script:TestArchivePath -PathType Leaf)) {
+        throw "Test archive was not prepared."
+    }
+    Copy-Item -LiteralPath $script:TestArchivePath -Destination $OutFile -Force
+}
+function New-SaveBackup { param([string]$InstancePath) }
+function Invoke-GpuGuard { param([string]$InstancePath) }
+function Copy-DeploymentRoot {
+    param([string]$Source,[string]$Destination)
+    $script:DeployCopyCount++
+    if ($script:InjectCopyFailure -and $script:DeployCopyCount -eq 2) {
+        throw "Injected deployment copy failure."
+    }
+    if (-not (Test-Path -LiteralPath $Destination -PathType Container)) {
+        New-Item -ItemType Directory -Path $Destination -Force | Out-Null
+    }
+    Get-ChildItem -LiteralPath $Source -Force | Copy-Item -Destination $Destination -Recurse -Force | Out-Null
+}
+
+function New-TestSyncInstance {
+    param([string]$Root,[string]$Label)
+    $instance = Join-Path $Root "instance"
+    New-Item -ItemType Directory -Path $instance -Force | Out-Null
+    foreach ($name in $DeployRoots) {
+        $directory = Join-Path $instance $name
+        New-Item -ItemType Directory -Path $directory -Force | Out-Null
+        Write-TestFile -Path (Join-Path $directory "version.txt") -Value "before-$Label-$name"
+    }
+    New-Item -ItemType Directory -Path (Join-Path $instance "mods") -Force | Out-Null
+    $script:StatePath = Join-Path $instance ".bureaucracy_sync_state.json"
+    $state = @{
+        instance_dir = $instance
+        last_sha = "old-$Label-sha"
+        branch = "stable"
+    }
+    [System.IO.File]::WriteAllText($script:StatePath, ($state | ConvertTo-Json -Depth 4))
+    return $instance
+}
+
+function New-TestSyncArchive {
+    param([string]$Root)
+    $stage = Join-Path $Root "archive-stage"
+    $repoRoot = Join-Path $stage "test-repository"
+    foreach ($name in $DeployRoots) {
+        $directory = Join-Path $repoRoot $name
+        New-Item -ItemType Directory -Path $directory -Force | Out-Null
+        Write-TestFile -Path (Join-Path $directory "version.txt") -Value "after-$name"
+    }
+    $questRoot = Join-Path $repoRoot "config\ftbquests\quests"
+    New-Item -ItemType Directory -Path $questRoot -Force | Out-Null
+    Write-TestFile -Path (Join-Path $questRoot "test.snbt") -Value '{id: "0123456789ABCDEF"}'
+    $serverScripts = Join-Path $repoRoot "kubejs\server_scripts"
+    New-Item -ItemType Directory -Path $serverScripts -Force | Out-Null
+    Write-TestFile -Path (Join-Path $serverScripts "sync_test.js") -Value "// no forbidden gameplay hooks"
+    $archive = Join-Path $Root "repository.zip"
+    [System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $archive)
+    return $archive
+}
+
+function Invoke-AdditionalSyncTests {
+    $additional = 0
+
+    # All five launcher roots are resolved from the supplied base path.
+    $root = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-launcher-roots-" + [guid]::NewGuid().ToString("N"))
+    try {
+        $relativeRoots = @(
+            "curseforge\minecraft\Instances",
+            "PrismLauncher\instances",
+            "ModrinthApp\profiles",
+            "MultiMC\instances",
+            "ATLauncher\instances"
+        )
+        foreach ($relative in $relativeRoots) {
+            New-Item -ItemType Directory -Path (Join-Path $root $relative) -Force | Out-Null
+        }
+        $found = @(Get-LauncherRootPaths -BasePaths @($root))
+        Assert-True ($found.Count -eq 5) "Launcher root discovery found $($found.Count) of 5 supported roots."
+        foreach ($relative in $relativeRoots) {
+            Assert-True ($found -contains (Join-Path $root $relative)) "Launcher root is missing: $relative"
+        }
+        $additional++
+    } finally {
+        if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+
+    # Saved instance path is preferred when it is still a valid Minecraft instance.
+    $root = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-saved-instance-" + [guid]::NewGuid().ToString("N"))
+    try {
+        $instance = Join-Path $root "saved-instance"
+        New-Item -ItemType Directory -Path (Join-Path $instance "mods") -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $instance "config") -Force | Out-Null
+        $script:StatePath = Join-Path $root "state.json"
+        $state = [pscustomobject]@{ instance_dir = $instance }
+        $resolved = Resolve-InstanceDir -ExplicitPath $null -State $state
+        Assert-True ($resolved -eq [System.IO.Path]::GetFullPath($instance)) "Saved instance path was not selected."
+        $additional++
+    } finally {
+        if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+
+    # The same-SHA fast path is bypassed only when Force is set.
+    Assert-True (Test-SyncFastPath -CurrentSha "same-sha" -LatestSha "same-sha") "Same-SHA path should skip deployment."
+    Assert-True (-not (Test-SyncFastPath -CurrentSha "same-sha" -LatestSha "same-sha" -Force)) "Force must bypass the same-SHA fast path."
+    Assert-True (-not (Test-SyncFastPath -CurrentSha "old-sha" -LatestSha "new-sha")) "Different SHAs must deploy."
+    $additional++
+
+    # Successful deploy writes the new state; manual rollback restores the old
+    # snapshot without invoking the GitHub request seam.
+    $root = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-deploy-success-" + [guid]::NewGuid().ToString("N"))
+    try {
+        $instance = New-TestSyncInstance -Root $root -Label "success"
+        $script:TestArchivePath = New-TestSyncArchive -Root $root
+        $script:DeployCopyCount = 0
+        $script:InjectCopyFailure = $false
+        Invoke-Deployment -InstancePath $instance -TargetBranch "test-branch" -CommitSha "new-success-sha"
+
+        foreach ($name in $DeployRoots) {
+            $actual = Get-Content -LiteralPath (Join-Path $instance "$name\version.txt") -Raw
+            Assert-True ($actual -eq "after-$name") "Successful deploy did not publish $name."
+        }
+        $newState = Get-Content -LiteralPath $script:StatePath -Raw | ConvertFrom-Json
+        Assert-True ($newState.last_sha -eq "new-success-sha") "Successful deploy did not update SHA."
+        Assert-True ($newState.branch -eq "test-branch") "Successful deploy did not update branch."
+
+        Write-TestFile -Path (Join-Path $instance "config\version.txt") -Value "mutated-after-deploy"
+        $networkBeforeRollback = $script:TestNetworkCalls
+        Invoke-ManualRollback -InstancePath $instance
+        Assert-True ($script:TestNetworkCalls -eq $networkBeforeRollback) "Manual rollback unexpectedly called GitHub."
+        $restored = Get-Content -LiteralPath (Join-Path $instance "config\version.txt") -Raw
+        Assert-True ($restored -eq "before-success-config") "Manual rollback did not restore config."
+        $restoredState = Get-Content -LiteralPath $script:StatePath -Raw | ConvertFrom-Json
+        Assert-True ($restoredState.last_sha -eq "old-success-sha") "Manual rollback did not restore previous SHA."
+        $additional++
+    } finally {
+        $script:InjectCopyFailure = $false
+        if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+
+    # A copy failure after the first root has been written triggers automatic
+    # rollback and restores every previously existing deployment root.
+    $root = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-deploy-failure-" + [guid]::NewGuid().ToString("N"))
+    try {
+        $instance = New-TestSyncInstance -Root $root -Label "failure"
+        $script:TestArchivePath = New-TestSyncArchive -Root $root
+        $script:DeployCopyCount = 0
+        $script:InjectCopyFailure = $true
+        $failed = $false
+        try {
+            Invoke-Deployment -InstancePath $instance -TargetBranch "test-branch" -CommitSha "never-commit-sha"
+        } catch {
+            if ($_.Exception.Message -match "Injected deployment copy failure") { $failed = $true }
+            else { throw }
+        }
+        Assert-True $failed "Injected copy failure did not abort deployment."
+        $script:InjectCopyFailure = $false
+        foreach ($name in $DeployRoots) {
+            $actual = Get-Content -LiteralPath (Join-Path $instance "$name\version.txt") -Raw
+            Assert-True ($actual -eq "before-failure-$name") "Automatic rollback did not restore $name."
+        }
+        $restoredState = Get-Content -LiteralPath $script:StatePath -Raw | ConvertFrom-Json
+        Assert-True ($restoredState.last_sha -eq "old-failure-sha") "Automatic rollback did not restore SHA."
+        $additional++
+    } finally {
+        $script:InjectCopyFailure = $false
+        if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+
+    # New-Snapshot retains only the newest three snapshots.
+    $root = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-snapshot-prune-" + [guid]::NewGuid().ToString("N"))
+    try {
+        $instance = New-TestSyncInstance -Root $root -Label "prune"
+        1..4 | ForEach-Object { New-Snapshot -InstancePath $instance | Out-Null }
+        $snapshots = @(Get-SnapshotDirectories -InstancePath $instance)
+        Assert-True ($snapshots.Count -eq 3) "Snapshot pruning kept $($snapshots.Count) snapshots instead of 3."
+        $additional++
+    } finally {
+        if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+
+    # Rollback removes deployment roots that did not exist before the sync.
+    $root = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-absent-roots-" + [guid]::NewGuid().ToString("N"))
+    try {
+        $instance = Join-Path $root "instance"
+        New-Item -ItemType Directory -Path (Join-Path $instance "config") -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $instance "kubejs") -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $instance "mods") -Force | Out-Null
+        Write-TestFile -Path (Join-Path $instance "config\before.txt") -Value "before"
+        $snapshot = Join-Path $instance ".bureaucracy_rollback\20261204_010101"
+        New-Item -ItemType Directory -Path (Join-Path $snapshot "config") -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $snapshot "kubejs") -Force | Out-Null
+        Write-TestFile -Path (Join-Path $snapshot "config\before.txt") -Value "snapshot"
+        $metadata = @{
+            created_utc = [DateTime]::UtcNow.ToString("o")
+            existing_roots = @("config", "kubejs")
+            gpu_original_names = @()
+            previous_last_sha = "old-absent-sha"
+            previous_branch = "stable"
+        }
+        [System.IO.File]::WriteAllText((Join-Path $snapshot "snapshot_state.json"), ($metadata | ConvertTo-Json -Depth 4))
+        New-Item -ItemType Directory -Path (Join-Path $instance "resourcepacks") -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $instance "schematics") -Force | Out-Null
+        $script:StatePath = Join-Path $instance ".bureaucracy_sync_state.json"
+        Invoke-ManualRollback -InstancePath $instance
+        Assert-True (Test-Path -LiteralPath (Join-Path $instance "config\before.txt")) "Existing config root was not restored."
+        Assert-True (-not (Test-Path -LiteralPath (Join-Path $instance "resourcepacks"))) "Rollback created a resourcepacks directory that did not exist before sync."
+        Assert-True (-not (Test-Path -LiteralPath (Join-Path $instance "schematics"))) "Rollback created a schematics directory that did not exist before sync."
+        $additional++
+    } finally {
+        if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+
+    return $additional
+}
+
 function Assert-True {
     param([bool]$Condition, [string]$Message)
     if (-not $Condition) { throw $Message }
@@ -113,7 +338,9 @@ try {
     Invoke-RollbackScenario -Label "untracked optional jar is left untouched" -OriginalNames @() -CurrentGpuFiles @{ "nvidium-new.jar" = "new-user-file" } -ExpectedGpuFiles @{ "nvidium-new.jar" = "new-user-file" }
     $scenarioCount++
 
+    $additionalCount = Invoke-AdditionalSyncTests
     Write-Output "Sync Nvidium rollback tests passed: $scenarioCount isolated scenarios."
+    Write-Output "Sync deployment tests passed: $additionalCount deterministic scenarios."
 } finally {
     Remove-Variable -Name StatePath -Scope Script -ErrorAction SilentlyContinue
 }
