@@ -178,10 +178,10 @@ fn resolve_modrinth_files(mods: &[LocalMod]) -> ToolResult<HashMap<String, Value
 
 fn index_remote_files(payload: &Value) -> ToolResult<HashMap<String, Value>> {
     let versions = payload
-        .as_array()
-        .ok_or("Modrinth /version_files response was not a JSON array")?;
+        .as_object()
+        .ok_or("Modrinth /version_files response was not a JSON object")?;
     let mut by_hash = HashMap::new();
-    for version in versions {
+    for version in versions.values() {
         let Some(files) = version.get("files").and_then(Value::as_array) else {
             continue;
         };
@@ -671,16 +671,29 @@ mod tests {
 
     #[test]
     fn indexes_modrinth_version_files_by_case_insensitive_sha512() {
-        let payload = json!([{
-            "files": [{
-                "filename": "example-mod.jar",
-                "hashes": { "sha512": "ABCD1234" },
-                "url": "https://cdn.modrinth.com/example-mod.jar",
-                "size": 1234
-            }]
-        }]);
+        let payload = json!({
+            "requested-sha512": {
+                "files": [{
+                    "filename": "example-mod.jar",
+                    "hashes": { "sha512": "ABCD1234" },
+                    "url": "https://cdn.modrinth.com/example-mod.jar",
+                    "size": 1234
+                }]
+            }
+        });
         let indexed = index_remote_files(&payload).unwrap();
         assert_eq!(indexed["abcd1234"]["filename"], "example-mod.jar");
         assert_eq!(indexed["abcd1234"]["size"], 1234);
+    }
+
+    #[test]
+    fn empty_modrinth_hash_response_is_a_valid_empty_object() {
+        let indexed = index_remote_files(&json!({})).unwrap();
+        assert!(indexed.is_empty());
+    }
+
+    #[test]
+    fn non_object_modrinth_hash_response_is_rejected() {
+        assert!(index_remote_files(&json!([])).is_err());
     }
 }
