@@ -42,34 +42,62 @@ jobs:
       - name: Run all generators on disposable checkout
         run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --generate
 
-      - name: Capture generated diff and visual-review files
+      - name: Capture generated diff and compact review inputs
         if: always()
         shell: bash
         run: |
           set -euo pipefail
           review="$RUNNER_TEMP/meta-chain-review"
-          mkdir -p "$review/changed-tree"
+          mkdir -p "$review/changed-text" "$review/changed-images"
           git add -N --all
           git diff --check
           git status --short > "$review/status.txt"
           git diff --name-only > "$review/changed-files.txt"
           git diff --stat > "$review/diffstat.txt"
-          git diff --binary > "$review/generated-changes.patch"
+          git diff --numstat > "$review/numstat.txt"
 
+          # Keep the human-review artifact bounded. Text diffs are preserved;
+          # large binaries are inventoried, not duplicated into the ZIP.
+          git diff --no-ext-diff --unified=3 -- \
+            . ':(exclude)**/*.png' ':(exclude)**/*.nbt' \
+            ':(exclude)**/*.webp' ':(exclude)**/*.zip' \
+            > "$review/generated-text-changes.patch"
+
+          : > "$review/binary-inventory.tsv"
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
-            if [[ -f "$file" ]]; then
-              mkdir -p "$review/changed-tree/$(dirname "$file")"
-              cp "$file" "$review/changed-tree/$file"
-            fi
+            [[ -f "$file" ]] || continue
+            case "$file" in
+              *.png|*.nbt|*.webp|*.zip)
+                bytes=$(wc -c < "$file" | tr -d ' ')
+                printf '%s\t%s\n' "$bytes" "$file" >> "$review/binary-inventory.tsv"
+                if [[ "$file" == *.png && "$bytes" -le 524288 ]]; then
+                  mkdir -p "$review/changed-images/$(dirname "$file")"
+                  cp "$file" "$review/changed-images/$file"
+                fi
+                ;;
+              *.js|*.json|*.md|*.snbt|*.mcmeta|*.toml|*.ps1|*.properties|*.yml|*.yaml|*.txt|*.rs)
+                bytes=$(wc -c < "$file" | tr -d ' ')
+                if [[ "$bytes" -le 2097152 ]]; then
+                  mkdir -p "$review/changed-text/$(dirname "$file")"
+                  cp "$file" "$review/changed-text/$file"
+                fi
+                ;;
+            esac
           done < "$review/changed-files.txt"
 
-          if [[ -d build/meta_chain/snbt_minified ]]; then
-            cp -R build/meta_chain/snbt_minified "$review/snbt-minified-previews"
-          fi
           if [[ -f kubejs/server_scripts/generated_recipe_lut.js ]]; then
             mkdir -p "$review/generated-helpers"
             cp kubejs/server_scripts/generated_recipe_lut.js "$review/generated-helpers/"
+          fi
+
+          if [[ -d build/meta_chain/snbt_minified ]]; then
+            preview_bytes=$(du -sb build/meta_chain/snbt_minified | cut -f1)
+            if [[ "$preview_bytes" -le 33554432 ]]; then
+              cp -R build/meta_chain/snbt_minified "$review/snbt-minified-previews"
+            else
+              echo "SNBT minified previews omitted from compact artifact: $preview_bytes bytes (>32 MiB)." > "$review/snbt-preview-omitted.txt"
+            fi
           fi
 
           {
@@ -77,13 +105,20 @@ jobs:
             echo
             echo "Generated on an ephemeral GitHub Actions checkout. No generated file is committed or applied to the PR by this workflow."
             echo
+            echo "## Artifact policy"
+            echo "- Text diffs and changed text files are included."
+            echo "- PNG files up to 512 KiB are included for visual inspection."
+            echo "- Larger PNGs, structural NBT and other binaries are listed in binary-inventory.tsv to avoid a multi-hundred-megabyte duplicate artifact."
+            echo "- The original workflow checkout remains disposable; do not apply generated output without review."
+            echo
             echo "## Diff summary"
             cat "$review/diffstat.txt"
             echo
             echo "## Review requirements"
-            echo "- Inspect PNG outputs at native size and verify nearest-neighbour scaling and 64px bounds."
+            echo "- Inspect included PNG outputs at native size and verify nearest-neighbour scaling and 64px bounds."
+            echo "- Review binary inventory entries; download selected larger images separately when required."
             echo "- Inspect changed block models for unintended removal of visible/internal faces."
-            echo "- Inspect generated quest SNBT/localization, structural NBT, and integer recipe LUT output."
+            echo "- Inspect generated quest SNBT/localization and integer recipe LUT output."
             echo "- Reject or separately commit generated source changes; this workflow only publishes a review artifact."
             echo
             echo "## Changed paths"
@@ -91,7 +126,7 @@ jobs:
           } > "$review/README.md"
 
           if [[ -s "$review/changed-files.txt" ]]; then
-            echo "::warning::Meta-Chain generated file changes. Inspect the uploaded artifact before accepting generated output."
+            echo "::warning::Meta-Chain generated file changes. Inspect the compact review artifact before accepting generated output."
           else
             echo "No generated source-tree drift detected."
           fi
