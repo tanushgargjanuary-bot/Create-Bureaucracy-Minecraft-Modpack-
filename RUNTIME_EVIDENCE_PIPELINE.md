@@ -13,13 +13,13 @@ Requires Python 3.11 or newer.
 From the repository root:
 
 ~~~powershell
-python tools/runtime_inventory.py --instance-dir "D:\Games\CurseForge\Instances\Create Bureaucracy" --output runtime-evidence.json
+python tools/runtime_inventory.py --instance-dir "D:\Games\CurseForge\Instances\Create Bureaucracy" --side client --output runtime-evidence.json
 ~~~
 
 Or provide both paths explicitly:
 
 ~~~powershell
-python tools/runtime_inventory.py --mods-dir "D:\Games\MyInstance\mods" --latest-log "D:\Games\MyInstance\logs\latest.log" --output runtime-evidence.json
+python tools/runtime_inventory.py --mods-dir "D:\Games\MyInstance\mods" --latest-log "D:\Games\MyInstance\logs\latest.log" --side server --output runtime-evidence.json
 ~~~
 
 The report is written atomically. The process exits with code 0 only when the inventory is classifiable and the Forge startup fingerprint identifies Minecraft 1.20.1 on Forge 47.3.0, the pack's declared release target. It writes a blocked report and exits with code 2 when evidence is missing, ambiguous, or does not match either target version. Do not suppress that exit code in automation.
@@ -29,7 +29,8 @@ The report is written atomically. The process exits with code 0 only when the in
 - The Forge and Minecraft versions printed in `logs/latest.log`.
 - Every direct `.jar` file in the supplied `mods/` directory.
 - SHA-256 of each JAR's exact bytes.
-- Every declared `modId`, version, display name, loader range, manifest version attributes, and dependency version range in `META-INF/mods.toml`. It rejects unresolved placeholders in the mod version, loader range, and dependency ranges.
+- Every declared `modId`, version, display name, loader range, manifest version attributes, and dependency declaration in `META-INF/mods.toml`.
+- Missing mandatory dependencies are checked for the requested physical side (`client` by default; use `--side server` for a dedicated server). Missing optional dependencies are recorded but do not block the inventory. Forge and Minecraft are treated as present only when their runtime fingerprint is found. It rejects unresolved placeholders in the mod version, loader range, and dependency ranges.
 - Duplicate mod IDs, unclassified JARs, unresolved versions, missing/empty inventory, unreadable logs, malformed metadata, and Minecraft-version mismatches.
 
 The report records JAR basenames rather than absolute instance paths. It does not include log contents.
@@ -40,7 +41,7 @@ The official Forge 1.20.1 `modId` grammar is `^[a-z][a-z0-9_]{1,63}$`: lowercase
 
 Forge's standard `file.jarVersion` token is resolved from `Implementation-Version` in `META-INF/MANIFEST.MF`. The collector resolves only that documented token, and blocks if the manifest attribute is absent or unresolved.
 
-Dependency version ranges are recorded as declared metadata. The tool does not implement Maven range evaluation or claim every mod is compatible with every other mod. A declared range is not proof of a successful load.
+Dependency version ranges are recorded verbatim as declared metadata. The tool checks mandatory dependency presence and physical-side applicability, but does not implement Maven version-range evaluation or claim every mod is compatible with every other mod. A declared range is not proof of a successful load.
 
 ## Fail-closed behavior
 
