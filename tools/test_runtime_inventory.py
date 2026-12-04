@@ -101,7 +101,11 @@ class RuntimeInventoryTests(unittest.TestCase):
         report = collect_report(self.mods, self.log)
         self.assertEqual(report["status"], "complete")
         self.assertEqual(report["inventory"]["embedded_jar_count"], 1)
-        self.assertEqual({item["mod_id"] for item in report["inventory"]["mods"]}, {"create", "embedded_lib"})
+        self.assertEqual({item["mod_id"] for item in report["inventory"]["mods"]}, {"create"})
+        self.assertEqual(
+            {item["mod_id"] for item in report["inventory"]["embedded_mod_candidates"]},
+            {"embedded_lib"},
+        )
         self.assertEqual(report["inventory"]["embedded_jars"][0]["jarjar"]["artifact"], "embedded-lib")
 
     def test_nested_library_without_mods_toml_is_valid(self) -> None:
@@ -266,6 +270,43 @@ version = "1.0"
         self.assertEqual(report["inventory"]["jar_count"], 2)
         self.assertEqual(report["inventory"]["embedded_jar_count"], 0)
 
+
+    def test_embedded_mod_candidate_is_not_misreported_as_confirmed_loaded(self) -> None:
+        self.mods.mkdir()
+        parent_toml = CREATE_MODS_TOML + """
+[[dependencies.create]]
+modId = "embedded_lib"
+mandatory = true
+versionRange = "[1.0,2.0)"
+ordering = "NONE"
+side = "BOTH"
+"""
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            embedded_toml = CREATE_MODS_TOML.replace('modId = "create"', 'modId = "embedded_lib"')
+            embedded_toml = embedded_toml.replace('version = "6.0.8"', 'version = "1.5.0"')
+            archive.writestr("META-INF/mods.toml", embedded_toml)
+        outer = self.mods / "outer.jar"
+        with zipfile.ZipFile(outer, "w") as archive:
+            archive.writestr("META-INF/mods.toml", parent_toml)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": [{
+                "identifier":{"group":"org.example","artifact":"embedded-lib"},
+                "version":{"range":"[1.0,2.0)","artifactVersion":"1.5.0"},
+                "path":"META-INF/jarjar/library.jar"}]}))
+            archive.writestr("META-INF/jarjar/library.jar", nested.getvalue())
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "complete")
+        dependency = next(
+            item for item in report["inventory"]["dependencies"]
+            if item["dependency_mod_id"] == "embedded_lib"
+        )
+        self.assertFalse(dependency["present"])
+        self.assertTrue(dependency["embedded_candidate_present"])
+        self.assertEqual(dependency["presence_assessment"], "candidate_only_unresolved")
+        self.assertEqual(report["inventory"]["missing_mandatory_dependencies"], [])
+
     def test_complete_inventory_records_versions_ranges_and_hashes(self) -> None:
         jar = self.mods / "create-6.0.8.jar"
         write_jar(jar)
@@ -292,8 +333,9 @@ version = "1.0"
         self.assertEqual(
             report["inventory"]["dependency_assessment"],
             {
-                "scope": "top_level_and_declared_jarjar_mods_toml",
+                "scope": "top_level_mods_toml_presence_only",
                 "jarjar_inspection": "recursive_bounded",
+                "jarjar_selection": "not_evaluated",
                 "version_range_semantics": "not_evaluated",
             },
         )
