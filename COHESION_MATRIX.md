@@ -1,7 +1,7 @@
 # Repository Cohesion Matrix
 
 **Default branch:** `main`  
-**Current main snapshot:** `9ce25967e9c4238f95c3c6c330dbdc7ffac0613b` (status refresh, 2026-12-04).  
+**Latest audited implementation baseline:** `9ce25967e9c4238f95c3c6c330dbdc7ffac0613b` (2026-12-04); subsequent commits in this audit pass update status documentation only.  
 **Previous cohesion branch:** `cohesion/full-repository-audit`, merged in PR #1.  
 **Purpose:** current status and canonical ownership. This matrix separates source implementation from runtime acceptance.  
 **Previous main snapshot:** `ed52356092d790f651e5afdc500d89e6fb8ea05f` (PR #1 merge). Its four post-merge workflows passed. The seven-workflow PR matrix passed on pre-merge head `e29da4ba5684640a85276d27e78def7098f890b9`; these are historical results.  
