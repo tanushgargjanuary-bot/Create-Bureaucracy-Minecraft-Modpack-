@@ -700,7 +700,8 @@ mod tests {
     fn executable_template_interpolation_is_scanned_for_tick_hooks() {
         let server_scripts = Path::new("kubejs/server_scripts");
         let path = server_scripts.join("template_tick.js");
-        let source = "const value = \`${LevelEvents /* split */ .\\n tick(event => event)}\`;";
+        let source = r#"const value = `${LevelEvents /* split */ . 
+ tick(event => event)}`;"#;
         let mut stats = Stats::default();
 
         validate_javascript_file(&path, source, server_scripts, &mut stats);
