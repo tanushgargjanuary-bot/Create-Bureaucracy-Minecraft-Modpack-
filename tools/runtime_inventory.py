@@ -104,6 +104,15 @@ def inspect_jar(path: Path) -> dict[str, Any]:
     except (zipfile.BadZipFile, UnicodeError, tomllib.TOMLDecodeError) as error:
         raise InventoryError(f"cannot read Forge JAR metadata: {error}") from error
 
+    mod_loader = document.get("modLoader")
+    loader_version_range = document.get("loaderVersion")
+    if not isinstance(mod_loader, str) or not mod_loader.strip():
+        raise InventoryError("mods.toml is missing its modLoader")
+    if not isinstance(loader_version_range, str) or not loader_version_range.strip():
+        raise InventoryError("mods.toml is missing its loaderVersion")
+    if UNRESOLVED_VERSION_RE.search(loader_version_range):
+        raise InventoryError("mods.toml has an unresolved loaderVersion placeholder")
+
     declared_mods = document.get("mods")
     if not isinstance(declared_mods, list) or not declared_mods:
         raise InventoryError("mods.toml has no non-empty [[mods]] entries")
@@ -138,6 +147,10 @@ def inspect_jar(path: Path) -> dict[str, Any]:
             if version_range is not None and not isinstance(version_range, str):
                 raise InventoryError(
                     f"{mod_id}: dependency {dependency_id} has a non-string versionRange"
+                )
+            if isinstance(version_range, str) and UNRESOLVED_VERSION_RE.search(version_range):
+                raise InventoryError(
+                    f"{mod_id}: dependency {dependency_id} has an unresolved versionRange placeholder"
                 )
             dependencies.append(
                 {
@@ -174,8 +187,8 @@ def inspect_jar(path: Path) -> dict[str, Any]:
                 "version_source": version_source,
                 "display_name": declared.get("displayName"),
                 "description": declared.get("description"),
-                "mod_loader": document.get("modLoader"),
-                "loader_version_range": document.get("loaderVersion"),
+                "mod_loader": mod_loader,
+                "loader_version_range": loader_version_range,
                 "manifest_implementation_version": manifest.get("implementation-version"),
                 "manifest_specification_version": manifest.get("specification-version"),
                 "dependencies": sorted(
