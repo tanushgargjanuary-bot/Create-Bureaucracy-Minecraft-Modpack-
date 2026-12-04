@@ -663,7 +663,10 @@ mod tests {
             &mut stats,
         );
 
-        assert!(stats.errors > 0, "a ']' / '}' mismatch must fail validation");
+        assert!(
+            stats.errors > 0,
+            "a ']' / '}' mismatch must fail validation"
+        );
     }
 
     #[test]
@@ -675,7 +678,10 @@ mod tests {
 
         validate_javascript_file(&path, source, server_scripts, &mut stats);
 
-        assert!(stats.errors > 0, "whitespace-separated tick hooks must be detected");
+        assert!(
+            stats.errors > 0,
+            "whitespace-separated tick hooks must be detected"
+        );
     }
 
     #[test]
@@ -706,7 +712,10 @@ mod tests {
 
         validate_javascript_file(&path, source, server_scripts, &mut stats);
 
-        assert!(stats.errors > 0, "executable template interpolation must be scanned");
+        assert!(
+            stats.errors > 0,
+            "executable template interpolation must be scanned"
+        );
     }
 
     #[test]
