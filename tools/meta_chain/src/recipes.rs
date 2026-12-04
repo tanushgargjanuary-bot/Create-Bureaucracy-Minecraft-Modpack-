@@ -324,6 +324,20 @@ fn normalize_manifest_item(value: &str) -> String {
     value.to_owned()
 }
 
+fn pack_lut_key(id_a: i32, id_b: i32, id_c: i32) -> ToolResult<i32> {
+    if !(1..=1023).contains(&id_a)
+        || !(0..=1023).contains(&id_b)
+        || !(0..=1023).contains(&id_c)
+    {
+        return Err("Recipe LUT item IDs must use one required and two optional 10-bit slots".into());
+    }
+    let key = (id_a << 20) | (id_b << 10) | id_c;
+    if key == 0 {
+        return Err("zero is reserved as the empty LUT key".into());
+    }
+    Ok(key)
+}
+
 // The runtime manifest loader remains authoritative for full recipes; this helper intentionally skips inputs beyond the fixed three-slot LUT.
 fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
     let path = repo_root.join("config/bureaucracy/recipes_manifest.json");
@@ -393,10 +407,7 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
         } else {
             *map.get(&inputs[2]).ok_or("missing LUT input C")?
         };
-        let key = (id_a << 20) | (id_b << 10) | id_c;
-        if key == 0 {
-            return Err("zero is reserved as the empty LUT key".into());
-        }
+        let key = pack_lut_key(id_a, id_b, id_c)?;
         let value = *map.get(output).ok_or("missing LUT output")?;
         let mut slot = (key as u32 as usize) % table_size;
         let mut inserted = false;
@@ -427,6 +438,7 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
         values
     ));
     output.push_str("function getO1Recipe(idA, idB = 0, idC = 0) {\n");
+    output.push_str("  if (!Number.isInteger(idA) || idA < 1 || idA > 1023 || !Number.isInteger(idB) || idB < 0 || idB > 1023 || !Number.isInteger(idC) || idC < 0 || idC > 1023) return 0;\n");
     output.push_str("  const key = (idA << 20) | (idB << 10) | idC;\n");
     output.push_str("  let slot = (key >>> 0) % LUT_KEYS.length;\n");
     output.push_str("  for (let probes = 0; probes < LUT_KEYS.length; probes++) {\n");
@@ -475,10 +487,7 @@ fn build_lut() -> ToolResult<String> {
         } else {
             *map.get(inputs[2]).ok_or("missing LUT input C")?
         };
-        let key = (id_a << 20) | (id_b << 10) | id_c;
-        if key == 0 {
-            return Err("zero is reserved as the empty LUT key".into());
-        }
+        let key = pack_lut_key(id_a, id_b, id_c)?;
         let value = *map.get(output).ok_or("missing LUT output")?;
         let mut slot = (key as u32 as usize) % TABLE_SIZE;
         let mut inserted = false;
@@ -508,6 +517,7 @@ fn build_lut() -> ToolResult<String> {
         values
     ));
     output.push_str("function getO1Recipe(idA, idB, idC = 0) {\n");
+    output.push_str("  if (!Number.isInteger(idA) || idA < 1 || idA > 1023 || !Number.isInteger(idB) || idB < 0 || idB > 1023 || !Number.isInteger(idC) || idC < 0 || idC > 1023) return 0;\n");
     output.push_str("  const key = (idA << 20) | (idB << 10) | idC;\n");
     output.push_str("  let slot = (key >>> 0) % LUT_KEYS.length;\n");
     output.push_str("  for (let probes = 0; probes < LUT_KEYS.length; probes++) {\n");
@@ -537,8 +547,18 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{audit_source, build_lut};
+    use super::{audit_source, build_lut, pack_lut_key};
     use std::path::Path;
+
+    #[test]
+    fn recipe_lut_uses_three_bounded_10_bit_item_slots() {
+        assert_eq!(pack_lut_key(1, 0, 0).unwrap(), 1 << 20);
+        assert_eq!(pack_lut_key(1, 2, 3).unwrap(), (1 << 20) | (2 << 10) | 3);
+        assert_eq!(pack_lut_key(1023, 1023, 1023).unwrap(), 0x3fff_ffff);
+        assert!(pack_lut_key(0, 0, 0).is_err());
+        assert!(pack_lut_key(1, 1024, 0).is_err());
+        assert!(pack_lut_key(1, 0, 1024).is_err());
+    }
 
     #[test]
     fn flags_with_nbt_on_bulk_transport_item() {
@@ -627,6 +647,9 @@ mod tests {
         assert!(generated.contains("const LUT_KEYS"));
         assert!(generated.contains("const LUT_VALUES"));
         assert!(!generated.contains("inputKey +"));
+        assert!(generated.contains("idA < 1 || idA > 1023"));
+        assert!(generated.contains("idB < 0 || idB > 1023"));
+        assert!(generated.contains("idC < 0 || idC > 1023"));
     }
 
     #[test]
