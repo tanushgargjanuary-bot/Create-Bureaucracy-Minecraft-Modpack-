@@ -295,8 +295,8 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Document Quick Local Sync (No Git Clone), auto-discovery, -Force, -Rollback, token handling, and protected directories in README.
 - [ ] Run the script under Windows PowerShell 5.1; test saved path, each launcher root, ambiguous picker, public/private GitHub access, same-SHA fast path, and -Force.
 - [ ] Test successful deployment, injected copy failure auto-rollback, manual -Rollback without network, three-snapshot pruning, and absent-before-sync directories.
-- [ ] Add explicit restore/rollback coverage for active and pre-disabled Nvidium filenames. The current GPU guard suite tests safe disable/no-overwrite behavior; it does not yet implement or test a restore command.
-- [ ] Test malformed/mismatched SNBT brackets, comment/string false positives, unauthorized tick-hook detection, and rejection of a tick hook even if a file is named entity_sweeper.js.
+- [x] Add explicit restore/rollback coverage for active and pre-disabled Nvidium filenames. `Restore-NvidiumFilenames` reconciles snapshot names without overwriting collisions; Windows PowerShell 5.1 CI passes five isolated snapshot rollback scenarios.
+- [ ] Complete Full Static Audit for offline-validator fixtures covering malformed/mismatched SNBT brackets, comment/string false positives, whitespace-separated unauthorized tick hooks, executable template interpolation, and the forbidden `entity_sweeper.js` filename. Fixture code is present; the latest Full Static Audit is still running.
 
 
 ## One-Click Sync Executable
@@ -499,14 +499,15 @@ Deferrals and runtime boundaries:
 See `BATCH_51_75_EXECUTION_LOG.md` for the audit trail.
 
 Completed or added source-level work:
-- Expanded the NBT scanner to distinguish inert template-literal text from executable `${...}` expressions; added multiline Item.of and .withNBT fixtures. Rust formatting and unit tests passed in Meta-Chain QA.
-- Refactored the GPU guard for injected/mockable adapter discovery; six Windows PowerShell 5.1 scenarios pass in the dedicated Windows Tooling Tests workflow.
+- Expanded the Meta-Chain NBT scanner to distinguish inert template-literal text from executable `${...}` expressions; added multiline ItemStack construction and helper-call fixtures. Added a bounds-checked 10-bit key packer and generated LUT argument validation; this remains an unused helper pending a live KubeJS consumer.
+- Refactored the GPU guard for injected/mockable adapter discovery; six Windows PowerShell 5.1 scenarios pass. Extracted Nvidium filename reconciliation into snapshot restore and added five Windows rollback scenarios covering active/pre-disabled/both/collision/untracked states plus previous branch/SHA metadata.
 - Fixed the Chapter 6 Storage Charter / Item Vault cycle; aligned Precision Mechanism optional-terminal and cake buffer/delivery quests across canonical Markdown, generated SNBT and localization. The 24-entry Rust task contract checks the updated Chapter 4–6 records and Charter-first dependency.
 - Added `CHAPTER6_CAKE_AND_STORAGE_INTEGRATION.md` and `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md`. These are design/acceptance docs, not runtime sign-off.
+- Expanded the offline validator to mask JavaScript comments, strings and template raw text while scanning executable interpolation; added SNBT bracket, JS false-positive/positive and forbidden-filename fixtures. Full Static Audit still needs to pass before marking this gate complete.
 
 Still open:
 - Manual inspection of the disposable Meta-Chain generated-diff artifact and proof of the LUT contract with a live KubeJS/Create consumer.
 - Runtime-discovered project-specific NBT helper API fixtures, exact mod JAR compatibility and all Forge/FTB Quests/chunk/train/cake/terminal tests.
 - Chapter 7 circuit prototype, wake timing, two-train gridlock and MSPT benchmark.
-- GPU restore/rollback operation is not implemented; the current guard only preserves jars when disabling and refuses to overwrite an existing backup.
+- Full sync deployment/failure-injection/launcher UX and physical-GPU validation remain open; the Nvidium snapshot restore helper and isolated rollback tests are implemented.
 - Host MSPT/1% lows/GC/VRAM and other hardware/JVM benchmarks remain unrun.
