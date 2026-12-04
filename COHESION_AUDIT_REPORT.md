@@ -232,3 +232,10 @@ On implementation/workflow head `a54219daea07428b27e652170520aee1e8a0d744`, Full
 | C-049 | High | Slug-derived FTB Quests IDs intentionally replace prior numeric IDs during generation. Deterministic source IDs do not by themselves migrate progress in an existing world. | Static audit verifies all 227 permanent slug→FNV ID→localization mappings and rejects a slug rename without a matching generated-ID update. Added `FTB_QUEST_ID_MIGRATION.md` with full-world backup, old-ID→slug→new-ID mapping, and duplicate-world acceptance protocol. No converter is claimed; actual save migration remains blocked on inspecting and testing the exact installed FTB Quests save format. |
 
 Chapter 2's source-level Water Wheel/Large Water Wheel/Harvester/Millstone/Plough progression is also documented and guarded by nine canonical→generated→localization checks. Native Create recipe/actor behavior is referenced from the pinned upstream source baseline without duplicate custom recipes. The moving-contraption farm and milling path still needs Forge commissioning.
+
+
+## C-050 — Smart Sync ambiguous launcher selection lacked deterministic coverage
+
+| Severity | Finding | Correction / remaining acceptance |
+|---|---|---|
+| Medium | `Resolve-InstanceDir` ranks launcher candidates and should prompt when multiple candidates share the top score, but the equal-score, unique-score and cancellation branches had no isolated regression tests. | Added three Windows PowerShell 5.1 scenarios with injected candidate lists/recency and a mocked picker: unique best score auto-selects without UI; tied top scores invoke the picker and persist the user's selected path; cancelled selection aborts and does not create/update instance state. Documented in `SMART_SYNC_DISCOVERY_TESTS.md`. Actual WinForms picker rendering/navigation, real GitHub authentication and end-user EXE flow remain manual Windows acceptance. |
