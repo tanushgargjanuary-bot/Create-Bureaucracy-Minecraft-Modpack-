@@ -14,6 +14,7 @@ import re
 import sys
 import tomllib
 import zipfile
+import zlib
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -101,7 +102,14 @@ def inspect_jar(path: Path) -> dict[str, Any]:
         raise InventoryError(
             f"cannot read Forge JAR metadata ({type(error).__name__})"
         ) from error
-    except (zipfile.BadZipFile, UnicodeError, tomllib.TOMLDecodeError) as error:
+    except (
+        zipfile.BadZipFile,
+        zipfile.LargeZipFile,
+        UnicodeError,
+        tomllib.TOMLDecodeError,
+        RuntimeError,
+        zlib.error,
+    ) as error:
         raise InventoryError(f"cannot read Forge JAR metadata: {error}") from error
 
     mod_loader = document.get("modLoader")
@@ -142,8 +150,10 @@ def inspect_jar(path: Path) -> dict[str, Any]:
                 raise InventoryError(f"{mod_id}: malformed dependency entry")
             dependency_id = dependency.get("modId")
             version_range = dependency.get("versionRange")
-            if not isinstance(dependency_id, str) or not dependency_id:
-                raise InventoryError(f"{mod_id}: dependency is missing modId")
+            if not isinstance(dependency_id, str) or not MOD_ID_RE.fullmatch(dependency_id):
+                raise InventoryError(
+                    f"{mod_id}: dependency has invalid or missing modId {dependency_id!r}"
+                )
             if version_range is None:
                 version_range = ""
             if not isinstance(version_range, str):
