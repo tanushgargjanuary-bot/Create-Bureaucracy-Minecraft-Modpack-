@@ -62,7 +62,7 @@ A static audit cannot identify which Forge build and mod JARs are actually insta
 python tools/runtime_inventory.py --instance-dir "D:\Games\CurseForge\Instances\Create Bureaucracy" --output runtime-evidence.json
 ~~~
 
-The collector records the Forge/Minecraft startup fingerprint, each direct mod JAR's SHA-256, declared mod IDs/versions and dependency ranges. It fails closed on missing logs, missing or ambiguous JAR metadata, duplicate IDs, unresolved versions, and a non-1.20.1 runtime. It does not launch or modify Minecraft and does not claim recipe, quest, worker, multiplayer, schematic, performance, or package-import acceptance. See [RUNTIME_EVIDENCE_PIPELINE.md](RUNTIME_EVIDENCE_PIPELINE.md) for its evidence schema and limits. Do not publish a local inventory unless you intend to share the installed mod list.
+The collector records the Forge/Minecraft startup fingerprint, each direct mod JAR's SHA-256, declared mod IDs/versions and dependency ranges. It fails closed on missing logs, missing or ambiguous JAR metadata, invalid/duplicate IDs, unresolved versions, or a runtime other than Minecraft 1.20.1 / Forge 47.3.0. It does not launch or modify Minecraft and does not claim recipe, quest, worker, multiplayer, schematic, performance, or package-import acceptance. See [RUNTIME_EVIDENCE_PIPELINE.md](RUNTIME_EVIDENCE_PIPELINE.md) for its evidence schema and limits. Do not publish a local inventory unless you intend to share the installed mod list.
 
 ## Release Packaging — v1.0.0-rc2
 
