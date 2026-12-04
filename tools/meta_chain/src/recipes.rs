@@ -100,7 +100,7 @@ fn mask_comments(source: &str) -> String {
                 index += 1;
             }
             ScanMode::Code | ScanMode::TemplateExpression(_) => {
-                if bytes[index] == b'\'' {
+                if bytes[index] == b'\x27' {
                     modes.push(ScanMode::SingleQuoted);
                     index += 1;
                     continue;
