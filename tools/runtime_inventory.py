@@ -621,7 +621,7 @@ def collect_report(
         "blockers": blockers,
         "evidence_scope": (
             "Top-level and bounded declared Jar-in-Jar archive provenance plus Forge startup fingerprint. "
-            "Only declared nested archives are inspected; undeclared archives and resolver semantics are not established. Declared version ranges are not evaluated. "
+            "Only declared nested archives are inspected. Embedded mod IDs are candidates until Forge's JarSelector resolution is captured; they are not counted as confirmed installed mods. Undeclared archives, Jar-in-Jar selection and declared version-range semantics are not established. "
             "This report does not establish recipe correctness, quest behavior, "
             "multiplayer behavior, schematic commissioning, performance, or release readiness."
         ),
