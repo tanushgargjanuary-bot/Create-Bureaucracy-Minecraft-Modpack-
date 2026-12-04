@@ -60,6 +60,27 @@ function Select-InstanceWithDialog {
     Save-InstancePath $selected
     return $selected
 }
+function Get-LauncherRootPaths {
+    param([string[]]$BasePaths)
+
+    $relativeRoots = @(
+        "curseforge\minecraft\Instances",
+        "PrismLauncher\instances",
+        "ModrinthApp\profiles",
+        "MultiMC\instances",
+        "ATLauncher\instances"
+    )
+    foreach ($base in ($BasePaths | Select-Object -Unique)) {
+        if ([string]::IsNullOrWhiteSpace($base)) { continue }
+        foreach ($relative in $relativeRoots) {
+            $launcherRoot = Join-Path $base $relative
+            if (Test-Path -LiteralPath $launcherRoot -PathType Container) {
+                Write-Output $launcherRoot
+            }
+        }
+    }
+}
+
 function Get-LauncherCandidates {
     $list = New-Object 'System.Collections.Generic.List[string]'
     $seen = @{}
@@ -102,20 +123,9 @@ function Get-LauncherCandidates {
     if ($env:USERPROFILE) { $basePaths.Add($env:USERPROFILE) }
     if ($env:APPDATA) { $basePaths.Add($env:APPDATA) }
 
-    foreach ($base in ($basePaths | Select-Object -Unique)) {
-        foreach ($relative in @(
-            "curseforge\minecraft\Instances",
-            "PrismLauncher\instances",
-            "ModrinthApp\profiles",
-            "MultiMC\instances",
-            "ATLauncher\instances"
-        )) {
-            $launcherRoot = Join-Path $base $relative
-            if (Test-Path -LiteralPath $launcherRoot -PathType Container) {
-                Get-ChildItem -LiteralPath $launcherRoot -Directory -ErrorAction SilentlyContinue |
-                    ForEach-Object { & $add $_.FullName }
-            }
-        }
+    foreach ($launcherRoot in (Get-LauncherRootPaths -BasePaths @($basePaths | Select-Object -Unique))) {
+        Get-ChildItem -LiteralPath $launcherRoot -Directory -ErrorAction SilentlyContinue |
+            ForEach-Object { & $add $_.FullName }
     }
 
     $minecraft = Join-Path $env:APPDATA ".minecraft"
@@ -472,6 +482,38 @@ function Invoke-GpuGuard {
         }
     }
 }
+function Test-SyncFastPath {
+    param(
+        [string]$CurrentSha,
+        [string]$LatestSha,
+        [switch]$Force
+    )
+    return (-not $Force -and
+        -not [string]::IsNullOrWhiteSpace($CurrentSha) -and
+        -not [string]::IsNullOrWhiteSpace($LatestSha) -and
+        $CurrentSha -eq $LatestSha)
+}
+
+function Invoke-ManualRollback {
+    param([string]$InstancePath)
+    $snapshots = @(Get-SnapshotDirectories $InstancePath)
+    if ($snapshots.Count -eq 0) {
+        throw "No rollback snapshot exists under $(Join-Path $InstancePath $SnapshotRootName)."
+    }
+    Restore-Snapshot -InstancePath $InstancePath -SnapshotPath $snapshots[0].FullName
+}
+
+function Copy-DeploymentRoot {
+    param([string]$Source,[string]$Destination)
+    if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
+        throw "Deployment source directory is missing: $Source"
+    }
+    if (-not (Test-Path -LiteralPath $Destination -PathType Container)) {
+        New-Item -ItemType Directory -Path $Destination -Force | Out-Null
+    }
+    Get-ChildItem -LiteralPath $Source -Force | Copy-Item -Destination $Destination -Recurse -Force | Out-Null
+}
+
 function Invoke-Deployment {
     param([string]$InstancePath,[string]$TargetBranch,[string]$CommitSha)
     $temp=Join-Path $env:TEMP ("bureaucracy_sync_"+[Guid]::NewGuid().ToString("N"))
@@ -492,8 +534,7 @@ function Invoke-Deployment {
         try {
             foreach ($name in $DeployRoots) {
                 $source=Join-Path $repoRoot.FullName $name; $destination=Join-Path $InstancePath $name
-                if (-not (Test-Path -LiteralPath $destination)) { New-Item -ItemType Directory -Path $destination -Force | Out-Null }
-                Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $destination -Recurse -Force | Out-Null
+                Copy-DeploymentRoot -Source $source -Destination $destination
             }
             Invoke-PostSyncValidation $InstancePath
             Invoke-GpuGuard $InstancePath
@@ -521,15 +562,13 @@ try {
     $target=Resolve-InstanceDir -ExplicitPath $InstanceDir -State $state
     Write-Host "Target instance: $target"
     if ($Rollback) {
-        $snapshots=@(Get-SnapshotDirectories $target)
-        if ($snapshots.Count -eq 0) { throw "No rollback snapshot exists under $(Join-Path $target $SnapshotRootName)." }
-        Restore-Snapshot $target $snapshots[0].FullName
+        Invoke-ManualRollback -InstancePath $target
         exit 0
     }
     $script:GitHubToken=Get-GitHubToken
     $latest=Invoke-GitHubRequest -Uri "$ApiRoot/commits/$([Uri]::EscapeDataString($Branch))"
     if (-not $latest.sha) { throw "GitHub returned no commit SHA for branch '$Branch'." }
-    if (-not $Force -and $state -and $state.last_sha -eq $latest.sha) {
+    if (Test-SyncFastPath -CurrentSha ([string]$state.last_sha) -LatestSha ([string]$latest.sha) -Force:$Force) {
         $short=([string]$latest.sha).Substring(0,7)
         Write-Host "Already up to date (SHA: $short). Use -Force to re-apply."
         exit 0
