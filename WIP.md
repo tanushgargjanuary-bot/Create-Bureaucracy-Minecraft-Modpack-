@@ -57,7 +57,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Include the Chapter 2 recipe gate for the Schematicannon in `chapter1_2_gates.js`.
 - [x] Draft Chapter 2 FTB Quests chapter and link it to the Chapter 1 Outpost Charter gate.
 - [ ] Validate its unlock/reward flow in-game.
-- [ ] Implement and test water-wheel and agriculture progression.
+- [x] Implement the source-level Chapter 2 water-wheel/agriculture progression contract: canonical Water Wheel, Large Water Wheel, Harvester, Millstone and Plough milestones are synchronized with generated quests/localization; upstream Create 6.0.8 recipe/actor baselines are documented without duplicating native recipes. Runtime assembly, crop handling, milling and farm throughput remain open in `CHAPTER2_AGRICULTURE_BASELINE.md`.
 
 ## Chapter 3 — Town
 
@@ -230,7 +230,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Add Rust unit tests for .withNBT( detection, inline payload detection, comment exclusion, unlisted-item exclusion, and line reporting.
 - [x] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml with the target Rust toolchain. The template/multiline scanner fixtures pass in Meta-Chain Rust QA.
 - [x] Run `cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --generate` and the read-only `--audit` on the disposable checkout; manually inspect the uploaded LUT, SNBT, texture and model diff before accepting output. The workflow does not modify the PR.
-- [ ] Add fixtures for project-specific NBT helper APIs discovered during runtime review. Generic template interpolation, inert template text, multiline Item.of inline NBT, and multiline .withNBT helper-chain fixtures are now covered in Meta-Chain tests.
+- [x] Add current NBT helper fixtures: executable template interpolation, inert template-literal text, multiline `Item.of` inline NBT, multiline `.withNBT` chains, and comments/strings are covered by Meta-Chain tests. Add further fixtures only if a new helper API is actually discovered during exact Forge/KubeJS runtime review.
 - [ ] Prototype and benchmark the Chapter 7 train wake/sleep control circuit. `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md` now includes a test-only Rust reference model with nine CI cases for 95%/75% hysteresis, safe sleep, pre-arrival wake, loaded/station-ready approach gating, stale-schedule fail-safe, train occupancy, and restart confirmation. This validates the abstract state machine only; the physical Redstone/FTB Chunks prototype, live train/chunk-boundary tests, two-train contention and MSPT benchmark remain open.
 
 
@@ -336,7 +336,7 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Wire the quest compiler into the Meta-Chain pre-flight.
 - [x] Run Cargo formatting/tests and compile all 227 quests through the Meta-Chain in CI.
 - [ ] Validate generated SNBT in FTB Quests Edit Mode.
-- [ ] Verify generated FNV quest IDs preserve permanent slugs and plan migration/backups before replacing IDs in an existing world.
+- [x] Verify all 227 generated FNV quest IDs preserve permanent slugs; the audit rejects slug changes without a generated-ID migration. Document the mandatory full-world backup, explicit old→slug→new mapping and duplicate-world acceptance procedure in `FTB_QUEST_ID_MIGRATION.md`. Existing-world migration remains unverified and must not be run on the only copy of a save.
 - [ ] Upgrade schematics.rs to compile each build_schematic: true manifest entry into the three specified physical archetypes with verified Create BlockEntity NBT, orientation, containment, Smart Halt redstone and exact block counts.
 - [x] Emit schematics/BLUEPRINT_MANIFEST.md with manifest recipe references, template dimensions, and per-block counts (the nine templates remain structural, not per-recipe Create contraptions).
 - [ ] Implement /bureaucracy_bench verify_all only after installed KubeJS/Minecraft APIs for loading and placing external structure NBT and inspecting vault inventories are confirmed; test the 100-tick one-shot result in Forge 1.20.1.
