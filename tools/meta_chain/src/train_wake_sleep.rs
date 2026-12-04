@@ -91,6 +91,8 @@ fn step(state: State, input: Inputs) -> State {
                 && !input.train_in_boundary
                 && !input.unloading_active
                 && !input.wake_signal_latched
+                && input.target_chunks_loaded
+                && input.station_ready
                 && input.production_io_available
             {
                 State::Producing
@@ -235,6 +237,18 @@ mod tests {
         input.wake_signal_latched = false;
         assert_eq!(step(State::TransferReady, input), State::Producing);
         assert!(outputs(State::Producing, input).production_enabled);
+    }
+
+    #[test]
+    fn transfer_ready_never_restarts_without_loaded_and_ready_confirmation() {
+        let mut input = inputs();
+        input.stock_percent = 70;
+        input.target_chunks_loaded = false;
+        assert_eq!(step(State::TransferReady, input), State::TransferReady);
+
+        input.target_chunks_loaded = true;
+        input.station_ready = false;
+        assert_eq!(step(State::TransferReady, input), State::TransferReady);
     }
 
     #[test]
