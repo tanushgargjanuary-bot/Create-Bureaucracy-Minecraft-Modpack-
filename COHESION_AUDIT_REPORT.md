@@ -185,3 +185,15 @@ The Meta-Chain NBT scanner fixtures, Windows GPU guard scenarios, Charter-first 
 | C-042 | Low | The generated permit/edict icon set uses a repeated document motif for several different item types. | 25 generated 16×16 RGBA icons were inspected enlarged; style and pixel size are consistent and bulk classes remain distinguishable, but some permit/edict icons are not semantically unique. This is partial visual review, not art-direction approval. |
 
 The previous Full Static Audit failure was investigated rather than ignored: the first validator integration had a malformed byte literal; after that repair, Clippy showed the new helper was dead code because production `main()` still used the old scan. The caller was changed. The latest full-audit workflow on the new head must be checked for final Clippy/validator/repository result. The generated LUT syntax issue was independently discovered by inspecting the actual disposable artifact, fixed at the emitter, and guarded by both a unit assertion and Node syntax check.
+
+
+## Follow-up findings — FTB Chunks geometry and Meta-Chain artifact inspection
+
+| ID | Severity | Finding | Correction / remaining acceptance |
+|---|---|---|---|
+| C-043 | High | The first-login setup used `ftbchunks admin claim_as <player> 32` while documentation described a 2×2 area. The 1.20.1-era implementation treats the radius as blocks, shifts it by four, then iterates inclusively from negative to positive chunk radius; 32 blocks creates a 5×5 (25 chunk) square. | Replace it with four radius-0 one-chunk claims at explicit X/Z centers (8,8), (24,8), (8,24), (24,24). Add per-chunk persistence/retry, retain +4 capacity requests, and warn legacy users without destructive unclaim. Add a Meta-Chain static contract and Rust tests rejecting the old radius. Exact packaged Forge runtime and party/multiplayer behavior remain open. |
+| C-044 | Medium | Generated structural and minified artifacts had not received a recorded content-level inspection beyond build success and PNG contact-sheet review. | Inspect all 14 minified SNBT previews: balanced strings/brackets, 710 ID occurrences, no duplicates. Parse all nine schematic NBT files: DataVersion 3465, valid palette references, three-coordinate unique block positions, no entities or block-entity payloads. The files are marker/scaffold layouts with blocks only at Y=0–2, not working Create contraptions. Full in-game printing/commissioning, FTB Quests Edit Mode, and a real LUT consumer remain open. |
+
+The Windows tooling suite now records 18 mocked/isolated scenarios: six GPU-guard cases, five Nvidium snapshot/filename rollback cases, and seven sync discovery/deployment lifecycle cases. Windows PowerShell 5.1 CI has passed these tests on recent PR heads. The interactive picker, real GitHub credentials, and player-machine EXE flow are not included in that result.
+
+The current Full Static Audit run must complete green before the offline-validator fixture WIP entry is closed. The FTB Chunks command correction is a source-level fix; it is not runtime sign-off.
