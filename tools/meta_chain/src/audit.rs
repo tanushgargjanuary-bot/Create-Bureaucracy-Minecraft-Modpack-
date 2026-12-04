@@ -104,6 +104,32 @@ fn check_recovery_quests(markdown: &str) -> ToolResult<()> {
     Ok(())
 }
 
+fn is_repository_script(repo_root: &Path, path: &Path, relative: &str) -> bool {
+    path == repo_root.join(relative)
+}
+
+fn check_starter_kit_migration_contract(source: &str) -> ToolResult<()> {
+    let legacy_guard = "if (!data.getBoolean('bureaucracy_starter_given') && data.getBoolean('bureaucracy_started'))";
+    let Some(guard_offset) = source.find(legacy_guard) else {
+        return Err("auto_setup.js must recognize the legacy bureaucracy_started completion flag".into());
+    };
+    let Some(migration_offset) = source[guard_offset..]
+        .find("data.putBoolean('bureaucracy_starter_given', true)")
+        .map(|offset| guard_offset + offset)
+    else {
+        return Err("auto_setup.js must migrate the legacy starter flag before kit delivery".into());
+    };
+    let Some(grant_gate_offset) = source.find("if (!data.getBoolean('bureaucracy_starter_given'))") else {
+        return Err("auto_setup.js must retain the new one-time starter-kit gate".into());
+    };
+    if migration_offset >= grant_gate_offset
+        || !source[grant_gate_offset..].contains("data.putBoolean('bureaucracy_started', true)")
+    {
+        return Err("auto_setup.js must migrate legacy state before granting and preserve both completion flags".into());
+    }
+    Ok(())
+}
+
 fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()> {
     for entry in WalkDir::new(repo_root.join("kubejs"))
         .into_iter()
@@ -125,7 +151,11 @@ fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()>
             )
             .into());
         }
-        if display != "kubejs/server_scripts/00_syntax_reference.js"
+        let is_syntax_reference =
+            is_repository_script(repo_root, path, "kubejs/server_scripts/00_syntax_reference.js");
+        let is_manifest_loader =
+            is_repository_script(repo_root, path, "kubejs/server_scripts/manifest_loader.js");
+        if !is_syntax_reference
             && !source
                 .lines()
                 .last()
@@ -139,7 +169,7 @@ fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()>
             .into());
         }
         let lower = source.to_lowercase();
-        if display != "kubejs/server_scripts/00_syntax_reference.js" {
+        if !is_syntax_reference {
             for item in item_tokens(&source) {
                 if !registry.contains(&item) {
                     return Err(format!(
@@ -149,7 +179,7 @@ fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()>
                 }
             }
             if source.contains("event.recipes.create.")
-                && display != "kubejs/server_scripts/manifest_loader.js"
+                && !is_manifest_loader
             {
                 return Err(format!("{display}: custom Create processing recipes must be owned by manifest_loader.js").into());
             }
@@ -166,7 +196,7 @@ fn scan_scripts(repo_root: &Path, registry: &BTreeSet<String>) -> ToolResult<()>
         if source.contains(".withNBT(") && BULK_ITEMS.iter().any(|item| source.contains(item)) {
             return Err(format!("{display}: NBT attached to a stateless bulk item").into());
         }
-        if display != "kubejs/server_scripts/00_syntax_reference.js" {
+        if !is_syntax_reference {
             for pattern in [
                 "LevelEvents.tick",
                 "PlayerEvents.tick",
@@ -2630,6 +2660,8 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     check_quest_artifact_coherence(repo_root, &markdown)?;
     check_custom_item_localization(repo_root, &registry)?;
     check_permanent_quest_slug_ids(repo_root, &markdown)?;
+    let auto_setup = fs::read_to_string(repo_root.join("kubejs/server_scripts/auto_setup.js"))?;
+    check_starter_kit_migration_contract(&auto_setup)?;
     check_documentation_coherence(repo_root)?;
 
     for relative in [
@@ -2662,8 +2694,8 @@ mod tests {
     use super::{
         check_chapter_four_to_six_key_task_contract, check_chapter_two_agriculture_contract,
         check_corporate_quest_contract, check_late_chapter_processing_contract,
-        check_permanent_quest_slug_ids, check_starting_factory_claim_contract,
-        validate_structure_nbt,
+        check_permanent_quest_slug_ids, check_starter_kit_migration_contract,
+        check_starting_factory_claim_contract, is_repository_script, validate_structure_nbt,
     };
     use std::path::Path;
 
@@ -2676,6 +2708,27 @@ mod tests {
 
     fn canonical_quests() -> &'static str {
         include_str!("../../../config/bureaucracy/Quests.md")
+    }
+
+    #[test]
+    fn script_owner_exemptions_use_platform_path_semantics() {
+        let root = Path::new("repo-root");
+        let loader = root.join("kubejs/server_scripts/manifest_loader.js");
+        let syntax = root.join("kubejs/server_scripts/00_syntax_reference.js");
+        assert!(is_repository_script(root, &loader, "kubejs/server_scripts/manifest_loader.js"));
+        assert!(is_repository_script(root, &syntax, "kubejs/server_scripts/00_syntax_reference.js"));
+        assert!(!is_repository_script(root, &loader, "kubejs/server_scripts/00_syntax_reference.js"));
+    }
+
+    #[test]
+    fn starter_kit_migration_preserves_legacy_completion_state() {
+        let script = include_str!("../../../kubejs/server_scripts/auto_setup.js");
+        assert!(check_starter_kit_migration_contract(script).is_ok());
+        let changed = script.replace(
+            "if (!data.getBoolean('bureaucracy_starter_given') && data.getBoolean('bureaucracy_started'))",
+            "if (false)",
+        );
+        assert!(check_starter_kit_migration_contract(&changed).is_err());
     }
 
     #[test]
