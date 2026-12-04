@@ -334,6 +334,145 @@ function Write-TestFile {
     [System.IO.File]::WriteAllText($Path, $Value)
 }
 
+function New-TestZipArchive {
+    param([string]$Path, [hashtable[]]$Entries)
+
+    $archive = [System.IO.Compression.ZipFile]::Open(
+        $Path,
+        [System.IO.Compression.ZipArchiveMode]::Create
+    )
+    try {
+        foreach ($spec in $Entries) {
+            $entry = $archive.CreateEntry([string]$spec.Name)
+            if ($spec.ContainsKey("ExternalAttributes")) {
+                $entry.ExternalAttributes = [int]$spec.ExternalAttributes
+            }
+            if (-not ([string]$spec.Name).EndsWith('/')) {
+                $stream = $entry.Open()
+                try {
+                    $value = if ($spec.ContainsKey("Content")) { [string]$spec.Content } else { "" }
+                    $bytes = [System.Text.Encoding]::UTF8.GetBytes($value)
+                    $stream.Write($bytes, 0, $bytes.Length)
+                } finally {
+                    $stream.Dispose()
+                }
+            }
+        }
+    } finally {
+        $archive.Dispose()
+    }
+}
+
+function Invoke-ArchiveSafetyTests {
+    $root = Join-Path ([System.IO.Path]::GetTempPath()) ("bureaucracy-zip-safety-" + [guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $root -Force | Out-Null
+    $scenarios = 0
+    try {
+        # Normal GitHub-style one-root archive extracts and remains discoverable.
+        $zip = Join-Path $root "valid.zip"
+        New-TestZipArchive -Path $zip -Entries @(
+            @{ Name = "owner-repo-sha/"; Content = "" },
+            @{ Name = "owner-repo-sha/config/"; Content = "" },
+            @{ Name = "owner-repo-sha/config/test.txt"; Content = "safe-content" },
+            @{ Name = "owner-repo-sha/kubejs/server_scripts/main.js"; Content = "// safe" }
+        )
+        $destination = Join-Path $root "valid-extract"
+        New-Item -ItemType Directory -Path $destination -Force | Out-Null
+        Expand-SafeArchive -ArchivePath $zip -DestinationPath $destination
+        $repoRoot = Get-ExtractedRepositoryRoot -ExtractionPath $destination
+        Assert-True ($repoRoot.Name -eq "owner-repo-sha") "Safe archive root was not identified."
+        Assert-True ((Get-Content -LiteralPath (Join-Path $repoRoot.FullName "config/test.txt") -Raw) -eq "safe-content") "Safe archive content was not extracted."
+        $scenarios++
+
+        # Parent traversal cannot create files outside the extraction root.
+        $zip = Join-Path $root "traversal.zip"
+        New-TestZipArchive -Path $zip -Entries @(
+            @{ Name = "owner-repo-sha/../../escape.txt"; Content = "escaped" }
+        )
+        $destination = Join-Path $root "traversal-extract"
+        New-Item -ItemType Directory -Path $destination -Force | Out-Null
+        $failed = $false
+        try { Expand-SafeArchive -ArchivePath $zip -DestinationPath $destination }
+        catch { $failed = $true }
+        Assert-True $failed "ZIP parent traversal was not rejected."
+        Assert-True (-not (Test-Path -LiteralPath (Join-Path $root "escape.txt"))) "Traversal wrote outside the extraction root."
+        $scenarios++
+
+        # Drive paths, Windows reserved names and case-only collisions fail closed.
+        $unsafeCases = @(
+            @{ Label = "drive-rooted entry"; Name = "C:/outside.txt" },
+            @{ Label = "backslash entry"; Name = "owner-repo-sha\..\outside.txt" },
+            @{ Label = "reserved device entry"; Name = "owner-repo-sha/config/CON.txt" },
+            @{ Label = "invalid Windows character"; Name = "owner-repo-sha/config/bad?.txt" }
+        )
+        foreach ($case in $unsafeCases) {
+            $zip = Join-Path $root ("unsafe-" + $scenarios + ".zip")
+            New-TestZipArchive -Path $zip -Entries @(
+                @{ Name = $case.Name; Content = "must-not-extract" }
+            )
+            $destination = Join-Path $root ("unsafe-extract-" + $scenarios)
+            New-Item -ItemType Directory -Path $destination -Force | Out-Null
+            $failed = $false
+            try { Expand-SafeArchive -ArchivePath $zip -DestinationPath $destination }
+            catch { $failed = $true }
+            Assert-True $failed "$($case.Label) was not rejected."
+            $scenarios++
+        }
+
+        $zip = Join-Path $root "duplicate.zip"
+        New-TestZipArchive -Path $zip -Entries @(
+            @{ Name = "owner-repo-sha/config/Settings.txt"; Content = "one" },
+            @{ Name = "owner-repo-sha/config/settings.TXT"; Content = "two" }
+        )
+        $destination = Join-Path $root "duplicate-extract"
+        New-Item -ItemType Directory -Path $destination -Force | Out-Null
+        $failed = $false
+        try { Expand-SafeArchive -ArchivePath $zip -DestinationPath $destination }
+        catch { $failed = $true }
+        Assert-True $failed "Case-insensitive duplicate ZIP paths were not rejected."
+        $scenarios++
+
+        # Unix symlink mode in ZIP metadata must not become an extraction link.
+        $zip = Join-Path $root "symlink.zip"
+        New-TestZipArchive -Path $zip -Entries @(
+            @{
+                Name = "owner-repo-sha/config/link"
+                Content = "external-target"
+                ExternalAttributes = -1610612736
+            }
+        )
+        $destination = Join-Path $root "symlink-extract"
+        New-Item -ItemType Directory -Path $destination -Force | Out-Null
+        $failed = $false
+        try { Expand-SafeArchive -ArchivePath $zip -DestinationPath $destination }
+        catch { $failed = $true }
+        Assert-True $failed "ZIP symbolic-link entry was not rejected."
+        $scenarios++
+
+        # A stray top-level file cannot be mistaken for a valid repository archive.
+        $zip = Join-Path $root "top-level-file.zip"
+        New-TestZipArchive -Path $zip -Entries @(
+            @{ Name = "owner-repo-sha/config/test.txt"; Content = "safe" },
+            @{ Name = "README-at-root.txt"; Content = "unexpected" }
+        )
+        $destination = Join-Path $root "top-level-file-extract"
+        New-Item -ItemType Directory -Path $destination -Force | Out-Null
+        Expand-SafeArchive -ArchivePath $zip -DestinationPath $destination
+        $failed = $false
+        try { Get-ExtractedRepositoryRoot -ExtractionPath $destination | Out-Null }
+        catch { $failed = $true }
+        Assert-True $failed "Archive with a stray top-level file was accepted."
+        $scenarios++
+
+        Write-Output "Sync archive safety tests passed: $scenarios isolated scenarios."
+        return $scenarios
+    } finally {
+        if (Test-Path -LiteralPath $root) {
+            Remove-Item -LiteralPath $root -Recurse -Force
+        }
+    }
+}
+
 function Invoke-RollbackScenario {
     param(
         [string]$Label,
@@ -426,6 +565,7 @@ try {
     $scenarioCount++
 
     $additionalCount = Invoke-AdditionalSyncTests
+    $archiveCount = Invoke-ArchiveSafetyTests
     Write-Output "Sync Nvidium rollback tests passed: $scenarioCount isolated scenarios."
     Write-Output "Sync deployment tests passed: $additionalCount deterministic scenarios."
 } finally {
