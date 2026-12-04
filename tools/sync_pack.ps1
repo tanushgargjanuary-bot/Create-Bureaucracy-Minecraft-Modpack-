@@ -230,6 +230,34 @@ function Get-SnapshotDirectories {
     if (-not (Test-Path -LiteralPath $root -PathType Container)) { return @() }
     return @(Get-ChildItem -LiteralPath $root -Directory | Sort-Object Name -Descending)
 }
+function Restore-NvidiumFilenames {
+    param(
+        [string]$ModsPath,
+        [string[]]$OriginalNames
+    )
+    if (-not (Test-Path -LiteralPath $ModsPath -PathType Container)) { return }
+
+    foreach ($file in (Get-ChildItem -LiteralPath $ModsPath -File -Filter "nvidium*.jar*")) {
+        if ($OriginalNames -contains $file.Name) { continue }
+
+        $counterpart = $file.Name
+        if ($file.Name.EndsWith(".disabled", [System.StringComparison]::OrdinalIgnoreCase)) {
+            $counterpart = $file.Name.Substring(0, $file.Name.Length - 9)
+        } else {
+            $counterpart = "$($file.Name).disabled"
+        }
+
+        if ($OriginalNames -contains $counterpart) {
+            $destination = Join-Path $ModsPath $counterpart
+            if (Test-Path -LiteralPath $destination) {
+                Write-Warning "Rollback will not overwrite an existing Nvidium file: $destination"
+                continue
+            }
+            Rename-Item -LiteralPath $file.FullName -NewName $counterpart | Out-Null
+        }
+    }
+}
+
 function Restore-Snapshot {
     param([string]$InstancePath,[string]$SnapshotPath)
     $metadataPath = Join-Path $SnapshotPath "snapshot_state.json"
@@ -246,21 +274,7 @@ function Restore-Snapshot {
         }
     }
     $mods = Join-Path $InstancePath "mods"
-    if (Test-Path -LiteralPath $mods -PathType Container) {
-        $originalNames = @($metadata.gpu_original_names)
-        foreach ($file in (Get-ChildItem -LiteralPath $mods -File -Filter "nvidium*.jar*")) {
-            if ($originalNames -contains $file.Name) { continue }
-            $counterpart = $file.Name
-            if ($file.Name.EndsWith(".disabled", [System.StringComparison]::OrdinalIgnoreCase)) {
-                $counterpart = $file.Name.Substring(0, $file.Name.Length - 9)
-            } else {
-                $counterpart = "$($file.Name).disabled"
-            }
-            if ($originalNames -contains $counterpart) {
-                Rename-Item -LiteralPath $file.FullName -NewName $counterpart | Out-Null
-            }
-        }
-    }
+    Restore-NvidiumFilenames -ModsPath $mods -OriginalNames @($metadata.gpu_original_names)
     $state = Read-State
     $stateMap = @{}
     if ($state) { foreach ($property in $state.PSObject.Properties) { $stateMap[$property.Name] = $property.Value } }
@@ -501,6 +515,7 @@ function Invoke-Deployment {
     }
 }
 
+if ($MyInvocation.InvocationName -ne ".") {
 try {
     $state=Read-State
     $target=Resolve-InstanceDir -ExplicitPath $InstanceDir -State $state
@@ -528,4 +543,5 @@ try {
 } catch {
     Write-Error $_
     exit 1
+}
 }
