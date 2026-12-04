@@ -245,7 +245,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [x] Run cargo fmt --manifest-path tools/meta_chain/Cargo.toml --check and cargo test --manifest-path tools/meta_chain/Cargo.toml in CI.
 - [x] Run native-kernel formatting and unit tests in Full Static Audit CI.
 - [x] Build the cdylib for the declared Windows x64 and Linux x64 targets and inspect the PE/ELF architecture plus exported C symbol. JNI remains deferred until Chapter 6 profiling proves a bottleneck.
-- [ ] Run Meta-Chain on a disposable pack copy; manually review the uploaded generated integer LUT, minified SNBT previews, texture changes, and model changes before accepting any output.
+- [ ] Complete manual review of the latest compact Meta-Chain artifact. Generation ran on a disposable checkout; 25 generated 16x16 RGBA item icons were inspected at enlarged pixel scale (consistent pixel-art style, but several permit/edict icons share a document motif). Structural NBT, minified SNBT semantics, LUT contents against a real recipe consumer, and any source/model transformations still require review before accepting generated output.
 - [ ] Verify the LUT's item-ID contract with a real KubeJS recipe consumer before wiring it into runtime lookups.
 - [ ] Validate every expanded performance mod against exact Forge 1.20.1 versions, side requirements, dependencies, and mixin conflicts.
 - [x] Test gpu_guard.ps1 on NVIDIA, Intel/AMD-only, query-failure, pre-existing-disabled-file and missing-mods-directory scenarios using mocked Windows PowerShell 5.1 adapters. Dedicated Windows Tooling Tests CI passed.
