@@ -559,7 +559,7 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 - Verified implementation head: `582b86cc45a1de9e17ab713a03188ba362e7f27a`.
 - GitHub Actions completed successfully on that head: Full Static Audit, Meta-Chain Rust QA, Windows Tooling Tests, Build Bureaucracy Sync EXE, Native Kernel Release Build, Meta-Chain Disposable Generation Review, and Security and Code Review.
 - Release staging was not performed: the repository has no verified, non-empty installed `mods/` inventory. The release packager intentionally fails closed without one.
-- The 277 checked / 81 unchecked total below counts source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
+- The current checklist has 276 checked / 82 unchecked items while the latest review-hardening CI is pending; checked boxes count source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
 
 
 ## Review-hardening batch — 2026-12-04
