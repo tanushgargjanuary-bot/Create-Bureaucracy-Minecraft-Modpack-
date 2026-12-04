@@ -10,3 +10,12 @@
 # Per-user Windows sync state and rollback snapshots
 .bureaucracy_sync_state.json
 .bureaucracy_rollback/
+
+# Local Python tooling caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local runtime evidence includes the installed mod inventory and JAR hashes
+runtime-evidence.json
+runtime-evidence.json.tmp
