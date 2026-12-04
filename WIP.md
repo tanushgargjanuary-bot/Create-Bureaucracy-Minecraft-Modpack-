@@ -2,7 +2,7 @@
 
 Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for the current cross-system status and canonical file ownership. Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for future full-repository passes. This checklist retains chronological implementation sections; old entries are not proof of current runtime acceptance.
 
-This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current canonical scope: 227 quests (198 chapter + 15 governance/recovery + 14 corporate) and 65 manifest recipes. The quest compiler now validates permanent slug grammar, parser field uniqueness, command reward permissions, dependency integrity, and correct repeatable task consumption; these are static compiler checks, not FTB Quests Edit Mode acceptance. The cohesion matrix tracks implementation and runtime acceptance separately. The current PR branch has added Chapter 1 Create recipe-baseline documentation, a corrected KubeJS smoker registration path, Smart Halt commissioning documentation, static contracts for progression recipes and assets, a vanilla-scoped plank gate, synchronized Chapter 2 and Chapter 4–6 quest tasks, worker-food/agriculture baselines, Windows sync lifecycle tests, offline-validator fixtures, a corrected FTB Chunks radius-0 four-anchor 2x2 starting claim, and a bounded structural NBT parser. The disposable generation workflow now runs a read-only audit after generation; all nine generated NBT templates passed DataVersion, dimensions, palette, state-index, block-position and entity validation. These are structural marker templates, not working Create machines. Exact Forge runtime, installed mod JAR, FTB Quests Edit Mode, multiplayer/claim, schematic commissioning and target-host validation remain open. Release staging remains blocked until a real, non-empty mod inventory is supplied.
+This file contains the project backlog and implementation history. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance. Current canonical scope: 227 quests (198 chapter + 15 governance/recovery + 14 corporate) and 65 manifest recipes. The quest compiler now validates permanent slug grammar, parser field uniqueness, command reward permissions, dependency integrity, and correct repeatable task consumption; these are static compiler checks, not FTB Quests Edit Mode acceptance. The cohesion matrix tracks implementation and runtime acceptance separately. The merged main branch includes Chapter 1 Create recipe-baseline documentation, a corrected KubeJS smoker registration path, Smart Halt commissioning documentation, static contracts for progression recipes and assets, a vanilla-scoped plank gate, synchronized Chapter 2 and Chapter 4–6 quest tasks, worker-food/agriculture baselines, Windows sync lifecycle tests, offline-validator fixtures, a corrected FTB Chunks radius-0 four-anchor 2x2 starting claim, and a bounded structural NBT parser. The disposable generation workflow now runs a read-only audit after generation; all nine generated NBT templates passed DataVersion, dimensions, palette, state-index, block-position and entity validation. These are structural marker templates, not working Create machines. Exact Forge runtime, installed mod JAR, FTB Quests Edit Mode, multiplayer/claim, schematic commissioning and target-host validation remain open. Release staging remains blocked until a real, non-empty mod inventory is supplied. A follow-up runtime-evidence pipeline now collects the exact Forge startup fingerprint and installed-JAR metadata from a real instance; it does not infer gameplay acceptance from those facts.
 
 ## Chapter 1 — Outpost
 
@@ -559,7 +559,7 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 - Verified implementation head: `e29da4ba5684640a85276d27e78def7098f890b9` (all seven PR workflows passed).
 - GitHub Actions completed successfully on that head: Full Static Audit, Meta-Chain Rust QA, Windows Tooling Tests, Build Bureaucracy Sync EXE, Native Kernel Release Build, Meta-Chain Disposable Generation Review, and Security and Code Review.
 - Release staging was not performed: the repository has no verified, non-empty installed `mods/` inventory. The release packager intentionally fails closed without one.
-- The current checklist has 277 checked / 81 unchecked items (77.4%); checked boxes count source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
+- The current checklist has 277 checked / 82 unchecked items (77.2%); checked boxes count source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
 
 
 ## Review-hardening batch — 2026-12-04
@@ -570,3 +570,14 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 - Made post-sync `latest.log` read errors a non-fatal warning and added a mocked Windows PowerShell regression scenario.
 - Isolated PR and main sync-EXE workflow concurrency; corrected audit-verifier wording and synchronized the reusable validation gate with pinned CI tooling.
 - All seven validation workflows passed on implementation head `e29da4ba5684640a85276d27e78def7098f890b9`. Forge runtime acceptance, exact installed mod inventory, package import, and host benchmarks remain separate and open.
+
+
+## Runtime evidence pipeline — 2026-12-04
+
+- [ ] Validate the new read-only Forge runtime inventory collector, its synthetic JAR/log regression suite, CI integration, and local audit-runner integration. The collector records exact Forge/Minecraft startup versions, JAR SHA-256 hashes, mod IDs/versions, manifest substitutions and dependency ranges; it does not mark gameplay tests complete.
+
+## Post-merge verification — 2026-12-04
+
+- Main merge commit: `ed52356092d790f651e5afdc500d89e6fb8ea05f`.
+- Four push workflows passed on that main commit: Full Static Audit, Meta-Chain Rust QA, Build Bureaucracy Sync EXE, and Security and Code Review.
+- The seven PR workflows on pre-merge implementation head `e29da4ba5684640a85276d27e78def7098f890b9` remain historical evidence for the full pre-merge test matrix. Do not conflate those two commits.
