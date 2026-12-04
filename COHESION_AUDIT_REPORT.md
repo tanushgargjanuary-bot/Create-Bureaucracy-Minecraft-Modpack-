@@ -41,7 +41,7 @@
 
 - Do not add a global item-drop sweeper: prohibited by `_RULES.md`.
 - Keep chunk-aligned 16x16 / 32x32 schematic footprints: `_RULES.md` overrides conflicting 16x6x10 request.
-- Keep `verify_all` and Create physics validation blocked until exact installed APIs are confirmed.
+- Keep the implemented artifact-presence `/bureaucracy_bench verify_all` checks. Defer live structure placement, inventory inspection, and Create-physics validation until the exact installed APIs are confirmed.
 - Do not fabricate mod lockfile or CurseForge identifiers.
 - Treat 72,000 ticks as the intended one-hour timed effect; Saturation remains instantaneous.
 
