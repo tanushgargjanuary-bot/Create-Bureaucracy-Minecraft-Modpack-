@@ -89,3 +89,54 @@ Manual syntax checking of the generated `generated_recipe_lut.js` revealed that 
 - Full Static Audit: an earlier run failed Clippy because its production entry point did not call the new helper functions. The caller was corrected; a fresh full audit on commit `67fd8678` is in progress. Do not treat the audit as green until its final conclusion succeeds.
 
 The above test evidence is separate from all outstanding Forge runtime/host acceptance in §4.
+
+
+## 8. Follow-up artifact inspection and FTB Chunks geometry correction
+
+### Compact Meta-Chain artifact review
+
+The disposable artifact from the successful generation-review run was downloaded and inspected without applying generated files to the repository.
+
+**Minified FTB Quests SNBT:**
+- All 14 preview files were scanned with a quote/escape-aware structural bracket checker.
+- No unterminated strings, unexpected closing brackets, bracket-type mismatches, or unclosed compound/list structures were found.
+- 710 16-hex-character ID occurrences were found across the preview set; all 710 were unique within the checked files.
+- This is structural validation of the minified preview files, not FTB Quests Edit Mode validation or proof that all task conditions are achievable.
+
+**Nine schematic NBT files:**
+- All nine files decompressed and parsed as NBT; all declared DataVersion 3465.
+- Every block entry had a three-coordinate position, a valid palette index, and a unique position. No entities or block-entity NBT payloads were present.
+- Eight templates declare a 16×6×16 footprint (Chapter 4 declares 16×8×16); the Chapter 9 monument declares 32×10×32.
+- Actual placed blocks occupy only Y=0–2 in all nine files. Eight smaller templates contain 269 blocks (256 polished-andesite floor, 4 brass markers, and 9 machine/control markers). Chapter 9 contains 1087 blocks (1024 floor, 4 brass markers, and 59 Create marker blocks).
+- These are valid structural scaffolds/placement markers, not fully built Create machines: block entities, filters, schedules, redstone, fluid networks, stress delivery and operational machine layouts still need design/commissioning. Taller declared bounds currently provide empty headroom; this is intentional only if the manifest describes a footprint envelope rather than filled volume.
+
+**Generated item icons:**
+- 25 PNG icons were inspected in the contact sheet and at native 16×16 size. The pixel style and scale are consistent; major classes such as crates, pallets, coins and badges are recognizable.
+- Several permit/edict items share a generic document motif. This is partial visual review, not a complete art-direction approval.
+- The generated recipe LUT passed Node syntax checking in disposable generation CI, but no live KubeJS/Create consumer exists. Ingredient ordering, catalyst semantics and real recipe lookup remain unproven.
+
+### FTB Chunks starting-area command correction
+
+Source review of the 1.20.1-era FTB Chunks/FTB Teams implementation found that the prior first-login command "ftbchunks admin claim_as <player> 32" did not create a 2×2 footprint:
+
+- claim_as resolves its first argument as an FTB Team argument (team name or online player's team).
+- radius_in_blocks is shifted right by four bits into a chunk radius.
+- The command loops inclusively from -r to +r on both axes. Radius 32 therefore becomes a 5×5 square (25 chunks); radius 0 creates one chunk at the supplied X/Z column anchor.
+- The anchor is ColumnPosArgument (X/Z), not XYZ.
+
+auto_setup.js now uses four radius-0 claims at the centers of chunks (0,0), (1,0), (0,1), and (1,1): X/Z anchors (8,8), (24,8), (8,24), and (24,24). Each claim gets a distinct persistent completion flag; only successful claims are persisted, and incomplete claims retry on the next login. The aggregate completion flag is set after all four claims and both +4 capacity requests succeed.
+
+**Migration safety:** players whose old completion flag is already set receive a one-time warning to inspect their existing claim map. The script does not automatically unclaim any old radius-32 territory because it may include legitimate player-built claims.
+
+**Important multiplayer caveat:** FTB Chunks claims are team-owned while these progress flags are stored in each player's persistent data. A second member of an existing FTB Teams party may encounter already-claimed results and cannot be confirmed complete from the current command return alone. The pack's expected party/multiplayer model must be tested before claiming this setup is multi-user safe. The current WIP runtime test is explicitly fresh-world and exact-JAR scoped.
+
+Source references:
+- https://github.com/MortarHQ/TnoServer-1.1.2a-src/blob/09c27c4f1c654587e9f620a874bfda9170f5068e/mods/ftbchunks/dev/ftb/mods/ftbchunks/FTBChunksCommands.java
+- https://github.com/MortarHQ/TnoServer-1.1.2a-src/blob/09c27c4f1c654587e9f620a874bfda9170f5068e/mods/ftbteams/dev/ftb/mods/ftbteams/data/TeamArgument.java
+- https://github.com/FTBTeam/docs/blob/main/mod-docs/mods/suite/Chunks/commands.md
+
+The new static Meta-Chain contract checks all four X/Z anchors, the one dynamic radius-0 command, rejects the old radius-32 call, and requires the no-destructive-migration warning. Two Rust regression tests cover the valid 2×2 layout and rejection of the former 25-chunk radius.
+
+### Latest CI qualification
+
+The FTB Chunks static-contract and documentation change passed the Meta-Chain formatting, Cargo check, Clippy, unit-test and read-only audit stages on its first CI run. The same Full Static Audit then reached offline-validator unit tests and caught an invalid Rust format string in a test message (literal closing brace); this was corrected in commit 9e628c81. The new commit's Full Static Audit, Meta-Chain QA, Windows tooling, native build, disposable generation and security jobs must be checked before treating the current head as green.
