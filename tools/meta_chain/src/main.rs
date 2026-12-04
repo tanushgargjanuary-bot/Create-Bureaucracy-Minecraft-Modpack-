@@ -8,6 +8,10 @@ mod schematics;
 mod snbt;
 mod vram;
 
+// Design-only state machine used to regression-test Chapter 7 train wake/sleep interlocks.
+#[cfg(test)]
+mod train_wake_sleep;
+
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
