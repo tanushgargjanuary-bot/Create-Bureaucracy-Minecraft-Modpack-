@@ -314,6 +314,7 @@ side = "BOTH"
         report = collect_report(self.mods, self.log)
 
         self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["schema_version"], 2)
         self.assertEqual(report["runtime"]["minecraft_version"], "1.20.1")
         self.assertEqual(report["runtime"]["forge_version"], "47.3.0")
         self.assertEqual(report["inventory"]["jar_count"], 1)
