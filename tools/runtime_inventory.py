@@ -213,7 +213,6 @@ def read_runtime_log(log_path: Path) -> tuple[dict[str, str | None], str | None]
     if not log_path.is_file():
         return parse_forge_runtime(""), "Forge runtime log is missing"
     try:
-        size = log_path.stat().st_size
         with log_path.open("rb") as stream:
             raw = stream.read(MAX_LOG_BYTES)
         runtime = parse_forge_runtime(raw.decode("utf-8", errors="replace"))
