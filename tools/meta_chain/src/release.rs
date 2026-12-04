@@ -409,6 +409,78 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn failed_release_directory_activation_restores_previous_package() {
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_replace_failure_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        let final_path = root.join("package");
+        fs::create_dir_all(&final_path).unwrap();
+        fs::write(final_path.join("marker.txt"), b"previous-package").unwrap();
+
+        // A missing staging directory forces the activation rename to fail
+        // after the current package has been moved to its rollback location.
+        let error = replace_directory(&root.join("missing-staging"), &final_path)
+            .expect_err("activation must fail when staging is absent");
+        assert!(!error.to_string().is_empty());
+        assert_eq!(
+            fs::read(final_path.join("marker.txt")).unwrap(),
+            b"previous-package"
+        );
+        assert!(!final_path.with_extension("previous").exists());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn successful_release_directory_activation_replaces_previous_package() {
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_replace_success_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        let final_path = root.join("package");
+        let staging = root.join("staging");
+        fs::create_dir_all(&final_path).unwrap();
+        fs::create_dir_all(&staging).unwrap();
+        fs::write(final_path.join("marker.txt"), b"old-package").unwrap();
+        fs::write(staging.join("marker.txt"), b"new-package").unwrap();
+
+        replace_directory(&staging, &final_path).unwrap();
+
+        assert_eq!(
+            fs::read(final_path.join("marker.txt")).unwrap(),
+            b"new-package"
+        );
+        assert!(!final_path.with_extension("previous").exists());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn release_tree_copy_refuses_to_follow_symlinks() {
+        use std::os::unix::fs::symlink;
+
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_symlink_copy_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        let source = root.join("source");
+        let external = root.join("external");
+        let destination = root.join("destination");
+        fs::create_dir_all(&source).unwrap();
+        fs::create_dir_all(&external).unwrap();
+        fs::write(external.join("secret.txt"), b"outside-tree").unwrap();
+        symlink(&external, source.join("external-link")).unwrap();
+
+        let result = copy_tree(&source, &destination);
+        assert!(result.is_err());
+        assert!(!destination.join("external-link/secret.txt").exists());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
     fn release_staging_requires_an_explicit_mods_directory() {
         let error = require_installed_mods(None)
             .err()
