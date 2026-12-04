@@ -650,6 +650,76 @@ mod tests {
     }
 
     #[test]
+    fn mismatched_snbt_bracket_types_are_reported() {
+        let mut ids = HashMap::new();
+        let mut dependencies = Vec::new();
+        let mut stats = Stats::default();
+
+        validate_snbt(
+            Path::new("mismatched.snbt"),
+            r#"{id: "0123456789ABCDEF", tasks: [{id: "FEDCBA9876543210"}]}}"#,
+            &mut ids,
+            &mut dependencies,
+            &mut stats,
+        );
+
+        assert!(stats.errors > 0, "a ']' / '}' mismatch must fail validation");
+    }
+
+    #[test]
+    fn javascript_tick_hooks_with_whitespace_and_comments_are_rejected() {
+        let server_scripts = Path::new("kubejs/server_scripts");
+        let path = server_scripts.join("bad_tick.js");
+        let source = "LevelEvents /* separated */ .\\n tick (event => event);";
+        let mut stats = Stats::default();
+
+        validate_javascript_file(&path, source, server_scripts, &mut stats);
+
+        assert!(stats.errors > 0, "whitespace-separated tick hooks must be detected");
+    }
+
+    #[test]
+    fn javascript_tick_hook_examples_in_comments_and_strings_are_ignored() {
+        let server_scripts = Path::new("kubejs/server_scripts");
+        let path = server_scripts.join("safe_examples.js");
+        let source = r#"
+            const single = 'LevelEvents . tick(event => event)';
+            const doubleQuoted = "ServerEvents . tick(event => event)";
+            const templateRaw = `PlayerEvents . tick(event => event)`;
+            // LevelEvents . tick(event => event)
+            /* TickEvents . start */
+        "#;
+        let mut stats = Stats::default();
+
+        validate_javascript_file(&path, source, server_scripts, &mut stats);
+
+        assert_eq!(stats.errors, 0);
+    }
+
+    #[test]
+    fn executable_template_interpolation_is_scanned_for_tick_hooks() {
+        let server_scripts = Path::new("kubejs/server_scripts");
+        let path = server_scripts.join("template_tick.js");
+        let source = "const value = \`${LevelEvents /* split */ .\\n tick(event => event)}\`;";
+        let mut stats = Stats::default();
+
+        validate_javascript_file(&path, source, server_scripts, &mut stats);
+
+        assert!(stats.errors > 0, "executable template interpolation must be scanned");
+    }
+
+    #[test]
+    fn forbidden_entity_sweeper_filename_is_rejected() {
+        let server_scripts = Path::new("kubejs/server_scripts");
+        let path = server_scripts.join("entity_sweeper.js");
+        let mut stats = Stats::default();
+
+        validate_javascript_file(&path, "// safe placeholder", server_scripts, &mut stats);
+
+        assert!(stats.errors > 0, "the forbidden filename must be rejected");
+    }
+
+    #[test]
     fn unresolved_snbt_dependencies_are_reported() {
         let ids = HashMap::new();
         let dependencies = vec![("FFFFFFFFFFFFFFFF".to_owned(), "chapter.snbt".to_owned())];
