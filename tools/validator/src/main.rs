@@ -665,7 +665,7 @@ mod tests {
 
         assert!(
             stats.errors > 0,
-            "a ']' / '}' mismatch must fail validation"
+            "mismatched SNBT bracket types must fail validation"
         );
     }
 
