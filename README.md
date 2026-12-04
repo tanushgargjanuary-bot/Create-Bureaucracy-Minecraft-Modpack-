@@ -112,7 +112,7 @@ BureaucracySync.exe -InstanceDir "D:\Games\MyInstance"
 BureaucracySync.exe -Branch "release-candidate"
 ```
 
-The Windows build workflow parses the sync engine with Windows PowerShell 5.1, runs PSScriptAnalyzer 1.25.0, compiles the executable on pull requests, and republishes the latest prerelease on main-branch changes to the sync engine or launcher. Windows PowerShell 5.1 runtime and launcher/GPU integration tests are still required; the executable wrapper does not convert static review into runtime validation.
+The Windows build workflow parses the sync engine with Windows PowerShell 5.1, runs PSScriptAnalyzer 1.25.0, compiles the executable on pull requests, and republishes the latest prerelease on main-branch changes to the sync engine or launcher. `.github/workflows/windows-tooling-tests.yml` runs GPU-guard and sync-engine lifecycle tests on Windows PowerShell 5.1. The tests cover mocked NVIDIA/Intel/AMD detection, query failure, saved instance path, supported launcher-root paths, same-SHA/`-Force` decisions, successful deployment, injected copy-failure rollback, offline manual rollback, three-snapshot pruning, and restoration of absent-before-sync directories. This is deterministic engine coverage; the interactive FolderBrowserDialog, real public/private GitHub authentication, compiled EXE end-user flow, and Windows 10/11 player-machine tests remain separate acceptance items.
 
 ## Data-Driven Compiler Pipeline — v1.0.0 implementation milestone
 
