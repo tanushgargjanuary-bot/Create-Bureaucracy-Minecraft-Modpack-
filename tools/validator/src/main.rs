@@ -84,12 +84,215 @@ fn key_at(bytes: &[u8], index: usize, key: &[u8]) -> bool {
     if index + key.len() > bytes.len() || &bytes[index..index + key.len()] != key {
         return false;
     }
-    let before_ok = index == 0
-        || !(bytes[index - 1].is_ascii_alphanumeric() || bytes[index - 1] == b'_');
+    let before_ok =
+        index == 0 || !(bytes[index - 1].is_ascii_alphanumeric() || bytes[index - 1] == b'_');
     let after = index + key.len();
-    let after_ok = after == bytes.len()
-        || !(bytes[after].is_ascii_alphanumeric() || bytes[after] == b'_');
+    let after_ok =
+        after == bytes.len() || !(bytes[after].is_ascii_alphanumeric() || bytes[after] == b'_');
     before_ok && after_ok
+}
+
+#[derive(Clone, Copy)]
+enum JavaScriptMode {
+    Code,
+    SingleQuoted,
+    DoubleQuoted,
+    TemplateRaw,
+    TemplateExpression(usize),
+    LineComment,
+    BlockComment,
+}
+
+/// Mask JavaScript comments, quoted strings and template raw text while retaining
+/// executable template interpolation and preserving byte offsets/newlines.
+fn mask_javascript_non_code(source: &str) -> String {
+    let bytes = source.as_bytes();
+    let mut masked = bytes.to_vec();
+    let mut modes = vec![JavaScriptMode::Code];
+    let mut index = 0;
+
+    while index < bytes.len() {
+        let mode = *modes.last().unwrap_or(&JavaScriptMode::Code);
+        match mode {
+            JavaScriptMode::LineComment => {
+                if bytes[index] == b'\n' {
+                    modes.pop();
+                } else if bytes[index] != b'\r' {
+                    masked[index] = b' ';
+                }
+                index += 1;
+            }
+            JavaScriptMode::BlockComment => {
+                if bytes[index] == b'*' && bytes.get(index + 1) == Some(&b'/') {
+                    masked[index] = b' ';
+                    masked[index + 1] = b' ';
+                    modes.pop();
+                    index += 2;
+                } else {
+                    if bytes[index] != b'\n' && bytes[index] != b'\r' {
+                        masked[index] = b' ';
+                    }
+                    index += 1;
+                }
+            }
+            JavaScriptMode::SingleQuoted | JavaScriptMode::DoubleQuoted => {
+                let delimiter = if matches!(mode, JavaScriptMode::SingleQuoted) {
+                    b'\''
+                } else {
+                    b'"'
+                };
+                if bytes[index] == b'\\' {
+                    masked[index] = b' ';
+                    index += 1;
+                    if index < bytes.len() {
+                        if bytes[index] != b'\n' && bytes[index] != b'\r' {
+                            masked[index] = b' ';
+                        }
+                        index += 1;
+                    }
+                } else if bytes[index] == delimiter {
+                    masked[index] = b' ';
+                    modes.pop();
+                    index += 1;
+                } else {
+                    if bytes[index] != b'\n' && bytes[index] != b'\r' {
+                        masked[index] = b' ';
+                    }
+                    index += 1;
+                }
+            }
+            JavaScriptMode::TemplateRaw => {
+                if bytes[index] == b'\\' {
+                    masked[index] = b' ';
+                    index += 1;
+                    if index < bytes.len() {
+                        if bytes[index] != b'\n' && bytes[index] != b'\r' {
+                            masked[index] = b' ';
+                        }
+                        index += 1;
+                    }
+                } else if bytes[index] == 0x60 {
+                    masked[index] = b' ';
+                    modes.pop();
+                    index += 1;
+                } else if bytes[index] == b'$' && bytes.get(index + 1) == Some(&b'{') {
+                    masked[index] = b' ';
+                    masked[index + 1] = b' ';
+                    modes.push(JavaScriptMode::TemplateExpression(1));
+                    index += 2;
+                } else {
+                    if bytes[index] != b'\n' && bytes[index] != b'\r' {
+                        masked[index] = b' ';
+                    }
+                    index += 1;
+                }
+            }
+            JavaScriptMode::Code | JavaScriptMode::TemplateExpression(_) => {
+                if bytes[index] == b'\'' {
+                    masked[index] = b' ';
+                    modes.push(JavaScriptMode::SingleQuoted);
+                    index += 1;
+                    continue;
+                }
+                if bytes[index] == b'"' {
+                    masked[index] = b' ';
+                    modes.push(JavaScriptMode::DoubleQuoted);
+                    index += 1;
+                    continue;
+                }
+                if bytes[index] == 0x60 {
+                    masked[index] = b' ';
+                    modes.push(JavaScriptMode::TemplateRaw);
+                    index += 1;
+                    continue;
+                }
+                if bytes[index] == b'/' && bytes.get(index + 1) == Some(&b'/') {
+                    masked[index] = b' ';
+                    masked[index + 1] = b' ';
+                    modes.push(JavaScriptMode::LineComment);
+                    index += 2;
+                    continue;
+                }
+                if bytes[index] == b'/' && bytes.get(index + 1) == Some(&b'*') {
+                    masked[index] = b' ';
+                    masked[index + 1] = b' ';
+                    modes.push(JavaScriptMode::BlockComment);
+                    index += 2;
+                    continue;
+                }
+                if let JavaScriptMode::TemplateExpression(depth) = mode {
+                    if bytes[index] == b'{' {
+                        if let Some(JavaScriptMode::TemplateExpression(current)) = modes.last_mut()
+                        {
+                            *current = current.saturating_add(1);
+                        }
+                    } else if bytes[index] == b'}' {
+                        if depth == 1 {
+                            modes.pop();
+                        } else if let Some(JavaScriptMode::TemplateExpression(current)) =
+                            modes.last_mut()
+                        {
+                            *current -= 1;
+                        }
+                    }
+                }
+                index += 1;
+            }
+        }
+    }
+    String::from_utf8(masked).expect("JavaScript masking preserves UTF-8 bytes")
+}
+
+fn validate_javascript_file(
+    path: &Path,
+    content: &str,
+    server_scripts: &Path,
+    stats: &mut Stats,
+) -> bool {
+    if path.file_name().and_then(|name| name.to_str()) == Some("entity_sweeper.js") {
+        report_error(
+            stats,
+            path,
+            "global entity/item sweeper scripts are prohibited by _RULES.md",
+        );
+    }
+
+    if path.file_name().and_then(|name| name.to_str()) != Some("00_syntax_reference.js") {
+        let executable = mask_javascript_non_code(content);
+        let compact = executable
+            .chars()
+            .filter(|character| !character.is_ascii_whitespace())
+            .collect::<String>();
+        for pattern in [
+            "LevelEvents.tick",
+            "PlayerEvents.tick",
+            "ServerEvents.tick",
+            "TickEvents",
+        ] {
+            if compact.contains(pattern) {
+                report_error(
+                    stats,
+                    path,
+                    format!("banned per-tick polling pattern '{pattern}' found"),
+                );
+            }
+        }
+        for pattern in [
+            "PathNavigation",
+            "PathfinderMob",
+            "MoveControl",
+            "navigation.moveTo",
+        ] {
+            if compact.contains(pattern) {
+                report_error(
+                    stats,
+                    path,
+                    format!("custom pathfinding NPC logic is prohibited ('{pattern}')"),
+                );
+            }
+        }
+    }
+    path.starts_with(server_scripts) && content.contains("// TODO: AI_RESUME")
 }
 
 fn validate_snbt(
@@ -111,7 +314,11 @@ fn validate_snbt(
                 index = next;
                 continue;
             }
-            report_error(stats, path, format!("unterminated string literal near byte {index}"));
+            report_error(
+                stats,
+                path,
+                format!("unterminated string literal near byte {index}"),
+            );
             break;
         }
         match bytes[index] {
@@ -121,12 +328,20 @@ fn validate_snbt(
                 match stack.pop() {
                     Some((open, _)) if open == expected => {}
                     Some((open, at)) => report_error(
-                        stats, path,
-                        format!("mismatched bracket at byte {index}; opener '{}' at byte {at}", open as char),
+                        stats,
+                        path,
+                        format!(
+                            "mismatched bracket at byte {index}; opener '{}' at byte {at}",
+                            open as char
+                        ),
                     ),
                     None => report_error(
-                        stats, path,
-                        format!("unmatched closing bracket '{}' at byte {index}", bytes[index] as char),
+                        stats,
+                        path,
+                        format!(
+                            "unmatched closing bracket '{}' at byte {index}",
+                            bytes[index] as char
+                        ),
                     ),
                 }
             }
@@ -135,7 +350,11 @@ fn validate_snbt(
         index += 1;
     }
     for (open, at) in stack {
-        report_error(stats, path, format!("unclosed bracket '{}' at byte {at}", open as char));
+        report_error(
+            stats,
+            path,
+            format!("unclosed bracket '{}' at byte {at}", open as char),
+        );
     }
 
     // FTB Quests also uses id for nested registry items. Ignore namespaced
@@ -158,9 +377,9 @@ fn validate_snbt(
                 if let Some((value, next)) = read_string(bytes, value_start) {
                     if !value.contains(':') {
                         if value.len() != 16
-                            || !value.bytes().all(|byte| {
-                                byte.is_ascii_digit() || (b'A'..=b'F').contains(&byte)
-                            })
+                            || !value
+                                .bytes()
+                                .all(|byte| byte.is_ascii_digit() || (b'A'..=b'F').contains(&byte))
                         {
                             report_error(
                                 stats, path,
@@ -168,7 +387,8 @@ fn validate_snbt(
                             );
                         } else if let Some(first_path) = ids.get(&value) {
                             report_error(
-                                stats, path,
+                                stats,
+                                path,
                                 format!("duplicate ID '{value}' (first seen in {first_path})"),
                             );
                         } else {
@@ -206,15 +426,20 @@ fn validate_snbt(
     }
 }
 
-
 fn scan_large_assets(root: &Path, stats: &mut Stats) {
-    if !root.exists() { return; }
+    if !root.exists() {
+        return;
+    }
     let mut png_files = Vec::new();
     collect_files(root, "png", &mut png_files, stats);
     for path in png_files {
         match fs::metadata(&path) {
             Ok(metadata) if metadata.len() > 65_536 => {
-                println!("[VRAM WARNING] {} is {} bytes (> 65536-byte / 64 KiB threshold)", path.display(), metadata.len());
+                println!(
+                    "[VRAM WARNING] {} is {} bytes (> 65536-byte / 64 KiB threshold)",
+                    path.display(),
+                    metadata.len()
+                );
                 stats.vram_warnings += 1;
             }
             Ok(_) => {}
@@ -226,7 +451,14 @@ fn scan_large_assets(root: &Path, stats: &mut Stats) {
 fn validate_create_config(path: &Path, stats: &mut Stats) {
     let content = match fs::read_to_string(path) {
         Ok(content) => content,
-        Err(err) => { report_error(stats, path, format!("cannot read Create server config: {err}")); return; }
+        Err(err) => {
+            report_error(
+                stats,
+                path,
+                format!("cannot read Create server config: {err}"),
+            );
+            return;
+        }
     };
     let mut in_contraptions = false;
     let mut found_limit = false;
@@ -242,14 +474,44 @@ fn validate_create_config(path: &Path, stats: &mut Stats) {
                     found_limit = true;
                     match value.trim().parse::<u64>() {
                         Ok(limit) if limit <= 256 => {}
-                        Ok(limit) => report_error(stats, path, format!("maxBlocksMoved is {limit}; required maximum is 256")),
-                        Err(_) => report_error(stats, path, "maxBlocksMoved must be a non-negative integer"),
+                        Ok(limit) => report_error(
+                            stats,
+                            path,
+                            format!("maxBlocksMoved is {limit}; required maximum is 256"),
+                        ),
+                        Err(_) => report_error(
+                            stats,
+                            path,
+                            "maxBlocksMoved must be a non-negative integer",
+                        ),
                     }
                 }
             }
         }
     }
-    if !found_limit { report_error(stats, path, "missing maxBlocksMoved under [kinetics.contraptions]"); }
+    if !found_limit {
+        report_error(
+            stats,
+            path,
+            "missing maxBlocksMoved under [kinetics.contraptions]",
+        );
+    }
+}
+
+fn validate_dependencies(
+    ids: &HashMap<String, String>,
+    dependencies: &[(String, String)],
+    stats: &mut Stats,
+) {
+    for (dependency, source) in dependencies {
+        if !ids.contains_key(dependency) {
+            report_error(
+                stats,
+                Path::new(source),
+                format!("dependency '{dependency}' does not match any collected object ID"),
+            );
+        }
+    }
 }
 
 fn main() {
@@ -260,7 +522,12 @@ fn main() {
     let mut stats = Stats::default();
     let mut snbt_files = Vec::new();
     let mut js_files = Vec::new();
-    collect_files(&root.join("config/ftbquests/quests"), "snbt", &mut snbt_files, &mut stats);
+    collect_files(
+        &root.join("config/ftbquests/quests"),
+        "snbt",
+        &mut snbt_files,
+        &mut stats,
+    );
     collect_files(&root.join("kubejs"), "js", &mut js_files, &mut stats);
     scan_large_assets(&root.join("kubejs/assets"), &mut stats);
     validate_create_config(&root.join("config/create-server.toml"), &mut stats);
@@ -274,14 +541,7 @@ fn main() {
         }
     }
 
-    for (dependency, source) in dependencies {
-        if !ids.contains_key(&dependency) {
-            report_error(
-                &mut stats, Path::new(&source),
-                format!("dependency '{dependency}' does not match any collected object ID"),
-            );
-        }
-    }
+    validate_dependencies(&ids, &dependencies, &mut stats);
 
     let server_scripts = root.join("kubejs/server_scripts");
     let mut has_server_todo = false;
@@ -289,12 +549,7 @@ fn main() {
         stats.js_files += 1;
         match fs::read_to_string(&path) {
             Ok(content) => {
-                for pattern in ["LevelEvents.tick", "PlayerEvents.tick", "ServerEvents.tick"] {
-                    if content.contains(pattern) {
-                        report_error(&mut stats, &path, format!("banned per-tick polling pattern '{pattern}' found"));
-                    }
-                }
-                if path.starts_with(&server_scripts) && content.contains("// TODO: AI_RESUME") {
+                if validate_javascript_file(&path, &content, &server_scripts, &mut stats) {
                     has_server_todo = true;
                 }
             }
@@ -304,7 +559,8 @@ fn main() {
 
     if !has_server_todo {
         report_error(
-            &mut stats, &server_scripts,
+            &mut stats,
+            &server_scripts,
             "no server_scripts file contains the // TODO: AI_RESUME marker",
         );
     }
@@ -319,4 +575,198 @@ fn main() {
     }
     eprintln!("FAIL: {} validation error(s)", stats.errors);
     std::process::exit(1);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static NEXT_FIXTURE: AtomicUsize = AtomicUsize::new(0);
+
+    fn fixture_path(label: &str, extension: &str) -> PathBuf {
+        let id = NEXT_FIXTURE.fetch_add(1, Ordering::Relaxed);
+        std::env::temp_dir().join(format!(
+            "bureaucracy-validator-{label}-{}-{id}.{extension}",
+            std::process::id()
+        ))
+    }
+
+    #[test]
+    fn snbt_brackets_inside_quoted_strings_are_ignored() {
+        let path = Path::new("quoted.snbt");
+        let source =
+            r#"{id: "0123456789ABCDEF", title: "brackets ] } [ { are text", dependencies: []}"#;
+        let mut ids = HashMap::new();
+        let mut dependencies = Vec::new();
+        let mut stats = Stats::default();
+
+        validate_snbt(path, source, &mut ids, &mut dependencies, &mut stats);
+
+        assert_eq!(stats.errors, 0);
+        assert_eq!(stats.ids, 1);
+    }
+
+    #[test]
+    fn malformed_unterminated_snbt_string_is_reported() {
+        let mut ids = HashMap::new();
+        let mut dependencies = Vec::new();
+        let mut stats = Stats::default();
+
+        validate_snbt(
+            Path::new("broken.snbt"),
+            r#"{"title":"unterminated}"#,
+            &mut ids,
+            &mut dependencies,
+            &mut stats,
+        );
+
+        assert!(stats.errors > 0);
+    }
+
+    #[test]
+    fn duplicate_structural_ids_are_reported_across_files() {
+        let mut ids = HashMap::new();
+        let mut dependencies = Vec::new();
+        let mut stats = Stats::default();
+        let source = r#"{id: "0123456789ABCDEF"}"#;
+
+        validate_snbt(
+            Path::new("first.snbt"),
+            source,
+            &mut ids,
+            &mut dependencies,
+            &mut stats,
+        );
+        validate_snbt(
+            Path::new("second.snbt"),
+            source,
+            &mut ids,
+            &mut dependencies,
+            &mut stats,
+        );
+
+        assert_eq!(stats.errors, 1);
+    }
+
+    #[test]
+    fn mismatched_snbt_bracket_types_are_reported() {
+        let mut ids = HashMap::new();
+        let mut dependencies = Vec::new();
+        let mut stats = Stats::default();
+
+        validate_snbt(
+            Path::new("mismatched.snbt"),
+            r#"{id: "0123456789ABCDEF", tasks: [{id: "FEDCBA9876543210"}]}}"#,
+            &mut ids,
+            &mut dependencies,
+            &mut stats,
+        );
+
+        assert!(
+            stats.errors > 0,
+            "mismatched SNBT bracket types must fail validation"
+        );
+    }
+
+    #[test]
+    fn javascript_tick_hooks_with_whitespace_and_comments_are_rejected() {
+        let server_scripts = Path::new("kubejs/server_scripts");
+        let path = server_scripts.join("bad_tick.js");
+        let source = "LevelEvents /* separated */ .\n tick (event => event);";
+        let mut stats = Stats::default();
+
+        validate_javascript_file(&path, source, server_scripts, &mut stats);
+
+        assert!(
+            stats.errors > 0,
+            "whitespace-separated tick hooks must be detected"
+        );
+    }
+
+    #[test]
+    fn javascript_tick_hook_examples_in_comments_and_strings_are_ignored() {
+        let server_scripts = Path::new("kubejs/server_scripts");
+        let path = server_scripts.join("safe_examples.js");
+        let source = r#"
+            const single = 'LevelEvents . tick(event => event)';
+            const doubleQuoted = "ServerEvents . tick(event => event)";
+            const templateRaw = `PlayerEvents . tick(event => event)`;
+            // LevelEvents . tick(event => event)
+            /* TickEvents . start */
+        "#;
+        let mut stats = Stats::default();
+
+        validate_javascript_file(&path, source, server_scripts, &mut stats);
+
+        assert_eq!(stats.errors, 0);
+    }
+
+    #[test]
+    fn executable_template_interpolation_is_scanned_for_tick_hooks() {
+        let server_scripts = Path::new("kubejs/server_scripts");
+        let path = server_scripts.join("template_tick.js");
+        let source = r#"const value = `${LevelEvents /* split */ . 
+ tick(event => event)}`;"#;
+        let mut stats = Stats::default();
+
+        validate_javascript_file(&path, source, server_scripts, &mut stats);
+
+        assert!(
+            stats.errors > 0,
+            "executable template interpolation must be scanned"
+        );
+    }
+
+    #[test]
+    fn forbidden_entity_sweeper_filename_is_rejected() {
+        let server_scripts = Path::new("kubejs/server_scripts");
+        let path = server_scripts.join("entity_sweeper.js");
+        let mut stats = Stats::default();
+
+        validate_javascript_file(&path, "// safe placeholder", server_scripts, &mut stats);
+
+        assert!(stats.errors > 0, "the forbidden filename must be rejected");
+    }
+
+    #[test]
+    fn unresolved_snbt_dependencies_are_reported() {
+        let ids = HashMap::new();
+        let dependencies = vec![("FFFFFFFFFFFFFFFF".to_owned(), "chapter.snbt".to_owned())];
+        let mut stats = Stats::default();
+
+        validate_dependencies(&ids, &dependencies, &mut stats);
+
+        assert_eq!(stats.errors, 1);
+    }
+
+    #[test]
+    fn create_block_limit_accepts_256_and_rejects_257() {
+        let path = fixture_path("create-limit", "toml");
+        let mut stats = Stats::default();
+
+        fs::write(&path, "[kinetics.contraptions]\nmaxBlocksMoved = 256\n").unwrap();
+        validate_create_config(&path, &mut stats);
+        assert_eq!(stats.errors, 0);
+
+        fs::write(&path, "[kinetics.contraptions]\nmaxBlocksMoved = 257\n").unwrap();
+        validate_create_config(&path, &mut stats);
+        assert_eq!(stats.errors, 1);
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn oversized_png_assets_emit_a_vram_warning() {
+        let root = fixture_path("asset-root", "dir");
+        fs::create_dir_all(&root).unwrap();
+        let image = root.join("oversized.png");
+        fs::write(&image, vec![0u8; 65_537]).unwrap();
+        let mut stats = Stats::default();
+
+        scan_large_assets(&root, &mut stats);
+
+        assert_eq!(stats.vram_warnings, 1);
+        assert_eq!(stats.errors, 0);
+        fs::remove_dir_all(root).unwrap();
+    }
 }

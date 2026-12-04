@@ -1,0 +1,76 @@
+name: Native Kernel Release Build
+
+on:
+  pull_request:
+    paths:
+      - "tools/native_kernel/**"
+      - ".github/workflows/native-kernel-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and inspect ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            label: linux-x86_64
+            artifact: libbureaucracy_kernel.so
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            label: windows-x86_64
+            artifact: bureaucracy_kernel.dll
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install stable Rust target
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build release cdylib
+        run: cargo build --release --manifest-path tools/native_kernel/Cargo.toml --target ${{ matrix.target }}
+
+      - name: Inspect Linux ELF and exported C symbol
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          library="tools/native_kernel/target/${{ matrix.target }}/release/${{ matrix.artifact }}"
+          test -s "$library"
+          file "$library"
+          nm -D --defined-only "$library" | grep -w solve_supply_grid
+
+      - name: Inspect Windows PE and exported C symbol
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $library = "tools/native_kernel/target/${{ matrix.target }}/release/${{ matrix.artifact }}"
+          if (-not (Test-Path $library)) { throw "Release DLL not found: $library" }
+
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio/Installer/vswhere.exe"
+          if (-not (Test-Path $vswhere)) { throw "Visual Studio locator not found" }
+          $dumpbin = & $vswhere -latest -products '*' -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
+          if (-not $dumpbin -or -not (Test-Path $dumpbin)) { throw "dumpbin.exe not found on Windows runner" }
+
+          $inspection = & $dumpbin /nologo /headers /exports $library 2>&1
+          if ($LASTEXITCODE -ne 0) { throw "dumpbin failed: $inspection" }
+          $inspectionText = $inspection -join "`n"
+          if ($inspectionText -notmatch '8664 machine' -or $inspectionText -notmatch 'solve_supply_grid') {
+            throw "DLL does not report the expected x64 PE architecture and solve_supply_grid export: $inspectionText"
+          }
+          $inspectionText | Write-Output
+
+      - name: Upload release cdylib
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: bureaucracy-kernel-${{ matrix.label }}
+          path: tools/native_kernel/target/${{ matrix.target }}/release/${{ matrix.artifact }}
+          if-no-files-found: error

@@ -5,6 +5,18 @@ on:
     branches: [main]
     paths:
       - "tools/meta_chain/**"
+      - "config/**"
+      - "kubejs/**"
+      - "schematics/**"
+      - "resourcepacks/**"
+      - ".github/workflows/meta-chain-qa.yml"
+  pull_request:
+    paths:
+      - "tools/meta_chain/**"
+      - "config/**"
+      - "kubejs/**"
+      - "schematics/**"
+      - "resourcepacks/**"
       - ".github/workflows/meta-chain-qa.yml"
   workflow_dispatch:
 
@@ -15,19 +27,29 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           components: rustfmt
-      - name: Apply Rust formatting in CI workspace
-        run: cargo fmt --manifest-path tools/meta_chain/Cargo.toml
+      - name: Verify Rust formatting
+        run: cargo fmt --manifest-path tools/meta_chain/Cargo.toml -- --check
       - name: Unit tests
         run: cargo test --manifest-path tools/meta_chain/Cargo.toml
-      - name: Build and stage release layouts
-        run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release
+      - name: Build and stage release layouts when installed mods are supplied
+        id: release
+        shell: bash
+        run: |
+          if [ -d mods ] && find mods -maxdepth 1 -type f -iname '*.jar' -print -quit | grep -q .; then
+            cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --release --mods-dir mods
+            echo "staged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "staged=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release staging skipped: this checkout has no installed mods/*.jar directory."
+          fi
       - name: Upload generated release layouts
-        uses: actions/upload-artifact@v4
+        if: steps.release.outputs.staged == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: bureaucracy-release-layouts
           path: |

@@ -86,7 +86,10 @@ fn collect_snbt(root: &Path) -> ToolResult<Vec<PathBuf>> {
     for entry in WalkDir::new(root) {
         let entry = entry?;
         if entry.file_type().is_file()
-            && entry.path().extension().and_then(|extension| extension.to_str())
+            && entry
+                .path()
+                .extension()
+                .and_then(|extension| extension.to_str())
                 .map(|extension| extension.eq_ignore_ascii_case("snbt"))
                 .unwrap_or(false)
         {

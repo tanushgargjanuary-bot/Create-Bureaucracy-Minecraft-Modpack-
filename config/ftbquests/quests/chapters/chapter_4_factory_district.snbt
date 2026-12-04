@@ -156,8 +156,8 @@
       {
         id: "AB9146904593C638"
         type: "item"
-        item: { count: 1, id: "create:stockpile_switch" }
-        count: 24L
+        item: { count: 1, id: "create:steam_engine" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -272,8 +272,8 @@
       {
         id: "D6532552AF6DCDB2"
         type: "item"
-        item: { count: 1, id: "minecraft:cobblestone" }
-        count: 32L
+        item: { count: 1, id: "create:stockpile_switch" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -295,8 +295,8 @@
       {
         id: "D8F3F05CDAFFA20F"
         type: "item"
-        item: { count: 1, id: "minecraft:oak_planks" }
-        count: 8L
+        item: { count: 1, id: "create:clutch" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -318,8 +318,8 @@
       {
         id: "2EF34FEDD8077C68"
         type: "item"
-        item: { count: 1, id: "minecraft:raw_iron" }
-        count: 16L
+        item: { count: 1, id: "create:stockpile_switch" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -341,8 +341,8 @@
       {
         id: "A87D8120A7B53935"
         type: "item"
-        item: { count: 1, id: "minecraft:wheat" }
-        count: 24L
+        item: { count: 1, id: "create:display_link" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -364,8 +364,8 @@
       {
         id: "0F90A898F21FC4E6"
         type: "item"
-        item: { count: 1, id: "create:wheat_flour" }
-        count: 32L
+        item: { count: 1, id: "create:display_board" }
+        count: 1L
         consume_items: true
       }
     ]
@@ -411,8 +411,8 @@
       {
         id: "5D4A844EA665D5BC"
         type: "item"
-        item: { count: 1, id: "minecraft:bread" }
-        count: 16L
+        item: { count: 1, id: "create:brass_funnel" }
+        count: 2L
         consume_items: true
       }
     ]

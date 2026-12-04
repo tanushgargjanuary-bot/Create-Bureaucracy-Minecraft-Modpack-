@@ -4,7 +4,7 @@
 
 let memoryTuned = false
 
-ClientEvents.tick(event => {
+ClientEvents.tick(_event => {
   if (memoryTuned || !Client.options) return
   memoryTuned = true
 
@@ -33,9 +33,9 @@ ClientEvents.tick(event => {
     entityDistanceScaling = 1.25
   }
 
-  if (options.renderDistance.get() !== renderDistance) options.renderDistance.set(renderDistance)
-  if (options.simulationDistance.get() !== simulationDistance) options.simulationDistance.set(simulationDistance)
-  if (options.entityDistanceScaling.get() !== entityDistanceScaling) options.entityDistanceScaling.set(entityDistanceScaling)
+  if (options.renderDistance().get() !== renderDistance) options.renderDistance().set(renderDistance)
+  if (options.simulationDistance().get() !== simulationDistance) options.simulationDistance().set(simulationDistance)
+  if (options.entityDistanceScaling().get() !== entityDistanceScaling) options.entityDistanceScaling().set(entityDistanceScaling)
 
   console.info(profile)
 })

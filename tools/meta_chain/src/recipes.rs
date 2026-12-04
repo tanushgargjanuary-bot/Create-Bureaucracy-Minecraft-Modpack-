@@ -17,64 +17,160 @@ const BULK_ITEMS: [&str; 4] = [
 // integer IDs only; it never constructs string keys during lookup.
 #[cfg(test)]
 const RECIPES: [([&str; 3], &str); 2] = [
-    (["minecraft:copper_ingot", "create:zinc_ingot", "kubejs:brass_permit"], "create:brass_ingot"),
-    (["minecraft:paper", "minecraft:black_dye", ""], "kubejs:blank_scrip"),
+    (
+        [
+            "minecraft:copper_ingot",
+            "create:zinc_ingot",
+            "kubejs:brass_permit",
+        ],
+        "create:brass_ingot",
+    ),
+    (
+        ["minecraft:paper", "minecraft:black_dye", ""],
+        "kubejs:blank_scrip",
+    ),
 ];
 
 /// Mask JavaScript comments without changing byte offsets or line numbers.
+///
+/// Template literal raw text is masked as non-executable text, while `${...}`
+/// expressions are scanned as code. This keeps code examples in UI strings
+/// from looking like runtime NBT construction and still audits interpolations.
+#[derive(Clone, Copy)]
+enum ScanMode {
+    Code,
+    SingleQuoted,
+    DoubleQuoted,
+    TemplateRaw,
+    TemplateExpression(usize),
+}
+
 fn mask_comments(source: &str) -> String {
     let bytes = source.as_bytes();
     let mut masked = bytes.to_vec();
+    let mut modes = vec![ScanMode::Code];
     let mut index = 0;
-    let mut quote: Option<u8> = None;
 
     while index < bytes.len() {
-        if let Some(delimiter) = quote {
-            if bytes[index] == b'\\' {
-                index = (index + 2).min(bytes.len());
-                continue;
+        let mode = *modes.last().unwrap_or(&ScanMode::Code);
+        match mode {
+            ScanMode::SingleQuoted | ScanMode::DoubleQuoted => {
+                let delimiter = if matches!(mode, ScanMode::SingleQuoted) {
+                    b'\x27'
+                } else {
+                    b'"'
+                };
+                if bytes[index] == b'\x5c' {
+                    index = (index + 2).min(bytes.len());
+                    continue;
+                }
+                if bytes[index] == delimiter {
+                    modes.pop();
+                }
+                index += 1;
             }
-            if bytes[index] == delimiter {
-                quote = None;
-            }
-            index += 1;
-            continue;
-        }
-
-        if matches!(bytes[index], b'\'' | b'"' | 96) {
-            quote = Some(bytes[index]);
-            index += 1;
-            continue;
-        }
-
-        if bytes[index] == b'/' && index + 1 < bytes.len() {
-            if bytes[index + 1] == b'/' {
-                while index < bytes.len() && bytes[index] != b'\n' {
+            ScanMode::TemplateRaw => {
+                if bytes[index] == b'\x5c' {
                     masked[index] = b' ';
                     index += 1;
+                    if index < bytes.len() {
+                        if bytes[index] != b'\n' && bytes[index] != b'\r' {
+                            masked[index] = b' ';
+                        }
+                        index += 1;
+                    }
+                    continue;
                 }
-                continue;
+                if bytes[index] == b'`' {
+                    masked[index] = b' ';
+                    modes.pop();
+                    index += 1;
+                    continue;
+                }
+                if bytes[index] == b'$' && bytes.get(index + 1) == Some(&b'{') {
+                    masked[index] = b' ';
+                    masked[index + 1] = b' ';
+                    modes.push(ScanMode::TemplateExpression(1));
+                    index += 2;
+                    continue;
+                }
+                if bytes[index] != b'\n' && bytes[index] != b'\r' {
+                    masked[index] = b' ';
+                }
+                index += 1;
             }
-            if bytes[index + 1] == b'*' {
-                masked[index] = b' ';
-                masked[index + 1] = b' ';
-                index += 2;
-                while index < bytes.len() {
-                    if bytes[index] == b'*' && index + 1 < bytes.len() && bytes[index + 1] == b'/' {
+            ScanMode::Code | ScanMode::TemplateExpression(_) => {
+                if bytes[index] == b'\x27' {
+                    modes.push(ScanMode::SingleQuoted);
+                    index += 1;
+                    continue;
+                }
+                if bytes[index] == b'"' {
+                    modes.push(ScanMode::DoubleQuoted);
+                    index += 1;
+                    continue;
+                }
+                if bytes[index] == b'`' {
+                    modes.push(ScanMode::TemplateRaw);
+                    index += 1;
+                    continue;
+                }
+
+                if let ScanMode::TemplateExpression(depth) = mode {
+                    if bytes[index] == b'{' {
+                        if let Some(ScanMode::TemplateExpression(current)) = modes.last_mut() {
+                            *current = current.saturating_add(1);
+                        }
+                        index += 1;
+                        continue;
+                    }
+                    if bytes[index] == b'}' {
+                        if depth == 1 {
+                            modes.pop();
+                        } else if let Some(ScanMode::TemplateExpression(current)) = modes.last_mut()
+                        {
+                            *current -= 1;
+                        }
+                        index += 1;
+                        continue;
+                    }
+                }
+
+                if bytes[index] == b'/' && index + 1 < bytes.len() {
+                    if bytes[index + 1] == b'/' {
+                        while index < bytes.len() && bytes[index] != b'\n' {
+                            if bytes[index] != b'\r' {
+                                masked[index] = b' ';
+                            }
+                            index += 1;
+                        }
+                        continue;
+                    }
+                    if bytes[index + 1] == b'*' {
                         masked[index] = b' ';
                         masked[index + 1] = b' ';
                         index += 2;
-                        break;
+                        while index < bytes.len() {
+                            if bytes[index] == b'*'
+                                && index + 1 < bytes.len()
+                                && bytes[index + 1] == b'/'
+                            {
+                                masked[index] = b' ';
+                                masked[index + 1] = b' ';
+                                index += 2;
+                                break;
+                            }
+                            if bytes[index] != b'\n' && bytes[index] != b'\r' {
+                                masked[index] = b' ';
+                            }
+                            index += 1;
+                        }
+                        continue;
                     }
-                    if bytes[index] != b'\n' && bytes[index] != b'\r' {
-                        masked[index] = b' ';
-                    }
-                    index += 1;
                 }
-                continue;
+                index += 1;
             }
         }
-        index += 1;
     }
 
     String::from_utf8(masked).expect("comment masking preserves UTF-8 bytes")
@@ -103,7 +199,7 @@ fn has_inline_nbt_after_item(source: &str, item_end: usize) -> bool {
         let quote = bytes[index];
         index += 1;
         while index < bytes.len() {
-            if bytes[index] == b'\\' {
+            if bytes[index] == b'\x5c' {
                 index = (index + 2).min(bytes.len());
                 continue;
             }
@@ -127,7 +223,11 @@ fn statement_uses_with_nbt(source: &str, item_start: usize, item_end: usize) -> 
 }
 
 fn line_number(source: &str, offset: usize) -> usize {
-    source.as_bytes()[..offset].iter().filter(|&&byte| byte == b'\n').count() + 1
+    source.as_bytes()[..offset]
+        .iter()
+        .filter(|&&byte| byte == b'\n')
+        .count()
+        + 1
 }
 
 fn audit_source(source: &str) -> Vec<(usize, &'static str, &'static str)> {
@@ -141,7 +241,11 @@ fn audit_source(source: &str) -> Vec<(usize, &'static str, &'static str)> {
             let inline_nbt = has_inline_nbt_after_item(&code, end);
             let with_nbt = statement_uses_with_nbt(&code, start, end);
             if inline_nbt || with_nbt {
-                let reason = if with_nbt { ".withNBT(" } else { "inline { ... } NBT payload" };
+                let reason = if with_nbt {
+                    ".withNBT("
+                } else {
+                    "inline { ... } NBT payload"
+                };
                 findings.push((line_number(&code, start), item, reason));
             }
             search_from = end;
@@ -158,7 +262,10 @@ fn collect_js_files(root: &Path, files: &mut Vec<PathBuf>) -> ToolResult<()> {
     for entry in WalkDir::new(root) {
         let entry = entry?;
         if entry.file_type().is_file()
-            && entry.path().extension().and_then(|extension| extension.to_str())
+            && entry
+                .path()
+                .extension()
+                .and_then(|extension| extension.to_str())
                 .map(|extension| extension.eq_ignore_ascii_case("js"))
                 .unwrap_or(false)
         {
@@ -188,11 +295,11 @@ fn audit_kubejs(repo_root: &Path) -> ToolResult<()> {
     }
     println!(
         "[NBT Hygiene] Scanned {} KubeJS JavaScript file(s); {} bulk-item NBT warning(s).",
-        files.len(), warning_count
+        files.len(),
+        warning_count
     );
     Ok(())
 }
-
 
 #[derive(serde::Deserialize)]
 struct RecipeManifest {
@@ -217,6 +324,19 @@ fn normalize_manifest_item(value: &str) -> String {
     value.to_owned()
 }
 
+fn pack_lut_key(id_a: i32, id_b: i32, id_c: i32) -> ToolResult<i32> {
+    if !(1..=1023).contains(&id_a) || !(0..=1023).contains(&id_b) || !(0..=1023).contains(&id_c) {
+        return Err(
+            "Recipe LUT item IDs must use one required and two optional 10-bit slots".into(),
+        );
+    }
+    let key = (id_a << 20) | (id_b << 10) | id_c;
+    if key == 0 {
+        return Err("zero is reserved as the empty LUT key".into());
+    }
+    Ok(key)
+}
+
 // The runtime manifest loader remains authoritative for full recipes; this helper intentionally skips inputs beyond the fixed three-slot LUT.
 fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
     let path = repo_root.join("config/bureaucracy/recipes_manifest.json");
@@ -226,30 +346,48 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
         if recipe.inputs.is_empty() || recipe.outputs.is_empty() {
             return Err(format!("manifest recipe {} has no inputs or outputs", recipe.id).into());
         }
-        let mut inputs = recipe.inputs.iter().map(|item| normalize_manifest_item(item)).collect::<Vec<_>>();
+        let mut inputs = recipe
+            .inputs
+            .iter()
+            .map(|item| normalize_manifest_item(item))
+            .collect::<Vec<_>>();
         if let Some(catalyst) = recipe.catalyst {
-            inputs.push(normalize_manifest_item(&catalyst));
+            let catalyst = normalize_manifest_item(&catalyst);
+            if !inputs.iter().any(|input| input == &catalyst) {
+                inputs.push(catalyst);
+            }
         }
         if inputs.len() > 3 {
-            println!("[Recipe LUT] Skipping {}: integer LUT currently supports at most three inputs", recipe.id);
+            println!(
+                "[Recipe LUT] Skipping {}: integer LUT currently supports at most three inputs",
+                recipe.id
+            );
             continue;
         }
         let mut packed = [String::new(), String::new(), String::new()];
-        for (index, item) in inputs.into_iter().enumerate() { packed[index] = item; }
+        for (index, item) in inputs.into_iter().enumerate() {
+            packed[index] = item;
+        }
         recipes.push((packed, normalize_manifest_item(&recipe.outputs[0])));
     }
-    if recipes.is_empty() { return Err("manifest produced no LUT-compatible recipes".into()); }
+    if recipes.is_empty() {
+        return Err("manifest produced no LUT-compatible recipes".into());
+    }
 
     let mut item_ids = BTreeSet::new();
     for (inputs, output) in &recipes {
         for item in inputs.iter().chain(std::iter::once(output)) {
-            if !item.is_empty() { item_ids.insert(item.clone()); }
+            if !item.is_empty() {
+                item_ids.insert(item.clone());
+            }
         }
     }
     let mut map = std::collections::BTreeMap::new();
     for (index, item) in item_ids.into_iter().enumerate() {
         let id = i32::try_from(index + 1)?;
-        if id > 1023 { return Err("Recipe LUT exceeds the 10-bit item ID capacity".into()); }
+        if id > 1023 {
+            return Err("Recipe LUT exceeds the 10-bit item ID capacity".into());
+        }
         map.insert(item, id);
     }
 
@@ -258,29 +396,50 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
     let mut values = vec![0i32; table_size];
     for (inputs, output) in &recipes {
         let id_a = *map.get(&inputs[0]).ok_or("missing LUT input A")?;
-        let id_b = if inputs[1].is_empty() { 0 } else { *map.get(&inputs[1]).ok_or("missing LUT input B")? };
-        let id_c = if inputs[2].is_empty() { 0 } else { *map.get(&inputs[2]).ok_or("missing LUT input C")? };
-        let key = (id_a << 20) | (id_b << 10) | id_c;
-        if key == 0 { return Err("zero is reserved as the empty LUT key".into()); }
+        let id_b = if inputs[1].is_empty() {
+            0
+        } else {
+            *map.get(&inputs[1]).ok_or("missing LUT input B")?
+        };
+        let id_c = if inputs[2].is_empty() {
+            0
+        } else {
+            *map.get(&inputs[2]).ok_or("missing LUT input C")?
+        };
+        let key = pack_lut_key(id_a, id_b, id_c)?;
         let value = *map.get(output).ok_or("missing LUT output")?;
         let mut slot = (key as u32 as usize) % table_size;
         let mut inserted = false;
         for _ in 0..table_size {
             if keys[slot] == 0 || keys[slot] == key {
-                keys[slot] = key; values[slot] = value; inserted = true; break;
+                keys[slot] = key;
+                values[slot] = value;
+                inserted = true;
+                break;
             }
             slot = (slot + 1) % table_size;
         }
-        if !inserted { return Err("Recipe LUT hash table is full".into()); }
+        if !inserted {
+            return Err("Recipe LUT hash table is full".into());
+        }
     }
 
-    let mut output = String::from("// AUTO-GENERATED BY META-CHAIN FROM recipes_manifest.json. DO NOT EDIT.\n");
+    let mut output =
+        String::from("// AUTO-GENERATED BY META-CHAIN FROM recipes_manifest.json. DO NOT EDIT.\n");
     output.push_str("const ITEM_ID_MAP = Object.freeze({\n");
-    for (item, id) in &map { output.push_str(&format!("  {:?}: {},\n", item, id)); }
+    for (item, id) in &map {
+        output.push_str(&format!("  {:?}: {},\n", item, id));
+    }
     output.push_str("});\n\n");
     output.push_str(&format!("const LUT_KEYS = new Int32Array({:?});\n", keys));
-    output.push_str(&format!("const LUT_VALUES = new Int32Array({:?});\n\n", values));
+    output.push_str(&format!(
+        "const LUT_VALUES = new Int32Array({:?});\n\n",
+        values
+    ));
     output.push_str("function getO1Recipe(idA, idB = 0, idC = 0) {\n");
+    output.push_str("  if (!Number.isInteger(idA) || idA < 1 || idA > 1023 || ");
+    output.push_str("!Number.isInteger(idB) || idB < 0 || idB > 1023 || ");
+    output.push_str("!Number.isInteger(idC) || idC < 0 || idC > 1023) return 0;\n");
     output.push_str("  const key = (idA << 20) | (idB << 10) | idC;\n");
     output.push_str("  let slot = (key >>> 0) % LUT_KEYS.length;\n");
     output.push_str("  for (let probes = 0; probes < LUT_KEYS.length; probes++) {\n");
@@ -290,7 +449,9 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
     output.push_str("    slot = (slot + 1) % LUT_KEYS.length;\n");
     output.push_str("  }\n  return 0;\n}\n");
     output.push_str("// Recipes with more than three independent inputs are intentionally excluded from this helper LUT.\n");
-    output.push_str("// TODO: AI_RESUME - Connect the integer LUT to a verified recipe integration.\n");
+    output.push_str(
+        "// TODO: AI_RESUME - Connect the integer LUT to a verified recipe integration.\n",
+    );
     Ok(output)
 }
 
@@ -322,11 +483,12 @@ fn build_lut() -> ToolResult<String> {
     for (inputs, output) in RECIPES {
         let id_a = *map.get(inputs[0]).ok_or("missing LUT input A")?;
         let id_b = *map.get(inputs[1]).ok_or("missing LUT input B")?;
-        let id_c = if inputs[2].is_empty() { 0 } else { *map.get(inputs[2]).ok_or("missing LUT input C")? };
-        let key = (id_a << 20) | (id_b << 10) | id_c;
-        if key == 0 {
-            return Err("zero is reserved as the empty LUT key".into());
-        }
+        let id_c = if inputs[2].is_empty() {
+            0
+        } else {
+            *map.get(inputs[2]).ok_or("missing LUT input C")?
+        };
+        let key = pack_lut_key(id_a, id_b, id_c)?;
         let value = *map.get(output).ok_or("missing LUT output")?;
         let mut slot = (key as u32 as usize) % TABLE_SIZE;
         let mut inserted = false;
@@ -351,8 +513,14 @@ fn build_lut() -> ToolResult<String> {
     }
     output.push_str("});\n\n");
     output.push_str(&format!("const LUT_KEYS = new Int32Array({:?});\n", keys));
-    output.push_str(&format!("const LUT_VALUES = new Int32Array({:?});\n\n", values));
+    output.push_str(&format!(
+        "const LUT_VALUES = new Int32Array({:?});\n\n",
+        values
+    ));
     output.push_str("function getO1Recipe(idA, idB, idC = 0) {\n");
+    output.push_str("  if (!Number.isInteger(idA) || idA < 1 || idA > 1023 || ");
+    output.push_str("!Number.isInteger(idB) || idB < 0 || idB > 1023 || ");
+    output.push_str("!Number.isInteger(idC) || idC < 0 || idC > 1023) return 0;\n");
     output.push_str("  const key = (idA << 20) | (idB << 10) | idC;\n");
     output.push_str("  let slot = (key >>> 0) % LUT_KEYS.length;\n");
     output.push_str("  for (let probes = 0; probes < LUT_KEYS.length; probes++) {\n");
@@ -362,8 +530,11 @@ fn build_lut() -> ToolResult<String> {
     output.push_str("    slot = (slot + 1) % LUT_KEYS.length;\n");
     output.push_str("  }\n");
     output.push_str("  return 0;\n}\n");
-    output.push_str("\n// IDs are dense integers; callers resolve item IDs once, not per lookup.\n");
-    output.push_str("// TODO: AI_RESUME - Connect the integer LUT to a verified recipe integration.\n");
+    output
+        .push_str("\n// IDs are dense integers; callers resolve item IDs once, not per lookup.\n");
+    output.push_str(
+        "// TODO: AI_RESUME - Connect the integer LUT to a verified recipe integration.\n",
+    );
     Ok(output)
 }
 
@@ -379,8 +550,18 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{audit_source, build_lut};
+    use super::{audit_source, build_lut, pack_lut_key};
     use std::path::Path;
+
+    #[test]
+    fn recipe_lut_uses_three_bounded_10_bit_item_slots() {
+        assert_eq!(pack_lut_key(1, 0, 0).unwrap(), 1 << 20);
+        assert_eq!(pack_lut_key(1, 2, 3).unwrap(), (1 << 20) | (2 << 10) | 3);
+        assert_eq!(pack_lut_key(1023, 1023, 1023).unwrap(), 0x3fff_ffff);
+        assert!(pack_lut_key(0, 0, 0).is_err());
+        assert!(pack_lut_key(1, 1024, 0).is_err());
+        assert!(pack_lut_key(1, 0, 1024).is_err());
+    }
 
     #[test]
     fn flags_with_nbt_on_bulk_transport_item() {
@@ -397,8 +578,40 @@ mod tests {
     }
 
     #[test]
+    fn flags_multiline_item_construction_with_inline_nbt() {
+        let source = "Item.of(\n    'kubejs:city_coin',\n    {\n        serial: 42\n    }\n)";
+        let findings = audit_source(source);
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].1, "kubejs:city_coin");
+    }
+
+    #[test]
+    fn flags_bulk_item_nbt_inside_template_interpolation() {
+        let source = "const item = `${Item.of('kubejs:blank_scrip', { serial: 42 })}`;";
+        let findings = audit_source(source);
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].1, "kubejs:blank_scrip");
+    }
+
+    #[test]
+    fn ignores_bulk_item_examples_in_template_literal_text() {
+        let source = "const docs = `Item.of('kubejs:city_coin', { serial: 42 })`;";
+        assert!(audit_source(source).is_empty());
+    }
+
+    #[test]
+    fn flags_multiline_with_nbt_helper_chain() {
+        let source =
+            "Item.of('kubejs:sealed_ration_crate')\n    .withNBT(\n        { batch: 7 }\n    )";
+        let findings = audit_source(source);
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].1, "kubejs:sealed_ration_crate");
+    }
+
+    #[test]
     fn ignores_stateless_items_and_comments() {
-        let source = "event.create('blank_scrip'); // Item.of('kubejs:blank_scrip', { serial: 1 })\n";
+        let source =
+            "event.create('blank_scrip'); // Item.of('kubejs:blank_scrip', { serial: 1 })\n";
         assert!(audit_source(source).is_empty());
     }
 
@@ -419,7 +632,10 @@ mod tests {
 
     #[test]
     fn canonical_manifest_builds_a_manifest_driven_lut() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(|path| path.parent()).unwrap();
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .and_then(|path| path.parent())
+            .unwrap();
         let generated = super::build_lut_from_manifest(root).unwrap();
         assert!(generated.contains("FROM recipes_manifest.json"));
         assert!(generated.contains("const ITEM_ID_MAP"));
@@ -434,5 +650,67 @@ mod tests {
         assert!(generated.contains("const LUT_KEYS"));
         assert!(generated.contains("const LUT_VALUES"));
         assert!(!generated.contains("inputKey +"));
+        assert!(generated.contains("idA < 1 || idA > 1023"));
+        assert!(generated.contains("idB < 0 || idB > 1023"));
+        assert!(generated.contains("idC < 0 || idC > 1023"));
+        assert!(!generated.contains("return 0;\\n  const key ="));
+        assert!(generated.contains("return 0;\n  const key ="));
+    }
+
+    #[test]
+    fn does_not_append_a_catalyst_twice_when_it_is_already_an_input() {
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_lut_catalyst_dedup_{}",
+            std::process::id()
+        ));
+        let manifest_dir = root.join("config/bureaucracy");
+        std::fs::create_dir_all(&manifest_dir).unwrap();
+        let manifest = r#"{
+            "schema_version": 1,
+            "recipes": [{
+                "id": "executive_fuel",
+                "inputs": [
+                    "kubejs:provincial_tribute",
+                    "kubejs:sovereign_ceo_decree",
+                    "kubejs:city_coin"
+                ],
+                "catalyst": "kubejs:sovereign_ceo_decree",
+                "outputs": ["kubejs:solid_fuel_pallet"]
+            }]
+        }"#;
+        std::fs::write(manifest_dir.join("recipes_manifest.json"), manifest).unwrap();
+
+        let generated = super::build_lut_from_manifest(&root).unwrap();
+        assert!(generated.contains("kubejs:provincial_tribute"));
+        assert!(generated.contains("kubejs:sovereign_ceo_decree"));
+        assert!(generated.contains("kubejs:city_coin"));
+        assert!(generated.contains("kubejs:solid_fuel_pallet"));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn appends_a_distinct_catalyst_to_the_lut_inputs() {
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_lut_catalyst_append_{}",
+            std::process::id()
+        ));
+        let manifest_dir = root.join("config/bureaucracy");
+        std::fs::create_dir_all(&manifest_dir).unwrap();
+        let manifest = r#"{
+            "schema_version": 1,
+            "recipes": [{
+                "id": "permitted_brass",
+                "inputs": ["minecraft:copper_ingot", "create:zinc_ingot"],
+                "catalyst": "kubejs:brass_permit",
+                "outputs": ["2x create:brass_ingot", "kubejs:brass_permit"]
+            }]
+        }"#;
+        std::fs::write(manifest_dir.join("recipes_manifest.json"), manifest).unwrap();
+
+        let generated = super::build_lut_from_manifest(&root).unwrap();
+        assert!(generated.contains("minecraft:copper_ingot"));
+        assert!(generated.contains("create:zinc_ingot"));
+        assert!(generated.contains("kubejs:brass_permit"));
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

@@ -1,0 +1,37 @@
+name: Windows Tooling Tests
+
+on:
+  pull_request:
+    paths:
+      - "tools/infrastructure/optional_extreme_tuning/**"
+      - "tools/sync_pack.ps1"
+      - "tools/tests/**"
+      - ".github/workflows/windows-tooling-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  powershell-51:
+    name: Windows PowerShell 5.1 GPU Guard and Sync Rollback Tests
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Report Windows PowerShell version
+        shell: powershell
+        run: |
+          $PSVersionTable | Format-List
+          if ($PSVersionTable.PSVersion.Major -ne 5) {
+            throw "This compatibility test must run under Windows PowerShell 5.1."
+          }
+
+      - name: Run mocked GPU guard scenarios
+        shell: powershell
+        run: .\tools\infrastructure\optional_extreme_tuning\tests\gpu_guard.tests.ps1
+
+      - name: Run Nvidium sync rollback scenarios
+        shell: powershell
+        run: .\tools\tests\sync_gpu_rollback.tests.ps1

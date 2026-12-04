@@ -1,4 +1,4 @@
-# Create: Bureaucracy — Smart Sync v2
+﻿# Create: Bureaucracy — Smart Sync v2
 # Windows PowerShell 5.1+; built-in PowerShell/.NET only.
 [CmdletBinding()]
 param(
@@ -60,6 +60,27 @@ function Select-InstanceWithDialog {
     Save-InstancePath $selected
     return $selected
 }
+function Get-LauncherRootPaths {
+    param([string[]]$BasePaths)
+
+    $relativeRoots = @(
+        "curseforge\minecraft\Instances",
+        "PrismLauncher\instances",
+        "ModrinthApp\profiles",
+        "MultiMC\instances",
+        "ATLauncher\instances"
+    )
+    foreach ($base in ($BasePaths | Select-Object -Unique)) {
+        if ([string]::IsNullOrWhiteSpace($base)) { continue }
+        foreach ($relative in $relativeRoots) {
+            $launcherRoot = Join-Path $base $relative
+            if (Test-Path -LiteralPath $launcherRoot -PathType Container) {
+                Write-Output $launcherRoot
+            }
+        }
+    }
+}
+
 function Get-LauncherCandidates {
     $list = New-Object 'System.Collections.Generic.List[string]'
     $seen = @{}
@@ -73,7 +94,9 @@ function Get-LauncherCandidates {
                 $seen[$key] = $true
                 $list.Add($full)
             }
-        } catch { }
+        } catch {
+            Write-Verbose ("Ignoring invalid launcher candidate '{0}': {1}" -f $candidate, $_.Exception.Message)
+        }
     }
 
     $basePaths = New-Object 'System.Collections.Generic.List[string]'
@@ -100,20 +123,9 @@ function Get-LauncherCandidates {
     if ($env:USERPROFILE) { $basePaths.Add($env:USERPROFILE) }
     if ($env:APPDATA) { $basePaths.Add($env:APPDATA) }
 
-    foreach ($base in ($basePaths | Select-Object -Unique)) {
-        foreach ($relative in @(
-            "curseforge\minecraft\Instances",
-            "PrismLauncher\instances",
-            "ModrinthApp\profiles",
-            "MultiMC\instances",
-            "ATLauncher\instances"
-        )) {
-            $launcherRoot = Join-Path $base $relative
-            if (Test-Path -LiteralPath $launcherRoot -PathType Container) {
-                Get-ChildItem -LiteralPath $launcherRoot -Directory -ErrorAction SilentlyContinue |
-                    ForEach-Object { & $add $_.FullName }
-            }
-        }
+    foreach ($launcherRoot in (Get-LauncherRootPaths -BasePaths @($basePaths | Select-Object -Unique))) {
+        Get-ChildItem -LiteralPath $launcherRoot -Directory -ErrorAction SilentlyContinue |
+            ForEach-Object { & $add $_.FullName }
     }
 
     $minecraft = Join-Path $env:APPDATA ".minecraft"
@@ -123,8 +135,8 @@ function Get-LauncherCandidates {
         try {
             $profiles = Get-Content -LiteralPath $profilesPath -Raw | ConvertFrom-Json
             if ($profiles.profiles) {
-                foreach ($profile in $profiles.profiles.PSObject.Properties) {
-                    if ($profile.Value.gameDir) { & $add ([string]$profile.Value.gameDir) }
+                foreach ($launcherProfile in $profiles.profiles.PSObject.Properties) {
+                    if ($launcherProfile.Value.gameDir) { & $add ([string]$launcherProfile.Value.gameDir) }
                 }
             }
         } catch {
@@ -206,7 +218,9 @@ function Invoke-GitHubRequest {
         return (Invoke-RestMethod -Uri $Uri -Headers (Get-GitHubHeaders) -Method Get)
     } catch {
         $status = $null
-        try { $status = [int]$_.Exception.Response.StatusCode } catch { }
+        try { $status = [int]$_.Exception.Response.StatusCode } catch {
+            Write-Verbose ("Could not read HTTP response status: {0}" -f $_.Exception.Message)
+        }
         if (($status -eq 401 -or $status -eq 404) -and -not $script:TokenPrompted) {
             $script:TokenPrompted = $true
             Write-Host "GitHub access denied (HTTP $status). Enter a repository-read token; it will be saved to your Windows User environment."
@@ -226,6 +240,34 @@ function Get-SnapshotDirectories {
     if (-not (Test-Path -LiteralPath $root -PathType Container)) { return @() }
     return @(Get-ChildItem -LiteralPath $root -Directory | Sort-Object Name -Descending)
 }
+function Restore-NvidiumFilenames {
+    param(
+        [string]$ModsPath,
+        [string[]]$OriginalNames
+    )
+    if (-not (Test-Path -LiteralPath $ModsPath -PathType Container)) { return }
+
+    foreach ($file in (Get-ChildItem -LiteralPath $ModsPath -File -Filter "nvidium*.jar*")) {
+        if ($OriginalNames -contains $file.Name) { continue }
+
+        $counterpart = $file.Name
+        if ($file.Name.EndsWith(".disabled", [System.StringComparison]::OrdinalIgnoreCase)) {
+            $counterpart = $file.Name.Substring(0, $file.Name.Length - 9)
+        } else {
+            $counterpart = "$($file.Name).disabled"
+        }
+
+        if ($OriginalNames -contains $counterpart) {
+            $destination = Join-Path $ModsPath $counterpart
+            if (Test-Path -LiteralPath $destination) {
+                Write-Warning "Rollback will not overwrite an existing Nvidium file: $destination"
+                continue
+            }
+            Rename-Item -LiteralPath $file.FullName -NewName $counterpart | Out-Null
+        }
+    }
+}
+
 function Restore-Snapshot {
     param([string]$InstancePath,[string]$SnapshotPath)
     $metadataPath = Join-Path $SnapshotPath "snapshot_state.json"
@@ -242,21 +284,7 @@ function Restore-Snapshot {
         }
     }
     $mods = Join-Path $InstancePath "mods"
-    if (Test-Path -LiteralPath $mods -PathType Container) {
-        $originalNames = @($metadata.gpu_original_names)
-        foreach ($file in (Get-ChildItem -LiteralPath $mods -File -Filter "nvidium*.jar*")) {
-            if ($originalNames -contains $file.Name) { continue }
-            $counterpart = $file.Name
-            if ($file.Name.EndsWith(".disabled", [System.StringComparison]::OrdinalIgnoreCase)) {
-                $counterpart = $file.Name.Substring(0, $file.Name.Length - 9)
-            } else {
-                $counterpart = "$($file.Name).disabled"
-            }
-            if ($originalNames -contains $counterpart) {
-                Rename-Item -LiteralPath $file.FullName -NewName $counterpart | Out-Null
-            }
-        }
-    }
+    Restore-NvidiumFilenames -ModsPath $mods -OriginalNames @($metadata.gpu_original_names)
     $state = Read-State
     $stateMap = @{}
     if ($state) { foreach ($property in $state.PSObject.Properties) { $stateMap[$property.Name] = $property.Value } }
@@ -301,6 +329,72 @@ function New-Snapshot {
     $all = @(Get-SnapshotDirectories $InstancePath)
     if ($all.Count -gt 3) { $all | Select-Object -Skip 3 | Remove-Item -Recurse -Force }
     return $snapshot
+}
+function New-SaveBackup {
+    param([string]$InstancePath)
+    $saves = Join-Path $InstancePath "saves"
+    if (-not (Test-Path -LiteralPath $saves -PathType Container)) {
+        Write-Host "No saves directory found; skipping world-save backup."
+        return
+    }
+
+    $backupRoot = Join-Path $InstancePath "backups"
+    if (-not (Test-Path -LiteralPath $backupRoot -PathType Container)) {
+        New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+    }
+    $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    $archive = Join-Path $backupRoot "saves_$stamp.zip"
+    if (Test-Path -LiteralPath $archive) {
+        $stamp = Get-Date -Format "yyyyMMdd_HHmmss_fff"
+        $archive = Join-Path $backupRoot "saves_$stamp.zip"
+    }
+
+    $temporaryArchive = Join-Path $backupRoot ".$([System.IO.Path]::GetFileNameWithoutExtension($archive)).partial.zip"
+    if (Get-Process -Name java, javaw -ErrorAction SilentlyContinue) {
+        Write-Warning "A Java process is running. A live Minecraft save backup may not represent a consistent point-in-time snapshot; close the game/server before relying on this backup for recovery."
+    }
+
+    try {
+        [System.IO.Compression.ZipFile]::CreateFromDirectory($saves, $temporaryArchive)
+        Move-Item -LiteralPath $temporaryArchive -Destination $archive
+    } catch {
+        if (Test-Path -LiteralPath $temporaryArchive -PathType Leaf) {
+            Remove-Item -LiteralPath $temporaryArchive -Force -ErrorAction SilentlyContinue
+        }
+        throw
+    }
+
+    $archives = @(Get-ChildItem -LiteralPath $backupRoot -File -Filter "saves_*.zip" | Sort-Object LastWriteTimeUtc -Descending)
+    if ($archives.Count -gt 10) {
+        $archives | Select-Object -Skip 10 | Remove-Item -Force
+    }
+    Write-Host "World-save backup created: $archive"
+}
+function Show-LatestLogScan {
+    param([string]$InstancePath)
+    $log = Join-Path $InstancePath "logs\latest.log"
+    if (-not (Test-Path -LiteralPath $log -PathType Leaf)) {
+        Write-Host "[INFO] No latest.log found; runtime error scan skipped."
+        return
+    }
+    $pattern = '\[KubeJS/ERR\]|Error loading|SyntaxError|NullPointerException|missing (recipe|quest)'
+    try {
+        $logMatches = @(Select-String -LiteralPath $log -Pattern $pattern -CaseSensitive:$false -ErrorAction Stop)
+    } catch {
+        Write-Warning "[WARN] Could not read latest.log for the post-sync scan; deployment remains complete and log scanning was skipped. $($_.Exception.Message)"
+        return
+    }
+    if ($logMatches.Count -eq 0) {
+        Write-Host "[OK] Zero script/quest errors matched in latest.log."
+        return
+    }
+    Write-Host "[WARN] $($logMatches.Count) possible script/quest error line(s) in latest.log:" -ForegroundColor Red
+    foreach ($match in ($logMatches | Select-Object -Last 30)) {
+        Write-Host ("  " + $match.Line) -ForegroundColor Red
+    }
+    if ($logMatches.Count -gt 30) {
+        Write-Host "  (showing the last 30 matches; inspect latest.log for the complete list)" -ForegroundColor Red
+    }
 }
 function Test-SnbtBalance {
     param([string]$FilePath)
@@ -364,13 +458,15 @@ function Invoke-PostSyncValidation {
     $unauthorized=@()
     $kube=Join-Path $InstancePath "kubejs"
     if (Test-Path -LiteralPath $kube -PathType Container) {
-        foreach ($file in (Get-ChildItem -LiteralPath $kube -Filter "*.js" -File -Recurse | Where-Object { $_.Name -ne "entity_sweeper.js" })) {
+        $forbiddenSweeper = @(Get-ChildItem -LiteralPath $kube -Filter "entity_sweeper.js" -File -Recurse)
+        if ($forbiddenSweeper.Count -gt 0) { throw ("Global entity/item sweeper script(s) are forbidden: " + (($forbiddenSweeper | ForEach-Object { $_.FullName }) -join "; ")) }
+        foreach ($file in (Get-ChildItem -LiteralPath $kube -Filter "*.js" -File -Recurse)) {
             $code=Remove-JavaScriptCommentsAndStrings ([System.IO.File]::ReadAllText($file.FullName))
-            if ($code -match '\bLevelEvents\s*\.\s*tick\b') { $unauthorized += $file.FullName }
+            if ($code -match '\b(LevelEvents|PlayerEvents|ServerEvents)\s*\.\s*tick\b|\bTickEvents\b') { $unauthorized += $file.FullName }
         }
     }
-    if ($unauthorized.Count -gt 0) { throw ("Unauthorized LevelEvents.tick hook(s): " + ($unauthorized -join "; ")) }
-    Write-Host "Integrity audit passed: $($snbt.Count) SNBT file(s); no unauthorized LevelEvents.tick hooks."
+    if ($unauthorized.Count -gt 0) { throw ("Unauthorized gameplay tick-polling hook(s): " + ($unauthorized -join "; ")) }
+    Write-Host "Integrity audit passed: $($snbt.Count) SNBT file(s); no unauthorized gameplay tick hooks."
 }
 function Invoke-GpuGuard {
     param([string]$InstancePath)
@@ -391,6 +487,173 @@ function Invoke-GpuGuard {
         }
     }
 }
+function Test-SyncFastPath {
+    param(
+        [string]$CurrentSha,
+        [string]$LatestSha,
+        [switch]$Force
+    )
+    return (-not $Force -and
+        -not [string]::IsNullOrWhiteSpace($CurrentSha) -and
+        -not [string]::IsNullOrWhiteSpace($LatestSha) -and
+        $CurrentSha -eq $LatestSha)
+}
+
+function Invoke-ManualRollback {
+    param([string]$InstancePath)
+    $snapshots = @(Get-SnapshotDirectories $InstancePath)
+    if ($snapshots.Count -eq 0) {
+        throw "No rollback snapshot exists under $(Join-Path $InstancePath $SnapshotRootName)."
+    }
+    Restore-Snapshot -InstancePath $InstancePath -SnapshotPath $snapshots[0].FullName
+}
+
+function Copy-DeploymentRoot {
+    param([string]$Source,[string]$Destination)
+    if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
+        throw "Deployment source directory is missing: $Source"
+    }
+    if (-not (Test-Path -LiteralPath $Destination -PathType Container)) {
+        New-Item -ItemType Directory -Path $Destination -Force | Out-Null
+    }
+    Get-ChildItem -LiteralPath $Source -Force | Copy-Item -Destination $Destination -Recurse -Force | Out-Null
+}
+
+function Expand-SafeArchive {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ArchivePath,
+        [Parameter(Mandatory = $true)]
+        [string]$DestinationPath
+    )
+
+    if (-not (Test-Path -LiteralPath $ArchivePath -PathType Leaf)) {
+        throw "Deployment archive is missing: $ArchivePath"
+    }
+    if (-not (Test-Path -LiteralPath $DestinationPath -PathType Container)) {
+        New-Item -ItemType Directory -Path $DestinationPath -Force | Out-Null
+    }
+
+    $root = [System.IO.Path]::GetFullPath($DestinationPath)
+    $rootPrefix = $root.TrimEnd([char[]]@('\','/')) + [System.IO.Path]::DirectorySeparatorChar
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($ArchivePath)
+    [long]$totalExpandedBytes = 0
+    $maximumExpandedBytes = 1GB
+    $maximumEntryBytes = 512MB
+
+    try {
+        foreach ($entry in $archive.Entries) {
+            $entryName = [string]$entry.FullName
+            if ([string]::IsNullOrWhiteSpace($entryName) -or
+                $entryName.Contains('\') -or
+                $entryName.StartsWith('/') -or
+                [System.IO.Path]::IsPathRooted($entryName) -or
+                $entryName.Contains(':')) {
+                throw "Unsafe absolute or platform-specific ZIP entry path: '$entryName'"
+            }
+
+            $isDirectory = $entryName.EndsWith('/')
+            $relativeName = if ($isDirectory) {
+                $entryName.Substring(0, $entryName.Length - 1)
+            } else {
+                $entryName
+            }
+            if ([string]::IsNullOrWhiteSpace($relativeName)) {
+                throw "ZIP archive contains an empty/root entry."
+            }
+
+            $segments = $relativeName.Split('/')
+            foreach ($segment in $segments) {
+                if ([string]::IsNullOrEmpty($segment) -or $segment -eq '.' -or $segment -eq '..') {
+                    throw "Unsafe traversal or empty path segment in ZIP entry: '$entryName'"
+                }
+                if ($segment.EndsWith('.') -or $segment.EndsWith(' ')) {
+                    throw "Windows-ambiguous path segment in ZIP entry: '$entryName'"
+                }
+                foreach ($character in $segment.ToCharArray()) {
+                    if ([int]$character -lt 32 -or '<>:"|?*'.Contains([string]$character)) {
+                        throw "Invalid cross-platform path character in ZIP entry: '$entryName'"
+                    }
+                }
+                $stem = ($segment.Split('.')[0]).TrimEnd([char[]]@(' ','.')).ToUpperInvariant()
+                if ($stem -in @('CON','PRN','AUX','NUL') -or $stem -match '^(COM|LPT)[1-9]$') {
+                    throw "Reserved Windows device name in ZIP entry: '$entryName'"
+                }
+            }
+
+            # Unix file-type bits in ZIP external attributes identify symlinks.
+            $unixType = ($entry.ExternalAttributes -shr 16) -band 0xF000
+            if ($unixType -eq 0xA000) {
+                throw "Symbolic links are forbidden in deployment archives: '$entryName'"
+            }
+
+            $relativePath = [string]::Join([string][System.IO.Path]::DirectorySeparatorChar, [string[]]$segments)
+            $destination = [System.IO.Path]::GetFullPath((Join-Path $root $relativePath))
+            if (-not $destination.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                throw "ZIP entry resolves outside the extraction directory: '$entryName'"
+            }
+            if (-not $seen.Add($relativePath)) {
+                throw "Duplicate or case-colliding ZIP entry: '$entryName'"
+            }
+
+            if ($isDirectory) {
+                if (Test-Path -LiteralPath $destination -PathType Leaf) {
+                    throw "ZIP directory entry collides with an existing file: '$entryName'"
+                }
+                New-Item -ItemType Directory -Path $destination -Force | Out-Null
+                continue
+            }
+
+            if ($entry.Length -gt $maximumEntryBytes) {
+                throw "ZIP entry exceeds the per-file extraction limit: '$entryName'"
+            }
+            if ($entry.Length -gt ($maximumExpandedBytes - $totalExpandedBytes)) {
+                throw "ZIP archive exceeds the total extraction limit."
+            }
+            $totalExpandedBytes += $entry.Length
+
+            $parent = Split-Path -Parent $destination
+            if (-not (Test-Path -LiteralPath $parent -PathType Container)) {
+                New-Item -ItemType Directory -Path $parent -Force | Out-Null
+            }
+            if (Test-Path -LiteralPath $destination) {
+                throw "ZIP file entry collides with an existing path: '$entryName'"
+            }
+
+            $inputStream = $null
+            $outputStream = $null
+            try {
+                $inputStream = $entry.Open()
+                $outputStream = [System.IO.FileStream]::new(
+                    $destination,
+                    [System.IO.FileMode]::CreateNew,
+                    [System.IO.FileAccess]::Write,
+                    [System.IO.FileShare]::None
+                )
+                $inputStream.CopyTo($outputStream)
+            } finally {
+                if ($outputStream) { $outputStream.Dispose() }
+                if ($inputStream) { $inputStream.Dispose() }
+            }
+        }
+    } finally {
+        $archive.Dispose()
+    }
+}
+
+function Get-ExtractedRepositoryRoot {
+    param([string]$ExtractionPath)
+    $entries = @(Get-ChildItem -LiteralPath $ExtractionPath -Force)
+    $directories = @($entries | Where-Object { $_.PSIsContainer })
+    $files = @($entries | Where-Object { -not $_.PSIsContainer })
+    if ($directories.Count -ne 1 -or $files.Count -ne 0) {
+        throw "GitHub archive must contain exactly one repository root directory and no top-level files."
+    }
+    return $directories[0]
+}
+
 function Invoke-Deployment {
     param([string]$InstancePath,[string]$TargetBranch,[string]$CommitSha)
     $temp=Join-Path $env:TEMP ("bureaucracy_sync_"+[Guid]::NewGuid().ToString("N"))
@@ -400,18 +663,17 @@ function Invoke-Deployment {
         $uri="$ApiRoot/zipball/$([Uri]::EscapeDataString($TargetBranch))"
         Invoke-GitHubRequest -Uri $uri -OutFile $zip | Out-Null
         New-Item -ItemType Directory -Path $extract -Force | Out-Null
-        [System.IO.Compression.ZipFile]::ExtractToDirectory($zip,$extract)
-        $repoRoot=Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1
-        if (-not $repoRoot) { throw "GitHub archive contains no repository root." }
+        Expand-SafeArchive -ArchivePath $zip -DestinationPath $extract
+        $repoRoot=Get-ExtractedRepositoryRoot -ExtractionPath $extract
         foreach ($name in $DeployRoots) {
             if (-not (Test-Path -LiteralPath (Join-Path $repoRoot.FullName $name) -PathType Container)) { throw "Archive missing required directory: $name" }
         }
+        New-SaveBackup $InstancePath
         $snapshot=New-Snapshot $InstancePath
         try {
             foreach ($name in $DeployRoots) {
                 $source=Join-Path $repoRoot.FullName $name; $destination=Join-Path $InstancePath $name
-                if (-not (Test-Path -LiteralPath $destination)) { New-Item -ItemType Directory -Path $destination -Force | Out-Null }
-                Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $destination -Recurse -Force | Out-Null
+                Copy-DeploymentRoot -Source $source -Destination $destination
             }
             Invoke-PostSyncValidation $InstancePath
             Invoke-GpuGuard $InstancePath
@@ -433,25 +695,25 @@ function Invoke-Deployment {
     }
 }
 
+if ($MyInvocation.InvocationName -ne ".") {
 try {
     $state=Read-State
     $target=Resolve-InstanceDir -ExplicitPath $InstanceDir -State $state
     Write-Host "Target instance: $target"
     if ($Rollback) {
-        $snapshots=@(Get-SnapshotDirectories $target)
-        if ($snapshots.Count -eq 0) { throw "No rollback snapshot exists under $(Join-Path $target $SnapshotRootName)." }
-        Restore-Snapshot $target $snapshots[0].FullName
+        Invoke-ManualRollback -InstancePath $target
         exit 0
     }
     $script:GitHubToken=Get-GitHubToken
     $latest=Invoke-GitHubRequest -Uri "$ApiRoot/commits/$([Uri]::EscapeDataString($Branch))"
     if (-not $latest.sha) { throw "GitHub returned no commit SHA for branch '$Branch'." }
-    if (-not $Force -and $state -and $state.last_sha -eq $latest.sha) {
+    if (Test-SyncFastPath -CurrentSha ([string]$state.last_sha) -LatestSha ([string]$latest.sha) -Force:$Force) {
         $short=([string]$latest.sha).Substring(0,7)
         Write-Host "Already up to date (SHA: $short). Use -Force to re-apply."
         exit 0
     }
     Invoke-Deployment -InstancePath $target -TargetBranch $Branch -CommitSha ([string]$latest.sha)
+    Show-LatestLogScan -InstancePath $target
     if (Get-Process -Name javaw -ErrorAction SilentlyContinue) {
         try { Set-Clipboard -Value "/reload"; Write-Host "Minecraft is running. Copied /reload to clipboard; paste it in chat to reload KubeJS." }
         catch { Write-Warning "Minecraft is running, but clipboard access failed. Enter /reload manually." }
@@ -459,4 +721,5 @@ try {
 } catch {
     Write-Error $_
     exit 1
+}
 }

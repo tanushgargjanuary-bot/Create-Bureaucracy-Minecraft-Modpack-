@@ -4,10 +4,12 @@
 // Create processing recipes are centralized in config/bureaucracy/recipes_manifest.json.
 
 ServerEvents.recipes(event => {
-  event.remove({ output: '#minecraft:planks' })
+  event.remove({ mod: 'minecraft', type: 'minecraft:crafting_shaped', output: '#minecraft:planks' })
   event.remove({ type: 'minecraft:crafting_shaped', output: 'minecraft:stick' })
 
-  // Manifest-driven cutting replaces manual plank/stick production.
+  // Remove only vanilla-shaped plank crafting. Other mod namespaces and
+  // Create processing serializers are preserved. Third-party bypass review
+  // remains an installed-pack audit item.
   // Wood-family cutting recipes are registered by manifest_loader.js.
 
   event.remove([
@@ -18,6 +20,10 @@ ServerEvents.recipes(event => {
   ])
 
   event.remove({ type: 'minecraft:crafting_shaped', output: 'minecraft:bread' })
+
+  // Replace Create's default flour-washing recipe with the canonical manifest-owned entry.
+  // The raw iron/copper crushing and washing recipes remain Create defaults (see docs/CHAPTER1_CREATE_RECIPE_BASELINE.md).
+  event.remove({ id: 'create:splashing/wheat_flour' })
 
   event.remove({ id: 'create:schematicannon' })
   event.shaped('create:schematicannon', [

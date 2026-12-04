@@ -1,0 +1,150 @@
+name: Meta-Chain Disposable Generation Review
+
+on:
+  pull_request:
+    paths:
+      - "tools/meta_chain/**"
+      - "kubejs/assets/**"
+      - "kubejs/server_scripts/**"
+      - "config/ftbquests/**"
+      - "config/bureaucracy/**"
+      - "resourcepacks/**"
+      - "schematics/**"
+      - ".github/workflows/meta-chain-copy-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  disposable-generation-review:
+    name: Generate on disposable checkout and publish diff
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout disposable review copy
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - name: Verify clean input checkout
+        shell: bash
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "Expected a clean disposable checkout before generation." >&2
+            git status --short
+            exit 1
+          fi
+
+      - name: Compile Meta-Chain
+        run: cargo check --manifest-path tools/meta_chain/Cargo.toml --all-targets
+
+      - name: Run all generators on disposable checkout
+        run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --generate
+
+      - name: Audit generated schematics and quest artifacts
+        run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --audit
+
+      - name: Syntax-check generated recipe LUT
+        run: node --check kubejs/server_scripts/generated_recipe_lut.js
+
+      - name: Capture generated diff and compact review inputs
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          review="$RUNNER_TEMP/meta-chain-review"
+          mkdir -p "$review/changed-text" "$review/changed-images"
+          git add -N --all
+          git diff --check
+          git status --short > "$review/status.txt"
+          git diff --name-only > "$review/changed-files.txt"
+          git diff --stat > "$review/diffstat.txt"
+          git diff --numstat > "$review/numstat.txt"
+
+          # Keep the human-review artifact bounded. Text diffs are preserved;
+          # large binaries are inventoried, not duplicated into the ZIP.
+          git diff --no-ext-diff --unified=3 -- \
+            . ':(exclude)**/*.png' ':(exclude)**/*.nbt' \
+            ':(exclude)**/*.webp' ':(exclude)**/*.zip' \
+            > "$review/generated-text-changes.patch"
+
+          : > "$review/binary-inventory.tsv"
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            [[ -f "$file" ]] || continue
+            case "$file" in
+              *.png|*.nbt|*.webp|*.zip)
+                bytes=$(wc -c < "$file" | tr -d ' ')
+                printf '%s\t%s\n' "$bytes" "$file" >> "$review/binary-inventory.tsv"
+                if [[ "$file" == *.png && "$bytes" -le 524288 ]]; then
+                  mkdir -p "$review/changed-images/$(dirname "$file")"
+                  cp "$file" "$review/changed-images/$file"
+                fi
+                if [[ "$file" == *.nbt && "$bytes" -le 524288 ]]; then
+                  mkdir -p "$review/changed-structures/$(dirname "$file")"
+                  cp "$file" "$review/changed-structures/$file"
+                fi
+                ;;
+              *.js|*.json|*.md|*.snbt|*.mcmeta|*.toml|*.ps1|*.properties|*.yml|*.yaml|*.txt|*.rs|*.lock)
+                bytes=$(wc -c < "$file" | tr -d ' ')
+                if [[ "$bytes" -le 2097152 ]]; then
+                  mkdir -p "$review/changed-text/$(dirname "$file")"
+                  cp "$file" "$review/changed-text/$file"
+                fi
+                ;;
+            esac
+          done < "$review/changed-files.txt"
+
+          if [[ -f kubejs/server_scripts/generated_recipe_lut.js ]]; then
+            mkdir -p "$review/generated-helpers"
+            cp kubejs/server_scripts/generated_recipe_lut.js "$review/generated-helpers/"
+          fi
+
+          if [[ -d build/meta_chain/snbt_minified ]]; then
+            preview_bytes=$(du -sb build/meta_chain/snbt_minified | cut -f1)
+            if [[ "$preview_bytes" -le 33554432 ]]; then
+              cp -R build/meta_chain/snbt_minified "$review/snbt-minified-previews"
+            else
+              echo "SNBT minified previews omitted from compact artifact: $preview_bytes bytes (>32 MiB)." > "$review/snbt-preview-omitted.txt"
+            fi
+          fi
+
+          {
+            echo "# Meta-Chain disposable generation review"
+            echo
+            echo "Generated on an ephemeral GitHub Actions checkout. No generated file is committed or applied to the PR by this workflow."
+            echo
+            echo "## Artifact policy"
+            echo "- Text diffs and changed text files are included."
+            echo "- PNG files up to 512 KiB are included for visual inspection."
+            echo "- PNG and structural NBT files up to 512 KiB are included; larger binaries are listed in binary-inventory.tsv."
+            echo "- The original workflow checkout remains disposable; do not apply generated output without review."
+            echo
+            echo "## Diff summary"
+            cat "$review/diffstat.txt"
+            echo
+            echo "## Review requirements"
+            echo "- Inspect included PNG outputs at native size and verify nearest-neighbour scaling and 64px bounds."
+            echo "- Review binary inventory entries; download selected larger images separately when required."
+            echo "- Inspect changed block models for unintended removal of visible/internal faces."
+            echo "- Inspect generated quest SNBT/localization and integer recipe LUT output."
+            echo "- Reject or separately commit generated source changes; this workflow only publishes a review artifact."
+            echo
+            echo "## Changed paths"
+            cat "$review/changed-files.txt"
+          } > "$review/README.md"
+
+          if [[ -s "$review/changed-files.txt" ]]; then
+            echo "::warning::Meta-Chain generated file changes. Inspect the compact review artifact before accepting generated output."
+          else
+            echo "No generated source-tree drift detected."
+          fi
+
+      - name: Upload Meta-Chain review artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: meta-chain-disposable-generation-review
+          path: ${{ runner.temp }}/meta-chain-review/
+          if-no-files-found: error

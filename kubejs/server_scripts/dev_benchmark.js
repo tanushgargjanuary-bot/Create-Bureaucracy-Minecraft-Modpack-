@@ -141,6 +141,90 @@ ServerEvents.commandRegistry(event => {
           })
       )
       .then(
+        Commands.literal('verify_all')
+          .executes(ctx => {
+            const requiredItems = [
+              'kubejs:city_coin', 'kubejs:stamped_charter', 'kubejs:brass_permit',
+              'kubejs:boiler_license', 'kubejs:railway_charter', 'kubejs:storage_charter',
+              'kubejs:metropolis_charter', 'kubejs:megalopolis_mandate',
+              'kubejs:crew_boss_badge', 'kubejs:dept_manager_seal',
+              'kubejs:plant_director_warrant', 'kubejs:regional_governor_commission',
+              'kubejs:vp_council_charter', 'kubejs:sovereign_ceo_decree',
+              'kubejs:provincial_tribute', 'kubejs:overtime_edict', 'kubejs:sovereign_edict',
+              'kubejs:sealed_ration_crate', 'kubejs:sealed_ore_crate',
+              'kubejs:industrial_alloy_pallet', 'kubejs:solid_fuel_pallet'
+            ]
+            const missingItems = requiredItems.filter(id => Item.of(id).isEmpty())
+
+            const manifest = JsonIO.read('config/bureaucracy/recipes_manifest.json')
+            const manifestItems = new Set()
+            if (manifest && Array.isArray(manifest.recipes)) {
+              manifest.recipes.forEach(recipe => {
+                const collect = value => {
+                  if (typeof value !== 'string') return
+                  const id = value.trim().replace(/^[0-9]+x/i, '').trim()
+                  if (id.startsWith('kubejs:')) manifestItems.add(id)
+                }
+                ;(recipe.inputs || []).forEach(collect)
+                ;(recipe.outputs || []).forEach(collect)
+                collect(recipe.catalyst)
+                collect(recipe.transitional_item)
+                ;(recipe.sequence || []).forEach(step => {
+                  (step.inputs || []).forEach(collect)
+                })
+              })
+            }
+            const missingManifestItems = Array.from(manifestItems).filter(id => Item.of(id).isEmpty())
+
+            const JavaFile = Java.loadClass('java.io.File')
+            const schematicNames = [
+              'ch1_kinetic_sawmill.nbt', 'ch2_smart_halt_bakery.nbt',
+              'ch3_royal_mint.nbt', 'ch4_steam_power_core.nbt',
+              'ch5_automated_track_foundry.nbt', 'ch6_freight_palletizer.nbt',
+              'ch7_alloy_pallet_plant.nbt', 'ch8_outpost_sleep_depot.nbt',
+              'ch9_capital_monument_array.nbt'
+            ]
+            const missingSchematics = schematicNames.filter(name => !new JavaFile('schematics/' + name).isFile())
+
+            const questFiles = [
+              'chapter_1_the_outpost.snbt', 'chapter_2_the_hamlet.snbt',
+              'chapter_3_the_town.snbt', 'chapter_4_factory_district.snbt',
+              'chapter_5_railway_boom.snbt', 'chapter_6_bureaucracy.snbt',
+              'chapter_7_metropolis.snbt', 'chapter_8_megalopolis.snbt',
+              'chapter_9_capital.snbt', 'governance_shop.snbt',
+              'corporate_hierarchy.snbt'
+            ]
+            const missingQuestFiles = questFiles.filter(name =>
+              !new JavaFile('config/ftbquests/quests/chapters/' + name).isFile()
+            )
+
+            const failures = []
+            if (missingItems.length) failures.push('missing core item registrations: ' + missingItems.join(', '))
+            if (!manifest || !Array.isArray(manifest.recipes) || manifest.recipes.length === 0) failures.push('recipe manifest missing or empty')
+            if (missingManifestItems.length) failures.push('manifest references unavailable items: ' + missingManifestItems.join(', '))
+            if (missingSchematics.length) failures.push('missing generated schematic files: ' + missingSchematics.join(', '))
+            if (missingQuestFiles.length) failures.push('missing generated quest files: ' + missingQuestFiles.join(', '))
+            if (!Platform.isLoaded('ftbquests')) failures.push('FTB Quests mod is not loaded')
+
+            if (failures.length) {
+              failures.forEach(message => {
+                console.error('[Bureaucracy verify_all] ' + message)
+              })
+              ctx.source.sendFailure(Text.red('Verification failed: ' + failures.length + ' issue group(s). See server log for details.'))
+              return 0
+            }
+
+            ctx.source.sendSuccess(Text.gold(
+              'Verification passed: 21 core items, ' + manifest.recipes.length +
+              ' manifest recipes, 9 generated schematic files, and 11 generated quest files are present.'
+            ), false)
+            ctx.source.sendSuccess(Text.yellow(
+              'Static artifact presence only: verify quest progression and schematic physics in-game before release.'
+            ), false)
+            return 1
+          })
+      )
+      .then(
         Commands.literal('profile')
           .executes(ctx => {
             const player = ctx.source.getPlayerOrException()

@@ -20,10 +20,10 @@ ServerEvents.recipes(event => {
 
   if (Platform.isLoaded('toms_storage')) {
     event.remove([
-      { type: 'minecraft:crafting_shaped', output: 'toms_storage:ts.storage_terminal' },
-      { type: 'minecraft:crafting_shapeless', output: 'toms_storage:ts.storage_terminal' }
+      { type: 'minecraft:crafting_shaped', output: 'toms_storage:storage_terminal' },
+      { type: 'minecraft:crafting_shapeless', output: 'toms_storage:storage_terminal' }
     ])
-    event.shaped('toms_storage:ts.storage_terminal', [
+    event.shaped('toms_storage:storage_terminal', [
       'BGB',
       'PCE',
       'BGB'

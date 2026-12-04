@@ -7,13 +7,18 @@ on:
       - "tools/sync_pack.ps1"
       - "tools/sync_launcher/**"
       - ".github/workflows/build-sync-exe.yml"
+  pull_request:
+    paths:
+      - "tools/sync_pack.ps1"
+      - "tools/sync_launcher/**"
+      - ".github/workflows/build-sync-exe.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: bureaucracy-sync-exe
+  group: bureaucracy-sync-exe-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -21,7 +26,30 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Parse sync engine with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path "tools/sync_pack.ps1"), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List | Out-String | Write-Error }
+
+      - name: Analyze sync engine with PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+          $results = @(Invoke-ScriptAnalyzer -Path "tools/sync_pack.ps1")
+          if ($results.Count -gt 0) {
+            $results | Format-Table -AutoSize | Out-String | Write-Host
+          }
+          $errors = @($results | Where-Object { $_.Severity -eq "Error" })
+          if ($errors.Count -gt 0) {
+            throw "PSScriptAnalyzer reported $($errors.Count) error(s)."
+          }
 
       - name: Build self-contained launcher
         shell: pwsh
@@ -37,7 +65,8 @@ jobs:
           if (-not (Test-Path "dist\BureaucracySync.exe")) { throw "The EXE was not produced." }
 
       - name: Publish latest Windows executable
-        uses: softprops/action-gh-release@v2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: sync-latest
           name: Bureaucracy Sync (Latest)
