@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -19,13 +20,20 @@ import zipfile
 import zlib
 from collections import defaultdict
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 TARGET_MINECRAFT = "1.20.1"
 TARGET_FORGE = "47.3.0"
 MAX_MODS_TOML_BYTES = 1024 * 1024
 MAX_LOG_BYTES = 32 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
+MAX_ARCHIVE_ENTRY_BYTES = 64 * 1024 * 1024
+MAX_JARJAR_METADATA_BYTES = 256 * 1024
+MAX_ARCHIVE_ENTRIES = 10000
+MAX_EMBEDDED_ARCHIVES = 128
+MAX_JARJAR_DEPTH = 4
+MAX_TOTAL_DECOMPRESSED_BYTES = 256 * 1024 * 1024
 MOD_ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 UNRESOLVED_VERSION_RE = re.compile(r"\$\{[^}]+\}")
 FORGE_RUNTIME_RE = re.compile(
@@ -72,17 +80,69 @@ def parse_manifest(raw: bytes) -> dict[str, str]:
     return values
 
 
-def inspect_jar(path: Path) -> dict[str, Any]:
-    """Read a JAR's Forge metadata and hash its exact bytes."""
-    jar_hash = sha256_file(path)
+def _read_bounded_entry(archive: zipfile.ZipFile, entry: zipfile.ZipInfo, budget: dict[str, int], limit: int, label: str) -> bytes:
+    if entry.file_size < 0 or entry.file_size > limit:
+        raise InventoryError(f"{label} exceeds its {limit}-byte limit")
+    if budget["decompressed_bytes"] + entry.file_size > MAX_TOTAL_DECOMPRESSED_BYTES:
+        raise InventoryError(f"archive expansion exceeds {MAX_TOTAL_DECOMPRESSED_BYTES} total bytes")
+    chunks: list[bytes] = []
+    actual = 0
+    with archive.open(entry, "r") as stream:
+        while True:
+            chunk = stream.read(min(65536, limit + 1 - actual))
+            if not chunk:
+                break
+            actual += len(chunk)
+            if actual > limit or budget["decompressed_bytes"] + actual > MAX_TOTAL_DECOMPRESSED_BYTES:
+                raise InventoryError(f"{label} exceeds configured decompression limits")
+            chunks.append(chunk)
+    if actual != entry.file_size:
+        raise InventoryError(f"{label} size differs from ZIP directory declaration")
+    budget["decompressed_bytes"] += actual
+    return b"".join(chunks)
+
+
+def _safe_jarjar_path(value: Any) -> str:
+    if not isinstance(value, str) or not value or "\x00" in value or "\\" in value or value.startswith("/") or ":" in value:
+        raise InventoryError(f"unsafe Jar-in-Jar path: {value!r}")
+    path = PurePosixPath(value)
+    if path.is_absolute() or any(part in {"", ".", ".."} for part in value.split("/")):
+        raise InventoryError(f"Jar-in-Jar path contains traversal components: {value!r}")
+    return path.as_posix()
+
+
+def inspect_jar(
+    path: Path | io.BytesIO,
+    jar_label: str | None = None,
+    budget: dict[str, int] | None = None,
+    seen_hashes: set[str] | None = None,
+    depth: int = 0,
+    require_mods: bool = True,
+) -> dict[str, Any]:
+    """Inspect a JAR and its declared nested archives without extracting to disk."""
+    jar_name = jar_label or (jar_name if isinstance(path, Path) else "embedded.jar")
+    limits = budget if budget is not None else {"archive_count": 0, "decompressed_bytes": 0}
+    hashes = seen_hashes if seen_hashes is not None else set()
+    if depth > MAX_JARJAR_DEPTH:
+        raise InventoryError(f"Jar-in-Jar nesting exceeds depth limit {MAX_JARJAR_DEPTH}")
+    jar_bytes = path.read_bytes() if isinstance(path, Path) else path.getvalue()
+    if len(jar_bytes) > MAX_ARCHIVE_BYTES:
+        raise InventoryError(f"{jar_name} exceeds {MAX_ARCHIVE_BYTES} archive bytes")
+    limits["archive_count"] += 1
+    if limits["archive_count"] > MAX_EMBEDDED_ARCHIVES:
+        raise InventoryError(f"archive count exceeds limit {MAX_EMBEDDED_ARCHIVES}")
+    jar_hash = hashlib.sha256(jar_bytes).hexdigest()
+    if jar_hash in hashes:
+        raise InventoryError(f"repeated or cyclic embedded archive hash: {jar_hash}")
+    hashes.add(jar_hash)
     try:
-        with zipfile.ZipFile(path, "r") as archive:
+        with zipfile.ZipFile(io.BytesIO(jar_bytes), "r") as archive:
             entries = archive.infolist()
             metadata_entries = [
                 item for item in entries
                 if item.filename.casefold() == "meta-inf/mods.toml"
             ]
-            if len(metadata_entries) != 1:
+            if (require_mods and len(metadata_entries) != 1) or (not require_mods and len(metadata_entries) > 1):
                 raise InventoryError(
                     "expected exactly one META-INF/mods.toml; "
                     f"found {len(metadata_entries)}"
@@ -93,7 +153,7 @@ def inspect_jar(path: Path) -> dict[str, Any]:
                 raise InventoryError(
                     f"META-INF/mods.toml exceeds {MAX_MODS_TOML_BYTES} bytes"
                 )
-            raw_metadata = archive.read(metadata_entry)
+            raw_metadata = _read_bounded_entry(archive, metadata_entry, limits, MAX_MODS_TOML_BYTES, f"{jar_name} META-INF/mods.toml")
             document = tomllib.loads(raw_metadata.decode("utf-8-sig"))
 
             manifest_entries = [
@@ -106,12 +166,8 @@ def inspect_jar(path: Path) -> dict[str, Any]:
             if manifest_entries:
                 if manifest_entries[0].file_size > 256 * 1024:
                     raise InventoryError("JAR manifest exceeds 256 KiB")
-                manifest = parse_manifest(archive.read(manifest_entries[0]))
+                manifest = parse_manifest(_read_bounded_entry(archive, manifest_entries[0], limits, 256 * 1024, f"{jar_name} manifest"))
 
-    except OSError as error:
-        raise InventoryError(
-            f"cannot read Forge JAR metadata ({type(error).__name__})"
-        ) from error
     except (
         zipfile.BadZipFile,
         zipfile.LargeZipFile,
@@ -122,126 +178,180 @@ def inspect_jar(path: Path) -> dict[str, Any]:
     ) as error:
         raise InventoryError(f"cannot read Forge JAR metadata: {error}") from error
 
-    mod_loader = document.get("modLoader")
-    loader_version_range = document.get("loaderVersion")
-    if not isinstance(mod_loader, str) or not mod_loader.strip():
-        raise InventoryError("mods.toml is missing its modLoader")
-    if UNRESOLVED_VERSION_RE.search(mod_loader):
-        raise InventoryError("mods.toml has an unresolved modLoader placeholder")
-    if not isinstance(loader_version_range, str) or not loader_version_range.strip():
-        raise InventoryError("mods.toml is missing its loaderVersion")
-    if UNRESOLVED_VERSION_RE.search(loader_version_range):
-        raise InventoryError("mods.toml has an unresolved loaderVersion placeholder")
-
-    declared_mods = document.get("mods")
-    if not isinstance(declared_mods, list) or not declared_mods:
-        raise InventoryError("mods.toml has no non-empty [[mods]] entries")
-
-    mod_records: list[dict[str, Any]] = []
-    for declared in declared_mods:
-        if not isinstance(declared, dict):
-            raise InventoryError("a [[mods]] entry is not a TOML table")
-
-        mod_id = declared.get("modId")
-        version = declared.get("version")
-        if not isinstance(mod_id, str) or not MOD_ID_RE.fullmatch(mod_id):
-            raise InventoryError(f"invalid or missing modId: {mod_id!r}")
-        if not isinstance(version, str) or not version.strip():
-            raise InventoryError(f"{mod_id}: missing string version")
-
-        dependencies_root = document.get("dependencies", {})
-        if not isinstance(dependencies_root, dict):
-            raise InventoryError("dependencies must be a TOML table")
-        raw_dependencies = dependencies_root.get(mod_id, [])
-        if not isinstance(raw_dependencies, list):
-            raise InventoryError(f"{mod_id}: dependencies must be an array of tables")
-
-        dependencies: list[dict[str, Any]] = []
-        for dependency in raw_dependencies:
-            if not isinstance(dependency, dict):
-                raise InventoryError(f"{mod_id}: malformed dependency entry")
-            dependency_id = dependency.get("modId")
-            version_range = dependency.get("versionRange")
-            if not isinstance(dependency_id, str) or not MOD_ID_RE.fullmatch(dependency_id):
-                raise InventoryError(
-                    f"{mod_id}: dependency has invalid or missing modId {dependency_id!r}"
+    if not metadata_entries:
+        document = None
+    else:
+            mod_loader = document.get("modLoader")
+        loader_version_range = document.get("loaderVersion")
+        if not isinstance(mod_loader, str) or not mod_loader.strip():
+            raise InventoryError("mods.toml is missing its modLoader")
+        if UNRESOLVED_VERSION_RE.search(mod_loader):
+            raise InventoryError("mods.toml has an unresolved modLoader placeholder")
+        if not isinstance(loader_version_range, str) or not loader_version_range.strip():
+            raise InventoryError("mods.toml is missing its loaderVersion")
+        if UNRESOLVED_VERSION_RE.search(loader_version_range):
+            raise InventoryError("mods.toml has an unresolved loaderVersion placeholder")
+    
+        declared_mods = document.get("mods")
+        if not isinstance(declared_mods, list) or not declared_mods:
+            raise InventoryError("mods.toml has no non-empty [[mods]] entries")
+    
+        mod_records: list[dict[str, Any]] = []
+        for declared in declared_mods:
+            if not isinstance(declared, dict):
+                raise InventoryError("a [[mods]] entry is not a TOML table")
+    
+            mod_id = declared.get("modId")
+            version = declared.get("version")
+            if not isinstance(mod_id, str) or not MOD_ID_RE.fullmatch(mod_id):
+                raise InventoryError(f"invalid or missing modId: {mod_id!r}")
+            if not isinstance(version, str) or not version.strip():
+                raise InventoryError(f"{mod_id}: missing string version")
+    
+            dependencies_root = document.get("dependencies", {})
+            if not isinstance(dependencies_root, dict):
+                raise InventoryError("dependencies must be a TOML table")
+            raw_dependencies = dependencies_root.get(mod_id, [])
+            if not isinstance(raw_dependencies, list):
+                raise InventoryError(f"{mod_id}: dependencies must be an array of tables")
+    
+            dependencies: list[dict[str, Any]] = []
+            for dependency in raw_dependencies:
+                if not isinstance(dependency, dict):
+                    raise InventoryError(f"{mod_id}: malformed dependency entry")
+                dependency_id = dependency.get("modId")
+                version_range = dependency.get("versionRange")
+                if not isinstance(dependency_id, str) or not MOD_ID_RE.fullmatch(dependency_id):
+                    raise InventoryError(
+                        f"{mod_id}: dependency has invalid or missing modId {dependency_id!r}"
+                    )
+                if version_range is None:
+                    version_range = ""
+                if not isinstance(version_range, str):
+                    raise InventoryError(
+                        f"{mod_id}: dependency {dependency_id} has a non-string versionRange"
+                    )
+                if UNRESOLVED_VERSION_RE.search(version_range):
+                    raise InventoryError(
+                        f"{mod_id}: dependency {dependency_id} has an unresolved versionRange placeholder"
+                    )
+                mandatory = dependency.get("mandatory")
+                ordering = dependency.get("ordering", "NONE")
+                dependency_side = dependency.get("side", "BOTH")
+                if not isinstance(mandatory, bool):
+                    raise InventoryError(
+                        f"{mod_id}: dependency {dependency_id} must declare boolean mandatory"
+                    )
+                if not isinstance(ordering, str) or ordering not in {"BEFORE", "AFTER", "NONE"}:
+                    raise InventoryError(
+                        f"{mod_id}: dependency {dependency_id} has invalid ordering {ordering!r}"
+                    )
+                if not isinstance(dependency_side, str) or dependency_side not in {"CLIENT", "SERVER", "BOTH"}:
+                    raise InventoryError(
+                        f"{mod_id}: dependency {dependency_id} has invalid side {dependency_side!r}"
+                    )
+                dependencies.append(
+                    {
+                        "mod_id": dependency_id,
+                        "version_range": version_range,
+                        "mandatory": mandatory,
+                        "ordering": ordering,
+                        "side": dependency_side,
+                    }
                 )
-            if version_range is None:
-                version_range = ""
-            if not isinstance(version_range, str):
-                raise InventoryError(
-                    f"{mod_id}: dependency {dependency_id} has a non-string versionRange"
+    
+            raw_version = version.strip()
+            manifest_version = manifest.get("implementation-version")
+            if raw_version == "${file.jarVersion}":
+                resolved = manifest_version or ""
+                version_resolved = bool(resolved) and UNRESOLVED_VERSION_RE.search(resolved) is None
+                resolved_version = resolved if version_resolved else raw_version
+                version_source = (
+                    "META-INF/MANIFEST.MF:Implementation-Version"
+                    if version_resolved
+                    else "unresolved_mods.toml_placeholder"
                 )
-            if UNRESOLVED_VERSION_RE.search(version_range):
-                raise InventoryError(
-                    f"{mod_id}: dependency {dependency_id} has an unresolved versionRange placeholder"
-                )
-            mandatory = dependency.get("mandatory")
-            ordering = dependency.get("ordering", "NONE")
-            dependency_side = dependency.get("side", "BOTH")
-            if not isinstance(mandatory, bool):
-                raise InventoryError(
-                    f"{mod_id}: dependency {dependency_id} must declare boolean mandatory"
-                )
-            if not isinstance(ordering, str) or ordering not in {"BEFORE", "AFTER", "NONE"}:
-                raise InventoryError(
-                    f"{mod_id}: dependency {dependency_id} has invalid ordering {ordering!r}"
-                )
-            if not isinstance(dependency_side, str) or dependency_side not in {"CLIENT", "SERVER", "BOTH"}:
-                raise InventoryError(
-                    f"{mod_id}: dependency {dependency_id} has invalid side {dependency_side!r}"
-                )
-            dependencies.append(
+            else:
+                version_resolved = UNRESOLVED_VERSION_RE.search(raw_version) is None
+                resolved_version = raw_version
+                version_source = "mods.toml" if version_resolved else "unresolved_mods.toml_placeholder"
+    
+            mod_records.append(
                 {
-                    "mod_id": dependency_id,
-                    "version_range": version_range,
-                    "mandatory": mandatory,
-                    "ordering": ordering,
-                    "side": dependency_side,
+                    "mod_id": mod_id,
+                    "version": resolved_version,
+                    "mods_toml_version": raw_version,
+                    "version_resolved": version_resolved,
+                    "version_source": version_source,
+                    "display_name": declared.get("displayName"),
+                    "description": declared.get("description"),
+                    "mod_loader": mod_loader,
+                    "loader_version_range": loader_version_range,
+                    "manifest_implementation_version": manifest.get("implementation-version"),
+                    "manifest_specification_version": manifest.get("specification-version"),
+                    "dependencies": sorted(
+                        dependencies, key=lambda item: (item["mod_id"], item["version_range"] or "")
+                    ),
+                    "jar": jar_name,
+                    "jar_sha256": jar_hash,
                 }
             )
-
-        raw_version = version.strip()
-        manifest_version = manifest.get("implementation-version")
-        if raw_version == "${file.jarVersion}":
-            resolved = manifest_version or ""
-            version_resolved = bool(resolved) and UNRESOLVED_VERSION_RE.search(resolved) is None
-            resolved_version = resolved if version_resolved else raw_version
-            version_source = (
-                "META-INF/MANIFEST.MF:Implementation-Version"
-                if version_resolved
-                else "unresolved_mods.toml_placeholder"
-            )
-        else:
-            version_resolved = UNRESOLVED_VERSION_RE.search(raw_version) is None
-            resolved_version = raw_version
-            version_source = "mods.toml" if version_resolved else "unresolved_mods.toml_placeholder"
-
-        mod_records.append(
-            {
-                "mod_id": mod_id,
-                "version": resolved_version,
-                "mods_toml_version": raw_version,
-                "version_resolved": version_resolved,
-                "version_source": version_source,
-                "display_name": declared.get("displayName"),
-                "description": declared.get("description"),
-                "mod_loader": mod_loader,
-                "loader_version_range": loader_version_range,
-                "manifest_implementation_version": manifest.get("implementation-version"),
-                "manifest_specification_version": manifest.get("specification-version"),
-                "dependencies": sorted(
-                    dependencies, key=lambda item: (item["mod_id"], item["version_range"] or "")
-                ),
-                "jar": path.name,
-                "jar_sha256": jar_hash,
-            }
-        )
+    
+    embedded: list[dict[str, Any]] = []
+    try:
+        with zipfile.ZipFile(io.BytesIO(jar_bytes), "r") as archive:
+            entries = archive.infolist()
+            if len(entries) > MAX_ARCHIVE_ENTRIES:
+                raise InventoryError(f"{jar_name} has too many ZIP entries")
+            names: dict[str, list[zipfile.ZipInfo]] = defaultdict(list)
+            for entry in entries:
+                names[entry.filename.casefold()].append(entry)
+            metadata_entries = names.get("meta-inf/jarjar/metadata.json", [])
+            if len(metadata_entries) > 1:
+                raise InventoryError(f"{jar_name} contains duplicate META-INF/jarjar/metadata.json")
+            if metadata_entries:
+                raw = _read_bounded_entry(archive, metadata_entries[0], limits, MAX_JARJAR_METADATA_BYTES, f"{jar_name} Jar-in-Jar metadata")
+                try:
+                    metadata = json.loads(raw.decode("utf-8"))
+                except (UnicodeError, json.JSONDecodeError) as error:
+                    raise InventoryError(f"{jar_name} has malformed Jar-in-Jar metadata: {error}") from error
+                if not isinstance(metadata, dict) or not isinstance(metadata.get("jars"), list):
+                    raise InventoryError(f"{jar_name} Jar-in-Jar metadata must contain a jars array")
+                declared_paths: set[str] = set()
+                for index, declaration in enumerate(metadata["jars"]):
+                    if not isinstance(declaration, dict):
+                        raise InventoryError(f"{jar_name} Jar-in-Jar entry {index} is not an object")
+                    identifier, version = declaration.get("identifier"), declaration.get("version")
+                    if not isinstance(identifier, dict) or not isinstance(version, dict):
+                        raise InventoryError(f"{jar_name} Jar-in-Jar entry {index} lacks identifier/version")
+                    coordinates = (identifier.get("group"), identifier.get("artifact"), version.get("range"), version.get("artifactVersion"))
+                    if not all(isinstance(value, str) and value for value in coordinates):
+                        raise InventoryError(f"{jar_name} Jar-in-Jar entry {index} has invalid coordinates/version")
+                    nested_path = _safe_jarjar_path(declaration.get("path"))
+                    if nested_path.casefold() in declared_paths:
+                        raise InventoryError(f"{jar_name} declares duplicate embedded path {nested_path!r}")
+                    declared_paths.add(nested_path.casefold())
+                    matches = names.get(nested_path.casefold(), [])
+                    if len(matches) != 1:
+                        raise InventoryError(f"{jar_name} embedded path {nested_path!r} resolves to {len(matches)} ZIP entries")
+                    nested_bytes = _read_bounded_entry(archive, matches[0], limits, MAX_ARCHIVE_ENTRY_BYTES, f"{jar_name}!/{nested_path}")
+                    child = inspect_jar(io.BytesIO(nested_bytes), f"{jar_name}!/{nested_path}", limits, hashes, depth + 1, False)
+                    child["jarjar"] = {
+                        "group": coordinates[0], "artifact": coordinates[1],
+                        "version_range": coordinates[2], "artifact_version": coordinates[3],
+                        "is_obfuscated": declaration.get("isObfuscated", False),
+                    }
+                    if not isinstance(child["jarjar"]["is_obfuscated"], bool):
+                        raise InventoryError(f"{jar_name} Jar-in-Jar entry {index} has invalid isObfuscated")
+                    embedded.append(child)
+    except InventoryError:
+        raise
+    except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile, RuntimeError, zlib.error) as error:
+        raise InventoryError(f"cannot inspect {jar_name} archive ({type(error).__name__}): {error}") from error
 
     return {
-        "jar": path.name,
-        "jar_sha256": jar_hash,
-        "mods": mod_records,
+        "jar": jar_name, "jar_sha256": jar_hash, "mods": mod_records,
+        "embedded_jars": embedded, "archive_depth": depth,
     }
 
 
@@ -308,6 +418,7 @@ def collect_report(
     if mods_dir.is_dir() and not jar_paths:
         blockers.append("mods directory contains no .jar files")
 
+    archive_budget = {"archive_count": 0, "decompressed_bytes": 0}
     for jar_path in jar_paths:
         if jar_path.is_symlink():
             unclassified.append(
@@ -320,7 +431,7 @@ def collect_report(
             blockers.append(f"{jar_path.name}: not a regular file")
             continue
         try:
-            jar_records.append(inspect_jar(jar_path))
+            jar_records.append(inspect_jar(jar_path, budget=archive_budget))
         except InventoryError as error:
             reason = str(error)
             unclassified.append({"jar": jar_path.name, "reason": reason})
@@ -330,11 +441,14 @@ def collect_report(
             unclassified.append({"jar": jar_path.name, "reason": reason})
             blockers.append(f"{jar_path.name}: {reason}")
 
-    all_mods = [
-        mod
-        for jar in jar_records
-        for mod in jar["mods"]
-    ]
+    all_mods = []
+    embedded_jars = []
+    pending_archives = list(jar_records)
+    while pending_archives:
+        current = pending_archives.pop()
+        all_mods.extend(current["mods"])
+        embedded_jars.extend(current["embedded_jars"])
+        pending_archives.extend(current["embedded_jars"])
     all_mods.sort(key=lambda item: (item["mod_id"], item["jar"].casefold()))
 
     mod_files: dict[str, list[str]] = defaultdict(list)
@@ -429,7 +543,24 @@ def collect_report(
         "inventory": {
             "mods_directory_present": mods_dir.is_dir(),
             "jar_count": len(jar_paths),
-            "classified_jar_count": len(jar_records),
+            "classified_jar_count": len(jar_records) + len(embedded_jars),
+            "embedded_jar_count": len(embedded_jars),
+            "embedded_jars": [{
+                "jar": item["jar"], "jar_sha256": item["jar_sha256"],
+                "archive_depth": item["archive_depth"],
+                "mod_ids": sorted(mod["mod_id"] for mod in item["mods"]),
+                "jarjar": item["jarjar"],
+            } for item in sorted(embedded_jars, key=lambda item: item["jar"].casefold())],
+            "archive_limits": {
+                "max_archive_bytes": MAX_ARCHIVE_BYTES,
+                "max_archive_entry_bytes": MAX_ARCHIVE_ENTRY_BYTES,
+                "max_archive_entries": MAX_ARCHIVE_ENTRIES,
+                "max_embedded_archives": MAX_EMBEDDED_ARCHIVES,
+                "max_jarjar_depth": MAX_JARJAR_DEPTH,
+                "max_total_decompressed_bytes": MAX_TOTAL_DECOMPRESSED_BYTES,
+                "observed_archive_count": archive_budget["archive_count"],
+                "observed_decompressed_bytes": archive_budget["decompressed_bytes"],
+            },
             "classified_mod_count": len(all_mods),
             "mods": all_mods,
             "unclassified_jars": sorted(unclassified, key=lambda item: item["jar"].casefold()),
@@ -451,8 +582,8 @@ def collect_report(
                 key=lambda item: (item["source_mod_id"], item["dependency_mod_id"]),
             ),
             "dependency_assessment": {
-                "scope": "direct_top_level_mods_toml_only",
-                "jarjar_inspection": "not_implemented",
+                "scope": "top_level_and_declared_jarjar_mods_toml",
+                "jarjar_inspection": "recursive_bounded",
                 "version_range_semantics": "not_evaluated",
             },
         },
@@ -464,8 +595,8 @@ def collect_report(
         "status": "complete" if not blockers else "blocked",
         "blockers": blockers,
         "evidence_scope": (
-            "Direct/top-level installed JAR provenance and Forge startup fingerprint only. "
-            "Jar-in-Jar archives and transitive dependencies are not inspected; declared version ranges are not evaluated. "
+            "Top-level and bounded declared Jar-in-Jar archive provenance plus Forge startup fingerprint. "
+            "Only declared nested archives are inspected; undeclared archives and resolver semantics are not established. Declared version ranges are not evaluated. "
             "This report does not establish recipe correctness, quest behavior, "
             "multiplayer behavior, schematic commissioning, performance, or release readiness."
         ),
