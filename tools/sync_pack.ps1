@@ -584,7 +584,7 @@ function Expand-SafeArchive {
                 throw "Symbolic links are forbidden in deployment archives: '$entryName'"
             }
 
-            $relativePath = [string]::Join([System.IO.Path]::DirectorySeparatorChar, $segments)
+            $relativePath = [string]::Join([string][System.IO.Path]::DirectorySeparatorChar, [string[]]$segments)
             $destination = [System.IO.Path]::GetFullPath((Join-Path $root $relativePath))
             if (-not $destination.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
                 throw "ZIP entry resolves outside the extraction directory: '$entryName'"
