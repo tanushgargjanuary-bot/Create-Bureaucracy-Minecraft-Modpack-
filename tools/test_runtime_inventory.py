@@ -81,8 +81,11 @@ class RuntimeInventoryTests(unittest.TestCase):
         self.assertEqual(mod["mod_id"], "create")
         self.assertEqual(mod["version"], "6.0.8")
         self.assertEqual(len(mod["jar_sha256"]), 64)
+        minecraft_dependency = next(
+            item for item in mod["dependencies"] if item["mod_id"] == "minecraft"
+        )
         self.assertEqual(
-            mod["dependencies"][0]["version_range"],
+            minecraft_dependency["version_range"],
             "[1.20.1,1.20.2)",
         )
         self.assertEqual(report["acceptance"]["gameplay"], "not_assessed")
