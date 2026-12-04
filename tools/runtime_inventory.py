@@ -452,18 +452,21 @@ def collect_report(
             unclassified.append({"jar": jar_path.name, "reason": reason})
             blockers.append(f"{jar_path.name}: {reason}")
 
-    all_mods = []
+    top_level_mods = [mod for jar in jar_records for mod in jar["mods"]]
     embedded_jars = []
     pending_archives = list(jar_records)
     while pending_archives:
         current = pending_archives.pop()
-        all_mods.extend(current["mods"])
         embedded_jars.extend(current["embedded_jars"])
         pending_archives.extend(current["embedded_jars"])
-    all_mods.sort(key=lambda item: (item["mod_id"], item["jar"].casefold()))
+    embedded_mod_candidates = [
+        mod for jar in embedded_jars for mod in jar["mods"]
+    ]
+    top_level_mods.sort(key=lambda item: (item["mod_id"], item["jar"].casefold()))
+    embedded_mod_candidates.sort(key=lambda item: (item["mod_id"], item["jar"].casefold()))
 
     mod_files: dict[str, list[str]] = defaultdict(list)
-    for mod in all_mods:
+    for mod in top_level_mods:
         mod_files[mod["mod_id"]].append(mod["jar"])
         if not mod["version_resolved"]:
             blockers.append(
@@ -501,7 +504,8 @@ def collect_report(
             f"project target is {TARGET_FORGE}"
         )
 
-    installed_ids = {mod["mod_id"] for mod in all_mods}
+    installed_ids = {mod["mod_id"] for mod in top_level_mods}
+    embedded_candidate_ids = {mod["mod_id"] for mod in embedded_mod_candidates}
     if runtime["minecraft_version"]:
         installed_ids.add("minecraft")
     if runtime["forge_version"]:
@@ -512,7 +516,7 @@ def collect_report(
     dependency_inventory: list[dict[str, Any]] = []
     applicable_sides = {"BOTH", "CLIENT"} if side == "client" else {"BOTH", "SERVER"}
 
-    for mod in all_mods:
+    for mod in top_level_mods:
         for dependency in mod["dependencies"]:
             applies_to_side = dependency["side"] in applicable_sides
             present = dependency["mod_id"] in installed_ids
@@ -526,10 +530,16 @@ def collect_report(
                 "side": dependency["side"],
                 "applies_to_requested_side": applies_to_side,
                 "present": present,
+                "embedded_candidate_present": dependency["mod_id"] in embedded_candidate_ids,
+                "presence_assessment": (
+                    "present_top_level" if present else
+                    "candidate_only_unresolved" if dependency["mod_id"] in embedded_candidate_ids else
+                    "missing"
+                ),
                 "version_range_assessment": "not_evaluated",
             }
             dependency_inventory.append(dependency_record)
-            if not applies_to_side or present:
+            if not applies_to_side or present or dependency["mod_id"] in embedded_candidate_ids:
                 continue
             if dependency["mandatory"]:
                 missing_mandatory_dependencies.append(dependency_record)
@@ -572,8 +582,11 @@ def collect_report(
                 "observed_archive_count": archive_budget["archive_count"],
                 "observed_decompressed_bytes": archive_budget["decompressed_bytes"],
             },
-            "classified_mod_count": len(all_mods),
-            "mods": all_mods,
+            "top_level_mod_count": len(top_level_mods),
+            "embedded_candidate_mod_count": len(embedded_mod_candidates),
+            "classified_mod_count": len(top_level_mods) + len(embedded_mod_candidates),
+            "mods": top_level_mods,
+            "embedded_mod_candidates": embedded_mod_candidates,
             "unclassified_jars": sorted(unclassified, key=lambda item: item["jar"].casefold()),
             "duplicate_mod_ids": duplicates,
             "dependencies": sorted(
@@ -593,8 +606,9 @@ def collect_report(
                 key=lambda item: (item["source_mod_id"], item["dependency_mod_id"]),
             ),
             "dependency_assessment": {
-                "scope": "top_level_and_declared_jarjar_mods_toml",
+                "scope": "top_level_mods_toml_presence_only",
                 "jarjar_inspection": "recursive_bounded",
+                "jarjar_selection": "not_evaluated",
                 "version_range_semantics": "not_evaluated",
             },
         },
