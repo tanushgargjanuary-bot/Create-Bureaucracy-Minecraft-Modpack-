@@ -7,7 +7,14 @@ import zipfile
 from unittest.mock import patch
 from pathlib import Path
 
-from runtime_inventory import collect_report, inspect_jar, parse_forge_runtime, write_report
+from runtime_inventory import (
+    InventoryError,
+    collect_report,
+    inspect_jar,
+    parse_forge_runtime,
+    parse_manifest,
+    write_report,
+)
 
 
 FORGE_LOG = (
@@ -440,6 +447,38 @@ displayName = "Duplicate"
 
         self.assertEqual(output.read_text(encoding="utf-8"), '{"previous": true}\n')
         self.assertEqual(list(self.root.glob(f".{output.name}.*.tmp")), [])
+
+    def test_manifest_version_is_read_only_from_the_main_section(self) -> None:
+        manifest = (
+            b"Manifest-Version: 1.0\\r\\n"
+            b"Implementation-Version: 6.0.8\\r\\n"
+            b"\\r\\n"
+            b"Name: nested-entry.txt\\r\\n"
+            b"Implementation-Version: 99.9\\r\\n"
+        )
+
+        parsed = parse_manifest(manifest)
+
+        self.assertEqual(parsed["implementation-version"], "6.0.8")
+
+    def test_manifest_continuation_is_unfolded(self) -> None:
+        parsed = parse_manifest(
+            b"Manifest-Version: 1.0\\r\\n"
+            b"Implementation-Version: 6.0.8-build\\r\\n"
+            b" 42\\r\\n"
+            b"\\r\\n"
+        )
+
+        self.assertEqual(parsed["implementation-version"], "6.0.8-build42")
+
+    def test_duplicate_manifest_main_attribute_is_rejected(self) -> None:
+        with self.assertRaises(InventoryError):
+            parse_manifest(
+                b"Manifest-Version: 1.0\\r\\n"
+                b"Implementation-Version: 6.0.8\\r\\n"
+                b"implementation-version: 99.0\\r\\n"
+                b"\\r\\n"
+            )
 
     def test_inspect_jar_resolves_forge_manifest_version_placeholder(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
