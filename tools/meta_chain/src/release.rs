@@ -199,8 +199,45 @@ fn index_remote_files(payload: &Value) -> ToolResult<HashMap<String, Value>> {
     Ok(by_hash)
 }
 
+fn is_safe_modrinth_jar_filename(filename: &str) -> bool {
+    if filename.is_empty()
+        || filename.trim() != filename
+        || filename.ends_with('.')
+        || filename.ends_with(' ')
+        || !filename.to_ascii_lowercase().ends_with(".jar")
+        || filename
+            .chars()
+            .any(|character| character.is_control() || matches!(character, '/' | '\\' | ':'))
+    {
+        return false;
+    }
+
+    let stem = filename
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .to_ascii_uppercase();
+    if matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || (stem.len() == 4
+            && (stem.starts_with("COM") || stem.starts_with("LPT"))
+            && matches!(stem.as_bytes()[3], b'1'..=b'9'))
+    {
+        return false;
+    }
+
+    true
+}
+
 fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Value>> {
     let resolved = resolve_modrinth_files(mods)?;
+    stage_modrinth_mods_with_index(mods, overrides, &resolved)
+}
+
+fn stage_modrinth_mods_with_index(
+    mods: &[LocalMod],
+    overrides: &Path,
+    resolved: &HashMap<String, Value>,
+) -> ToolResult<Vec<Value>> {
     let mods_override = overrides.join("mods");
     let mut index_files = Vec::new();
     let mut output_names = HashSet::new();
@@ -211,12 +248,7 @@ fn stage_modrinth_mods(mods: &[LocalMod], overrides: &Path) -> ToolResult<Vec<Va
                 .get("filename")
                 .and_then(Value::as_str)
                 .unwrap_or(&local.filename);
-            if remote_name.is_empty()
-                || remote_name.contains('/')
-                || remote_name.contains('\\')
-                || remote_name == "."
-                || remote_name == ".."
-            {
+            if !is_safe_modrinth_jar_filename(remote_name) {
                 return Err(format!(
                     "unsafe Modrinth filename returned for {}: {}",
                     local.filename, remote_name
@@ -404,6 +436,131 @@ mod tests {
         assert_eq!(hashed.sha1, "a9993e364706816aba3e25717850c26c9cd0d89d");
         assert_eq!(hashed.sha512, "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f");
         fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn rejects_unsafe_cross_platform_modrinth_jar_filenames() {
+        let unsafe_names = [
+            "../escape.jar",
+            "..\\escape.jar",
+            "C:escape.jar",
+            "folder:stream.jar",
+            "CON.jar",
+            "nul.JAR",
+            "COM1.jar",
+            "LPT9.jar",
+            "payload.txt",
+            "trailing-dot.jar.",
+            "trailing-space.jar ",
+            "line\\nfeed.jar",
+        ];
+        for name in unsafe_names {
+            assert!(
+                !is_safe_modrinth_jar_filename(name),
+                "unsafe remote filename was accepted: {name:?}"
+            );
+        }
+        assert!(is_safe_modrinth_jar_filename("create-6.0.8-forge-1.20.1.jar"));
+        assert!(is_safe_modrinth_jar_filename("mod with spaces.jar"));
+    }
+
+    #[test]
+    fn remote_filename_traversal_is_rejected_before_copy() {
+        let local = LocalMod {
+            filename: "local-mod.jar".to_owned(),
+            sha1: "sha1".to_owned(),
+            sha512: "sha512".to_owned(),
+            size: 10,
+            source: PathBuf::new(),
+        };
+        let resolved = HashMap::from([(
+            "sha512".to_owned(),
+            json!({
+                "filename": "../outside.jar",
+                "url": "https://cdn.modrinth.com/outside.jar",
+                "size": 10
+            }),
+        )]);
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_modrinth_path_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let result = stage_modrinth_mods_with_index(&[local], &root.join("overrides"), &resolved);
+        assert!(result.is_err());
+        assert!(!root.join("outside.jar").exists());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn case_insensitive_duplicate_remote_filenames_are_rejected() {
+        let mods = vec![
+            LocalMod {
+                filename: "first.jar".to_owned(),
+                sha1: "sha1-a".to_owned(),
+                sha512: "sha512-a".to_owned(),
+                size: 1,
+                source: PathBuf::new(),
+            },
+            LocalMod {
+                filename: "second.jar".to_owned(),
+                sha1: "sha1-b".to_owned(),
+                sha512: "sha512-b".to_owned(),
+                size: 1,
+                source: PathBuf::new(),
+            },
+        ];
+        let resolved = HashMap::from([
+            (
+                "sha512-a".to_owned(),
+                json!({
+                    "filename": "same-mod.jar",
+                    "url": "https://cdn.modrinth.com/a.jar",
+                    "size": 1
+                }),
+            ),
+            (
+                "sha512-b".to_owned(),
+                json!({
+                    "filename": "SAME-MOD.JAR",
+                    "url": "https://cdn.modrinth.com/b.jar",
+                    "size": 1
+                }),
+            ),
+        ]);
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_modrinth_duplicate_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let result = stage_modrinth_mods_with_index(&mods, &root.join("overrides"), &resolved);
+        assert!(result.is_err());
+        assert!(result.unwrap_err().to_string().contains("duplicate Modrinth output filename"));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn unresolved_modrinth_hashes_are_copied_to_local_overrides() {
+        let root = std::env::temp_dir().join(format!(
+            "bureaucracy_modrinth_fallback_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let source = root.join("source.jar");
+        fs::write(&source, b"local-jar-bytes").unwrap();
+        let local = hash_file(&source).unwrap();
+        let overrides = root.join("overrides");
+        let index_files =
+            stage_modrinth_mods_with_index(&[local], &overrides, &HashMap::new()).unwrap();
+        assert!(index_files.is_empty());
+        assert_eq!(
+            fs::read(overrides.join("mods/source.jar")).unwrap(),
+            b"local-jar-bytes"
+        );
+        let _ = fs::remove_dir_all(root);
     }
 
     #[test]
