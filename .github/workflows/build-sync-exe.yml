@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: bureaucracy-sync-exe
+  group: bureaucracy-sync-exe-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
