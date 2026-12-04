@@ -198,10 +198,10 @@ class RuntimeInventoryTests(unittest.TestCase):
                 })
                 archive.writestr(f"META-INF/jarjar/{name}", nested_bytes + name.encode())
             archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": declarations}))
-        with patch("runtime_inventory.MAX_EMBEDDED_ARCHIVES", 2):
+        with patch("runtime_inventory.MAX_EMBEDDED_ARCHIVES", 1):
             report = collect_report(self.mods, self.log)
         self.assertEqual(report["status"], "blocked")
-        self.assertTrue(any("archive count exceeds limit 2" in item for item in report["blockers"]))
+        self.assertTrue(any("embedded archive count exceeds limit 1" in item for item in report["blockers"]))
 
     def test_jarjar_depth_limit_is_enforced(self) -> None:
         self.mods.mkdir()
@@ -243,6 +243,26 @@ class RuntimeInventoryTests(unittest.TestCase):
             report = collect_report(self.mods, self.log)
         self.assertEqual(report["status"], "blocked")
         self.assertTrue(any("Jar-in-Jar metadata exceeds its 32-byte limit" in item for item in report["blockers"]))
+
+
+    def test_embedded_archive_cap_does_not_limit_top_level_mod_count(self) -> None:
+        self.mods.mkdir()
+        minimal = """\
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "mod_one"
+version = "1.0"
+"""
+        write_jar(self.mods / "one.jar", minimal)
+        write_jar(self.mods / "two.jar", minimal.replace("mod_one", "mod_two"))
+        with patch("runtime_inventory.MAX_EMBEDDED_ARCHIVES", 1):
+            report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["inventory"]["jar_count"], 2)
+        self.assertEqual(report["inventory"]["embedded_jar_count"], 0)
 
     def test_complete_inventory_records_versions_ranges_and_hashes(self) -> None:
         jar = self.mods / "create-6.0.8.jar"
