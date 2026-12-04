@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import json
 import tempfile
 import unittest
@@ -11,6 +12,7 @@ from runtime_inventory import (
     InventoryError,
     collect_report,
     inspect_jar,
+    main,
     parse_forge_runtime,
     parse_manifest,
     write_report,
@@ -391,6 +393,43 @@ displayName = "Duplicate"
 
         self.assertEqual(report["status"], "blocked")
         self.assertTrue(any("symbolic-link JAR refused" in item for item in report["blockers"]))
+
+    def test_cli_writes_selected_side_and_valid_json(self) -> None:
+        self.mods.mkdir()
+        write_jar(self.mods / "create.jar")
+        output = self.root / "runtime-evidence.json"
+
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            result = main(
+                [
+                    "--mods-dir",
+                    str(self.mods),
+                    "--latest-log",
+                    str(self.log),
+                    "--side",
+                    "server",
+                    "--output",
+                    str(output),
+                ]
+            )
+
+        self.assertEqual(result, 0)
+        report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(report["target"]["side"], "server")
+        self.assertEqual(report["status"], "complete")
+
+    def test_cli_returns_blocked_exit_code_for_missing_runtime_evidence(self) -> None:
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            result = main(
+                [
+                    "--mods-dir",
+                    str(self.root / "missing-mods"),
+                    "--latest-log",
+                    str(self.log),
+                ]
+            )
+
+        self.assertEqual(result, 2)
 
     def test_report_does_not_disclose_absolute_instance_paths(self) -> None:
         self.mods.mkdir()
