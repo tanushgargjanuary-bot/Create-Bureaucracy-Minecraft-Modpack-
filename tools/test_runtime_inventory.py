@@ -186,6 +186,40 @@ side = "BOTH"
         self.assertEqual(report["status"], "blocked")
         self.assertTrue(any("invalid or missing modId" in item for item in report["blockers"]))
 
+    def test_non_string_dependency_ordering_and_side_are_rejected(self) -> None:
+        self.mods.mkdir()
+        malformed = CREATE_MODS_TOML.replace(
+            'ordering = "NONE"',
+            "ordering = []",
+            1,
+        ).replace(
+            'side = "BOTH"',
+            'side = ["BOTH"]',
+            1,
+        )
+        write_jar(self.mods / "create.jar", malformed)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(
+            any("invalid ordering" in item for item in report["blockers"])
+            or any("invalid side" in item for item in report["blockers"])
+        )
+
+    def test_unresolved_mod_loader_placeholder_is_rejected(self) -> None:
+        self.mods.mkdir()
+        malformed = CREATE_MODS_TOML.replace(
+            'modLoader = "javafml"',
+            'modLoader = "__MOD_LOADER_PLACEHOLDER__"',
+        ).replace("__MOD_LOADER_PLACEHOLDER__", "$" + "{mod_loader}")
+        write_jar(self.mods / "create.jar", malformed)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("unresolved modLoader placeholder" in item for item in report["blockers"]))
+
     def test_dependency_metadata_requires_boolean_mandatory(self) -> None:
         self.mods.mkdir()
         mods_toml = CREATE_MODS_TOML + """
