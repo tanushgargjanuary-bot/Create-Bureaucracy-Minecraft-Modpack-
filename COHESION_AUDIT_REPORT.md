@@ -252,3 +252,9 @@ Chapter 2's source-level Water Wheel/Large Water Wheel/Harvester/Millstone/Ploug
 | Severity | Finding | Correction / remaining acceptance |
 |---|---|---|
 | Medium | `--release` ran Meta-Chain generators and rewrote generated source-tree outputs before checking whether a real installed `mods/` directory was available. A release request with a missing/empty inventory could therefore fail after making unrelated generated changes. | Move `parse_mods_dir` and `require_installed_mods` into an early release preflight before VRAM/LUT/mesh/SNBT/schematic/asset/quest generators. Reuse the prevalidated `LocalMod` inventory at package time instead of hashing it twice. Add two `main.rs` tests: missing directory returns before touching marker/output files; a non-empty JAR directory passes preflight. This does not replace actual release staging and launcher import tests. |
+
+## C-053 — Smart Sync extracted remote ZIP archives without an explicit entry policy
+
+| Severity | Finding | Correction / remaining acceptance |
+|---|---|---|
+| High | Smart Sync used `.NET ExtractToDirectory` on a downloaded GitHub ZIP archive. That delegated path validation, duplicate/case collision handling, symlink treatment and extraction-size behavior to an implicit runtime implementation. | Replace it with `Expand-SafeArchive`: canonical root containment, segment validation, Windows device/invalid-character rejection, duplicate-path rejection, Unix symlink rejection, `CreateNew` file writes, 512 MiB per-file and 1 GiB total expanded-size limits, and exactly one repository-root directory. The check occurs before save backup, rollback snapshot and deployment copying. Nine Windows PowerShell 5.1 synthetic-ZIP scenarios pass. Native GitHub auth/UI and real deployment remain separate acceptance. See `SMART_SYNC_ARCHIVE_SECURITY.md`. |
