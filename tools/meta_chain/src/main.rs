@@ -223,7 +223,10 @@ mod mode_tests {
             missing_mods.to_string_lossy().into_owned(),
         ];
 
-        let error = super::prepare_release_mods(&args, &root).unwrap_err();
+        let error = match super::prepare_release_mods(&args, &root) {
+            Err(error) => error,
+            Ok(_) => panic!("release preflight unexpectedly accepted a missing mods directory"),
+        };
 
         assert!(error.contains("not a directory"));
         assert_eq!(std::fs::read(&marker).unwrap(), b"unchanged");
