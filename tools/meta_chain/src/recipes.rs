@@ -325,11 +325,10 @@ fn normalize_manifest_item(value: &str) -> String {
 }
 
 fn pack_lut_key(id_a: i32, id_b: i32, id_c: i32) -> ToolResult<i32> {
-    if !(1..=1023).contains(&id_a)
-        || !(0..=1023).contains(&id_b)
-        || !(0..=1023).contains(&id_c)
-    {
-        return Err("Recipe LUT item IDs must use one required and two optional 10-bit slots".into());
+    if !(1..=1023).contains(&id_a) || !(0..=1023).contains(&id_b) || !(0..=1023).contains(&id_c) {
+        return Err(
+            "Recipe LUT item IDs must use one required and two optional 10-bit slots".into(),
+        );
     }
     let key = (id_a << 20) | (id_b << 10) | id_c;
     if key == 0 {
