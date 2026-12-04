@@ -204,12 +204,12 @@ class RuntimeInventoryTests(unittest.TestCase):
         self.assertEqual(
             report["inventory"]["dependency_assessment"],
             {
-                "scope": "direct_top_level_mods_toml_only",
-                "jarjar_inspection": "not_implemented",
+                "scope": "top_level_and_declared_jarjar_mods_toml",
+                "jarjar_inspection": "recursive_bounded",
                 "version_range_semantics": "not_evaluated",
             },
         )
-        self.assertIn("Jar-in-Jar archives and transitive dependencies are not inspected", report["evidence_scope"])
+        self.assertIn("Only declared nested archives are inspected", report["evidence_scope"])
 
     def test_missing_mandatory_dependency_blocks_inventory(self) -> None:
         self.mods.mkdir()
