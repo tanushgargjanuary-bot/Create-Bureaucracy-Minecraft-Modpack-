@@ -42,6 +42,9 @@ jobs:
       - name: Run all generators on disposable checkout
         run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --generate
 
+      - name: Audit generated schematics and quest artifacts
+        run: cargo run --release --manifest-path tools/meta_chain/Cargo.toml -- --audit
+
       - name: Syntax-check generated recipe LUT
         run: node --check kubejs/server_scripts/generated_recipe_lut.js
 
