@@ -245,3 +245,10 @@ Chapter 2's source-level Water Wheel/Large Water Wheel/Harvester/Millstone/Ploug
 | Severity | Finding | Correction / remaining acceptance |
 |---|---|---|
 | High | The release packager joined a filename from the Modrinth API beneath `overrides/mods/` after checking only slashes, backslashes and the literal dot names. It did not reject Windows drive/alternate-stream syntax, reserved device names, control characters, invalid Windows punctuation or non-JAR extensions. | Added `is_safe_modrinth_jar_filename` and applied it before creating the index entry. Remote names must be a safe single `.jar` basename, with no forbidden characters or reserved Windows device stem; output names remain case-insensitively unique. Extracted a pure staging helper and added eight offline tests for invalid remote/local names, traversal, duplicate names, unresolved local fallback, failed-activation rollback, successful replacement, and Unix symlink refusal. Real installed-mod release staging and launcher import tests remain open. See `RELEASE_PACKAGE_FILENAME_SAFETY.md`. |
+
+ 
+## C-052 — Release inventory validation happened after generator writes
+
+| Severity | Finding | Correction / remaining acceptance |
+|---|---|---|
+| Medium | `--release` ran Meta-Chain generators and rewrote generated source-tree outputs before checking whether a real installed `mods/` directory was available. A release request with a missing/empty inventory could therefore fail after making unrelated generated changes. | Move `parse_mods_dir` and `require_installed_mods` into an early release preflight before VRAM/LUT/mesh/SNBT/schematic/asset/quest generators. Reuse the prevalidated `LocalMod` inventory at package time instead of hashing it twice. Add two `main.rs` tests: missing directory returns before touching marker/output files; a non-empty JAR directory passes preflight. This does not replace actual release staging and launcher import tests. |
