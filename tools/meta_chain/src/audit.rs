@@ -2022,10 +2022,9 @@ fn validate_structure_nbt(bytes: &[u8]) -> ToolResult<StructureNbtSummary> {
     const MINECRAFT_1_20_1_DATA_VERSION: i32 = 3465;
     const MAX_DECOMPRESSED_BYTES: usize = 16 * 1024 * 1024;
     if bytes.len() > MAX_DECOMPRESSED_BYTES {
-        return Err(format!(
-            "decompressed structure NBT exceeds {MAX_DECOMPRESSED_BYTES} bytes"
-        )
-        .into());
+        return Err(
+            format!("decompressed structure NBT exceeds {MAX_DECOMPRESSED_BYTES} bytes").into(),
+        );
     }
 
     let root = parse_nbt_document(bytes)?;
@@ -2042,16 +2041,12 @@ fn validate_structure_nbt(bytes: &[u8]) -> ToolResult<StructureNbtSummary> {
     }
 
     let size = match root.get("size") {
-        Some(NbtValue::IntArray(values)) if values.len() == 3 => {
-            [values[0], values[1], values[2]]
-        }
+        Some(NbtValue::IntArray(values)) if values.len() == 3 => [values[0], values[1], values[2]],
         _ => return Err("structure NBT is missing a three-element size int-array".into()),
     };
-    if size[0] <= 0 || size[1] <= 0 || size[2] <= 0 || size[0] > 32 || size[1] > 64 || size[2] > 32 {
-        return Err(format!(
-            "structure footprint {size:?} is invalid or exceeds 32x64x32"
-        )
-        .into());
+    if size[0] <= 0 || size[1] <= 0 || size[2] <= 0 || size[0] > 32 || size[1] > 64 || size[2] > 32
+    {
+        return Err(format!("structure footprint {size:?} is invalid or exceeds 32x64x32").into());
     }
 
     let palette = match root.get("palette") {
@@ -2067,10 +2062,9 @@ fn validate_structure_nbt(bytes: &[u8]) -> ToolResult<StructureNbtSummary> {
                         !namespace.is_empty() && !path.is_empty()
                     }) => {}
             _ => {
-                return Err(format!(
-                    "palette entry {index} has no valid namespaced Name string"
-                )
-                .into());
+                return Err(
+                    format!("palette entry {index} has no valid namespaced Name string").into(),
+                );
             }
         }
         if let Some(properties) = entry.get("Properties") {
@@ -2091,10 +2085,9 @@ fn validate_structure_nbt(bytes: &[u8]) -> ToolResult<StructureNbtSummary> {
                 [values[0], values[1], values[2]]
             }
             _ => {
-                return Err(format!(
-                    "structure block {index} has no three-element pos int-array"
-                )
-                .into());
+                return Err(
+                    format!("structure block {index} has no three-element pos int-array").into(),
+                );
             }
         };
         if position
@@ -2112,8 +2105,7 @@ fn validate_structure_nbt(bytes: &[u8]) -> ToolResult<StructureNbtSummary> {
         }
 
         match block.get("state") {
-            Some(NbtValue::Int(state))
-                if *state >= 0 && (*state as usize) < palette.len() => {}
+            Some(NbtValue::Int(state)) if *state >= 0 && (*state as usize) < palette.len() => {}
             Some(NbtValue::Int(state)) => {
                 return Err(format!(
                     "structure block {index} palette state {state} is outside 0..{}",
@@ -2135,8 +2127,8 @@ fn validate_structure_nbt(bytes: &[u8]) -> ToolResult<StructureNbtSummary> {
             NbtValue::List(10, values) if values.is_empty() => {}
             NbtValue::List(10, values) => {
                 return Err(format!(
-                    "structural blueprint contains {} entity payload(s); entities are not permitted"
-                    , values.len()
+                    "structural blueprint contains {} entity payload(s); entities are not permitted",
+                    values.len()
                 )
                 .into());
             }
