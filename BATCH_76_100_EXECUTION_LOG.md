@@ -108,3 +108,11 @@ Still open:
 - Target-host CPU/IRQ/timer/GPU/RAM-disk, JVM and backup/restore benchmarks.
 
 JNI, live LUT integration and host-specific performance changes remain governed by `_RULES.md`; they were not guessed or enabled.
+
+
+## 8. Additional source-complete backlog slices
+
+- Chapter 2's source-level water-wheel/agriculture progression is represented by synchronized Water Wheel, Large Water Wheel, Mechanical Harvester, Millstone and Mechanical Plough quest milestones, with nine source/generated/localization contracts. Create 6.0.8 native recipe/actor behavior is documented in `CHAPTER2_AGRICULTURE_BASELINE.md`; no duplicate custom recipes were added. Water-wheel placement, moving-contraption harvesting/ploughing, crop handling, milling and farm throughput remain Forge runtime acceptance.
+- Existing Meta-Chain fixtures cover executable template interpolation, inert template literal text, multiline `Item.of` inline NBT, multiline `.withNBT` helper chains, and false-positive text/comments. Further helper fixtures must be driven by actual APIs discovered in the target runtime; no API was guessed.
+- All 227 canonical quest slugs are checked against deterministic FNV-1a generated IDs and title-localization keys. A mutation test rejects a renamed permanent slug without a matching generated-ID migration.
+- Added `FTB_QUEST_ID_MIGRATION.md`: full-world backup protocol, explicit old-ID → slug → new-ID mapping procedure, duplicate-world test plan and a fail-closed rule when the installed FTB Quests save format cannot be confirmed. There is no automatic migration converter; existing-world migration remains untested.
