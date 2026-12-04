@@ -2663,6 +2663,7 @@ mod tests {
         check_chapter_four_to_six_key_task_contract, check_chapter_two_agriculture_contract,
         check_corporate_quest_contract, check_late_chapter_processing_contract,
         check_permanent_quest_slug_ids, check_starting_factory_claim_contract,
+        validate_structure_nbt,
     };
     use std::path::Path;
 
