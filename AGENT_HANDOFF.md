@@ -31,6 +31,7 @@ If two files disagree, follow the source-of-truth hierarchy in `COHESION_PROCESS
 - All eight reported checks on that PR head completed successfully: Full Static Audit, Windows Tooling Tests, CodeQL aggregate, CodeQL Rust, Python, Actions, JavaScript/TypeScript, and Semgrep.
 - Windows tooling workflow included 47 Python tests for the runtime inventory collector.
 - These checks validate source/tooling only. They do not validate a live Minecraft instance.
+- Documentation/status commits were applied after the PR merge. No push workflow run was associated with the latest documentation-only commit when checked; rerun the repository audit/CI before the next code change or release decision.
 - WIP checklist count at this handoff: **275 checked / 80 unchecked / 355 total (77.5%)**. This is checklist completion, not project completion or runtime acceptance.
 
 ## What the runtime inventory now does
