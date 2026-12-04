@@ -27,13 +27,13 @@ The report is written with a unique, exclusively created temporary file in the d
 ## Captured evidence
 
 - The Forge and Minecraft versions printed in `logs/latest.log`.
-- Every direct/top-level `.jar` file in the supplied `mods/` directory. Embedded Jar-in-Jar archives are not recursively inspected.
+- Every direct/top-level `.jar` file and each declared Forge Jar-in-Jar archive, recursively inspected in memory without extracting files.
 - SHA-256 of each JAR's exact bytes.
 - Every declared `modId`, version, display name, loader range, manifest version attributes, and dependency declaration in `META-INF/mods.toml`.
 - Mandatory dependency presence is checked only against the selected physical side's direct/top-level JAR inventory (`client` by default; use `--side server` for a dedicated server). Missing optional dependencies are recorded but do not block the inventory. Forge and Minecraft are treated as present only when their runtime fingerprint is found. It rejects unresolved placeholders in the mod version, loader range, and dependency ranges.
 - Duplicate mod IDs, unclassified JARs, unresolved versions, missing/empty inventory, unreadable logs, malformed metadata, and Minecraft-version mismatches.
 
-The report records JAR basenames rather than absolute instance paths. It does not include log contents. The JSON `inventory.dependency_assessment` object carries machine-readable scope values: `direct_top_level_mods_toml_only`, `not_implemented` for Jar-in-Jar inspection, and `not_evaluated` for version-range semantics.
+The report records JAR basenames rather than absolute instance paths. It does not include log contents. The JSON `inventory.dependency_assessment` object carries machine-readable scope values: `top_level_and_declared_jarjar_mods_toml`, `recursive_bounded` for Jar-in-Jar inspection, and `not_evaluated` for version-range semantics. Embedded archive paths, coordinates, SHA-256 hashes, nesting depth and mod IDs are included.
 
 ## Forge 1.20.1 metadata rules
 
@@ -45,9 +45,9 @@ Dependency version ranges are recorded verbatim as declared metadata. The tool d
 
 ### Jar-in-Jar and transitive dependency limitation
 
-Forge supports nested Jar-in-Jar dependencies described by `META-INF/jarjar/metadata.json`. This collector does **not** expand nested JARs, inspect their `mods.toml` files, or build Forge's fully resolved dependency graph. A required library embedded inside another mod may therefore be reported as missing by this direct-inventory check; dependencies declared only by a nested mod may also be invisible. Conversely, a `complete` report is **not** proof that every transitive/nested dependency is present or version-compatible. Treat the dependency section as a conservative check of declarations found in top-level JARs only.
+Forge supports nested Jar-in-Jar dependencies described by `META-INF/jarjar/metadata.json`. The collector expands only archives explicitly declared by Forge Jar-in-Jar metadata. It reads them in memory, validates safe relative ZIP paths, rejects duplicate metadata/path entries and repeated archive hashes, and applies limits: 64 MiB per archive/embedded entry, 10,000 ZIP entries per archive, 128 archives per capture, nesting depth 4, 256 KiB Jar-in-Jar metadata, and 256 MiB cumulative decompressed bytes. Embedded libraries without `mods.toml` are recorded as libraries; embedded JARs with mod metadata contribute mod/dependency declarations. This does not establish Forge resolver selection, undeclared archives, version compatibility or Maven range semantics.
 
-Close this gap only by adding bounded, recursive Jar-in-Jar metadata inspection with cycle/depth/count/size limits and fixtures, then validating dependency range semantics against Forge's actual resolver or captured loader-resolved runtime evidence. Do not hand-roll a partial Maven range parser and label it Forge-compatible.
+Bounded Jar-in-Jar metadata expansion is implemented. Dependency range semantics remain unevaluated; validate them only against Forge's actual resolver or captured loader-resolved runtime evidence. Do not hand-roll a partial Maven range parser and label it Forge-compatible.
 
 ## Fail-closed behavior
 
@@ -57,7 +57,7 @@ JARs that cannot be classified are not silently ignored. Review those entries ag
 
 ## Acceptance boundary
 
-A `complete` report means only that direct/top-level installed JAR metadata, the declared direct dependency checks visible in those JARs, and the Forge startup fingerprint were captured without known inventory blockers. It does not establish full Jar-in-Jar or transitive dependency closure. The JSON deliberately leaves:
+A `complete` report means top-level and explicitly declared bounded Jar-in-Jar metadata, visible dependency presence checks and the Forge startup fingerprint were captured without known inventory blockers. It does not establish Forge resolver selection, undeclared/transitive dependency closure or version compatibility. The JSON deliberately leaves:
 
 - `acceptance.gameplay` as `not_assessed`;
 - `acceptance.release_import` as `not_assessed`.
