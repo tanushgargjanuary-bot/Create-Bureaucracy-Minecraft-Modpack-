@@ -91,6 +91,106 @@ class RuntimeInventoryTests(unittest.TestCase):
         )
         self.assertEqual(report["acceptance"]["gameplay"], "not_assessed")
 
+    def test_missing_mandatory_dependency_blocks_inventory(self) -> None:
+        self.mods.mkdir()
+        mods_toml = CREATE_MODS_TOML + """
+[[dependencies.create]]
+modId = "embeddium"
+mandatory = true
+versionRange = "[0.3,)"
+ordering = "NONE"
+side = "CLIENT"
+"""
+        write_jar(self.mods / "create.jar", mods_toml)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertEqual(
+            [
+                (item["source_mod_id"], item["dependency_mod_id"])
+                for item in report["inventory"]["missing_mandatory_dependencies"]
+            ],
+            [("create", "embeddium")],
+        )
+        self.assertTrue(any("requires missing embeddium on the client side" in item for item in report["blockers"]))
+
+    def test_missing_optional_dependency_is_reported_without_blocking(self) -> None:
+        self.mods.mkdir()
+        mods_toml = CREATE_MODS_TOML + """
+[[dependencies.create]]
+modId = "optional_compat"
+mandatory = false
+versionRange = ""
+ordering = "NONE"
+side = "BOTH"
+"""
+        write_jar(self.mods / "create.jar", mods_toml)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(
+            report["inventory"]["missing_optional_dependencies"][0]["dependency_mod_id"],
+            "optional_compat",
+        )
+        self.assertEqual(report["inventory"]["missing_mandatory_dependencies"], [])
+
+    def test_server_only_dependency_is_scoped_out_of_client_inventory(self) -> None:
+        self.mods.mkdir()
+        mods_toml = CREATE_MODS_TOML + """
+[[dependencies.create]]
+modId = "server_helper"
+mandatory = true
+versionRange = "[1,)"
+ordering = "NONE"
+side = "SERVER"
+"""
+        write_jar(self.mods / "create.jar", mods_toml)
+
+        client_report = collect_report(self.mods, self.log, side="client")
+        server_report = collect_report(self.mods, self.log, side="server")
+
+        self.assertEqual(client_report["status"], "complete")
+        self.assertEqual(server_report["status"], "blocked")
+        self.assertEqual(
+            server_report["inventory"]["missing_mandatory_dependencies"][0]["dependency_mod_id"],
+            "server_helper",
+        )
+
+    def test_dependency_metadata_requires_boolean_mandatory(self) -> None:
+        self.mods.mkdir()
+        mods_toml = CREATE_MODS_TOML + """
+[[dependencies.create]]
+modId = "broken_dependency"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+"""
+        write_jar(self.mods / "create.jar", mods_toml)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("must declare boolean mandatory" in item for item in report["blockers"]))
+
+    def test_invalid_dependency_side_and_ordering_are_rejected(self) -> None:
+        self.mods.mkdir()
+        mods_toml = CREATE_MODS_TOML + """
+[[dependencies.create]]
+modId = "broken_dependency"
+mandatory = true
+versionRange = "*"
+ordering = "SIDEWAYS"
+side = "EVERYWHERE"
+"""
+        write_jar(self.mods / "create.jar", mods_toml)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("invalid ordering" in item or "invalid side" in item for item in report["blockers"]))
+
     def test_hyphenated_forge_mod_id_is_rejected(self) -> None:
         self.mods.mkdir()
         hyphenated = CREATE_MODS_TOML.replace('modId = "create"', 'modId = "create-addon"')
