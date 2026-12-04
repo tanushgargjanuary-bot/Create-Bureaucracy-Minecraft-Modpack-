@@ -378,7 +378,12 @@ function Show-LatestLogScan {
         return
     }
     $pattern = '\[KubeJS/ERR\]|Error loading|SyntaxError|NullPointerException|missing (recipe|quest)'
-    $logMatches = @(Select-String -LiteralPath $log -Pattern $pattern -CaseSensitive:$false)
+    try {
+        $logMatches = @(Select-String -LiteralPath $log -Pattern $pattern -CaseSensitive:$false -ErrorAction Stop)
+    } catch {
+        Write-Warning "[WARN] Could not read latest.log for the post-sync scan; deployment remains complete and log scanning was skipped. $($_.Exception.Message)"
+        return
+    }
     if ($logMatches.Count -eq 0) {
         Write-Host "[OK] Zero script/quest errors matched in latest.log."
         return
