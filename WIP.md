@@ -559,7 +559,15 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 - Verified implementation head: `e29da4ba5684640a85276d27e78def7098f890b9` (all seven PR workflows passed).
 - GitHub Actions completed successfully on that head: Full Static Audit, Meta-Chain Rust QA, Windows Tooling Tests, Build Bureaucracy Sync EXE, Native Kernel Release Build, Meta-Chain Disposable Generation Review, and Security and Code Review.
 - Release staging was not performed: the repository has no verified, non-empty installed `mods/` inventory. The release packager intentionally fails closed without one.
-- The current checklist has 279 checked / 83 unchecked items (77.1%); checked boxes count source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
+- Earlier checkpoint (2026-12-04, before the runtime-evidence status refresh): 279 checked / 83 unchecked items (77.1%). This is retained as historical context, not the current count.
+
+## Current repository audit — 2026-12-04
+
+- Current `main`: `9ce25967e9c4238f95c3c6c330dbdc7ffac0613b`; no open pull requests.
+- Current checklist count: 274 checked / 81 unchecked (355 total; 77.2%), counted from this file's top-level and nested checklist lines. Checked items remain source/documentation completion only, not runtime acceptance.
+- Full Static Audit run `47322417037` and Security and Code Review run `47322417234` passed on the current main commit.
+- Highest-priority remaining work: (1) extend the runtime inventory collector with bounded Jar-in-Jar inspection and resolver-backed dependency evidence; (2) capture actual client/server mod inventories; (3) run clean Forge recipe reload and FTB Quests Edit Mode acceptance; (4) commission Smart Halt and schematic structures in-game; (5) execute chapter progression, worker, train, multiplayer and host-performance acceptance.
+- Hard blockers: actual launcher/JAR inventory and a Forge 1.20.1 / 47.3.0 runtime are not present in this repository context. Do not fabricate inventory, API signatures, runtime results, or release identifiers.
 
 
 ## Review-hardening batch — 2026-12-04
