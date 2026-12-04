@@ -154,6 +154,9 @@ function Invoke-AdditionalSyncTests {
             param([string]$InitialPath)
             $script:MockDialogCount++
             $script:MockDialogInitial = $InitialPath
+            if ([string]::IsNullOrWhiteSpace($script:MockDialogChoice)) {
+                throw "Mock folder picker was cancelled."
+            }
             if (-not (Test-MinecraftInstance $script:MockDialogChoice)) {
                 throw "Mock picker selection is not a valid Minecraft instance."
             }
@@ -175,6 +178,25 @@ function Invoke-AdditionalSyncTests {
         $resolvedUnique = Resolve-InstanceDir -ExplicitPath $null -State $null
         Assert-True ($resolvedUnique -eq [System.IO.Path]::GetFullPath($unique)) "Unique best launcher candidate was not selected."
         Assert-True ($script:MockDialogCount -eq 0) "Unique best launcher candidate unexpectedly opened the picker."
+        $additional++
+
+        # Cancelling an ambiguous selection must leave the saved instance state untouched.
+        if (Test-Path -LiteralPath $script:StatePath) {
+            Remove-Item -LiteralPath $script:StatePath -Force
+        }
+        $script:MockLauncherCandidates = @($first, $second)
+        $script:MockDialogChoice = $null
+        $script:MockDialogCount = 0
+        $cancelled = $false
+        try {
+            Resolve-InstanceDir -ExplicitPath $null -State $null | Out-Null
+        } catch {
+            if ($_.Exception.Message -match "Mock folder picker was cancelled") { $cancelled = $true }
+            else { throw }
+        }
+        Assert-True $cancelled "Cancelled folder selection did not abort instance resolution."
+        Assert-True ($script:MockDialogCount -eq 1) "Cancelled tie resolution did not invoke the picker exactly once."
+        Assert-True (-not (Test-Path -LiteralPath $script:StatePath)) "Cancelled folder selection persisted an instance path."
         $additional++
     } finally {
         Set-Item -Path Function:\Get-LauncherCandidates -Value $originalCandidates
