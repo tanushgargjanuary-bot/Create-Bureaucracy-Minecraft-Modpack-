@@ -10,6 +10,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 from runtime_inventory import (
+    MAX_ARCHIVE_ENTRY_BYTES,
     InventoryError,
     collect_report,
     inspect_jar,
@@ -77,6 +78,105 @@ class RuntimeInventoryTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
+
+
+    def _write_jarjar_outer(self, path: Path, nested_bytes: bytes, nested_path: str = "META-INF/jarjar/library.jar") -> None:
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": [{
+                "identifier": {"group": "org.example", "artifact": "embedded-lib"},
+                "version": {"range": "[1.0,2.0)", "artifactVersion": "1.5.0"},
+                "path": nested_path,
+            }]}))
+            archive.writestr(nested_path, nested_bytes)
+
+    def test_nested_jarjar_mod_metadata_is_inventoried(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            embedded_toml = CREATE_MODS_TOML.replace('modId = "create"', 'modId = "embedded_lib"')
+            embedded_toml = embedded_toml.replace('version = "6.0.8"', 'version = "1.5.0"')
+            archive.writestr("META-INF/mods.toml", embedded_toml)
+        self._write_jarjar_outer(self.mods / "outer.jar", nested.getvalue())
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["inventory"]["embedded_jar_count"], 1)
+        self.assertEqual({item["mod_id"] for item in report["inventory"]["mods"]}, {"create", "embedded_lib"})
+        self.assertEqual(report["inventory"]["embedded_jars"][0]["jarjar"]["artifact"], "embedded-lib")
+
+    def test_nested_library_without_mods_toml_is_valid(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/services/example.Service", "example.Impl")
+        self._write_jarjar_outer(self.mods / "outer.jar", nested.getvalue())
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["inventory"]["embedded_jars"][0]["mod_ids"], [])
+
+    def test_jarjar_traversal_path_is_rejected(self) -> None:
+        self.mods.mkdir()
+        self._write_jarjar_outer(self.mods / "outer.jar", b"not a jar", "../outside.jar")
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("traversal components" in item for item in report["blockers"]))
+
+    def test_duplicate_zip_entries_for_jarjar_path_are_rejected(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+        path = self.mods / "duplicate.jar"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": [{
+                "identifier": {"group":"g","artifact":"a"},
+                "version": {"range":"*","artifactVersion":"1"},
+                "path":"META-INF/jarjar/lib.jar"}]}))
+            archive.writestr("META-INF/jarjar/lib.jar", nested.getvalue())
+            archive.writestr("META-INF/jarjar/lib.jar", nested.getvalue())
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("resolves to 2 ZIP entries" in item for item in report["blockers"]))
+
+    def test_malformed_jarjar_metadata_is_rejected(self) -> None:
+        self.mods.mkdir()
+        path = self.mods / "malformed.jar"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            archive.writestr("META-INF/jarjar/metadata.json", "{invalid")
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("malformed Jar-in-Jar metadata" in item for item in report["blockers"]))
+
+    def test_oversized_embedded_archive_entry_is_rejected(self) -> None:
+        self.mods.mkdir()
+        self._write_jarjar_outer(self.mods / "oversized.jar", b"x" * (MAX_ARCHIVE_ENTRY_BYTES + 1))
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("exceeds its 67108864-byte limit" in item for item in report["blockers"]))
+
+    def test_repeated_embedded_archive_hash_is_rejected(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+        nested_bytes = nested.getvalue()
+        path = self.mods / "repeat.jar"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            declarations = []
+            for name in ("a.jar", "b.jar"):
+                declarations.append({
+                    "identifier":{"group":"g","artifact":name},
+                    "version":{"range":"*","artifactVersion":"1"},
+                    "path":f"META-INF/jarjar/{name}",
+                })
+                archive.writestr(f"META-INF/jarjar/{name}", nested_bytes)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": declarations}))
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("repeated or cyclic embedded archive hash" in item for item in report["blockers"]))
 
     def test_complete_inventory_records_versions_ranges_and_hashes(self) -> None:
         jar = self.mods / "create-6.0.8.jar"
