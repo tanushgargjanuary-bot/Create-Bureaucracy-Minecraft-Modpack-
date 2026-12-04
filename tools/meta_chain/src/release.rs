@@ -205,15 +205,13 @@ fn is_safe_modrinth_jar_filename(filename: &str) -> bool {
         || filename.ends_with('.')
         || filename.ends_with(' ')
         || !filename.to_ascii_lowercase().ends_with(".jar")
-        || filename
-            .chars()
-            .any(|character| {
-                character.is_control()
-                    || matches!(
-                        character,
-                        '/' | '\\' | ':' | '<' | '>' | '"' | '|' | '?' | '*'
-                    )
-            })
+        || filename.chars().any(|character| {
+            character.is_control()
+                || matches!(
+                    character,
+                    '/' | '\\' | ':' | '<' | '>' | '"' | '|' | '?' | '*'
+                )
+        })
     {
         return false;
     }
@@ -543,7 +541,9 @@ mod tests {
                 "unsafe remote filename was accepted: {name:?}"
             );
         }
-        assert!(is_safe_modrinth_jar_filename("create-6.0.8-forge-1.20.1.jar"));
+        assert!(is_safe_modrinth_jar_filename(
+            "create-6.0.8-forge-1.20.1.jar"
+        ));
         assert!(is_safe_modrinth_jar_filename("mod with spaces.jar"));
     }
 
@@ -620,7 +620,10 @@ mod tests {
         fs::create_dir_all(&root).unwrap();
         let result = stage_modrinth_mods_with_index(&mods, &root.join("overrides"), &resolved);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("duplicate Modrinth output filename"));
+        assert!(result
+            .unwrap_err()
+            .to_string()
+            .contains("duplicate Modrinth output filename"));
         let _ = fs::remove_dir_all(root);
     }
 
