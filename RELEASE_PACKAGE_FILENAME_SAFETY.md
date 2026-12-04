@@ -22,9 +22,10 @@ The Meta-Chain unit tests cover:
 2. Rejecting a traversal filename before a file can be copied outside the mods override directory.
 3. Rejecting case-insensitive duplicate remote filenames.
 4. Preserving the local fallback path for a mod whose SHA-512 is not present in the Modrinth response.
-5. Restoring the previously active package directory when staged-package activation fails.
-6. Replacing an existing package successfully and removing the temporary previous-package directory.
-7. Refusing to follow symlinks during release-tree copying (Unix-only test; Windows path-name rules are covered by the portable filename predicate).
+5. Rejecting an unsafe local-fallback filename even when the mod is not found by the Modrinth hash lookup.
+6. Restoring the previously active package directory when staged-package activation fails.
+7. Replacing an existing package successfully and removing the temporary previous-package directory.
+8. Refusing to follow symlinks during release-tree copying (Unix-only test; Windows path-name rules are covered by the portable filename predicate).
 
 The Modrinth API response is supplied as an in-memory test fixture; no external network request is made by these tests.
 
