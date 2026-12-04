@@ -1,10 +1,6 @@
 name: Full Static Audit
 
 on:
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
-
   push:
     branches: [main]
     paths:
@@ -77,6 +73,10 @@ concurrency:
       - "taplo.toml"
       - ".github/workflows/audit.yml"
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
