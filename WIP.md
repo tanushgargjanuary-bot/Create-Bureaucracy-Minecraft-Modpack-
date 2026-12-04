@@ -293,8 +293,8 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 - [x] Add reversible Nvidium GPU guard filename state, SNBT ordered-bracket audit, and a LevelEvents.tick policy audit across every gameplay script; no entity_sweeper.js exception.
 - [x] Add javaw.exe detection and clipboard /reload helper.
 - [x] Document Quick Local Sync (No Git Clone), auto-discovery, -Force, -Rollback, token handling, and protected directories in README.
-- [ ] Run the script under Windows PowerShell 5.1; test saved path, each launcher root, ambiguous picker, public/private GitHub access, same-SHA fast path, and -Force.
-- [ ] Test successful deployment, injected copy failure auto-rollback, manual -Rollback without network, three-snapshot pruning, and absent-before-sync directories.
+- [ ] Complete Smart Sync Windows PowerShell 5.1 acceptance. CI now tests saved instance path, all five launcher-root paths, same-SHA fast path and `-Force`; ambiguous FolderBrowserDialog selection and real public/private GitHub authentication/access still need dedicated interactive/credentialed validation.
+- [x] Test successful deployment, injected copy failure auto-rollback, manual -Rollback without network, three-snapshot pruning, and absent-before-sync directories. Seven deterministic Windows PowerShell 5.1 scenarios pass in Windows Tooling Tests CI.
 - [x] Add explicit restore/rollback coverage for active and pre-disabled Nvidium filenames. `Restore-NvidiumFilenames` reconciles snapshot names without overwriting collisions; Windows PowerShell 5.1 CI passes five isolated snapshot rollback scenarios.
 - [ ] Complete Full Static Audit for offline-validator fixtures covering malformed/mismatched SNBT brackets, comment/string false positives, whitespace-separated unauthorized tick hooks, executable template interpolation, and the forbidden `entity_sweeper.js` filename. Fixture code is present; the latest Full Static Audit is still running.
 
