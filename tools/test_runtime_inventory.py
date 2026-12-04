@@ -132,7 +132,7 @@ class RuntimeInventoryTests(unittest.TestCase):
             'version = "6.0.8"',
             'version = "__FILE_JAR_VERSION_PLACEHOLDER__"',
         ).replace("__FILE_JAR_VERSION_PLACEHOLDER__", "$" + "{file.jarVersion}")
-        write_jar(self.mods / "create.jar", unresolved)
+        write_jar(self.mods / "create.jar", unresolved, manifest="Manifest-Version: 1.0\n\n")
 
         report = collect_report(self.mods, self.log)
 
@@ -214,7 +214,7 @@ displayName = "Duplicate"
         self.assertEqual(report["status"], "blocked")
         self.assertTrue(any("symbolic-link JAR refused" in item for item in report["blockers"]))
 
-    def test_inspect_jar_preserves_manifest_version_without_guessing(self) -> None:
+    def test_inspect_jar_resolves_forge_manifest_version_placeholder(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             jar = Path(directory) / "create.jar"
             mods_toml = CREATE_MODS_TOML.replace(
@@ -230,9 +230,11 @@ displayName = "Duplicate"
             inspected = inspect_jar(jar)
 
         mod = inspected["mods"][0]
-        self.assertEqual(mod["version"], "$" + "{file.jarVersion}")
+        self.assertEqual(mod["version"], "6.0.8-build42")
+        self.assertEqual(mod["mods_toml_version"], "$" + "{file.jarVersion}")
         self.assertEqual(mod["manifest_implementation_version"], "6.0.8-build42")
-        self.assertFalse(mod["version_resolved"])
+        self.assertEqual(mod["version_source"], "META-INF/MANIFEST.MF:Implementation-Version")
+        self.assertTrue(mod["version_resolved"])
 
 
 if __name__ == "__main__":
