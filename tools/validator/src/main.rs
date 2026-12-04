@@ -673,7 +673,7 @@ mod tests {
     fn javascript_tick_hooks_with_whitespace_and_comments_are_rejected() {
         let server_scripts = Path::new("kubejs/server_scripts");
         let path = server_scripts.join("bad_tick.js");
-        let source = "LevelEvents /* separated */ .\\n tick (event => event);";
+        let source = "LevelEvents /* separated */ .\n tick (event => event);";
         let mut stats = Stats::default();
 
         validate_javascript_file(&path, source, server_scripts, &mut stats);
