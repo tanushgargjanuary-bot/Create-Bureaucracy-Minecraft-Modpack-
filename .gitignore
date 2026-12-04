@@ -1,0 +1,12 @@
+# Rust compiler output from offline tooling and CI runs
+**/target/
+
+# Meta-Chain disposable intermediate previews (review workflow copies these separately)
+/build/meta_chain/
+
+# Local release staging output
+/dist/
+
+# Per-user Windows sync state and rollback snapshots
+.bureaucracy_sync_state.json
+.bureaucracy_rollback/
