@@ -140,3 +140,21 @@ The new static Meta-Chain contract checks all four X/Z anchors, the one dynamic 
 ### Latest CI qualification
 
 The FTB Chunks static-contract and documentation change passed the Meta-Chain formatting, Cargo check, Clippy, unit-test and read-only audit stages on its first CI run. The same Full Static Audit then reached offline-validator unit tests and caught an invalid Rust format string in a test message (literal closing brace); this was corrected in commit 9e628c81. The new commit's Full Static Audit, Meta-Chain QA, Windows tooling, native build, disposable generation and security jobs must be checked before treating the current head as green.
+
+
+## 9. Chapter 7 train wake/sleep state model — design-level verification only
+
+A test-only reference model was added at `tools/meta_chain/src/train_wake_sleep.rs` and included from `tools/meta_chain/src/main.rs` under `#[cfg(test)]`. It does not ship into runtime and does not call KubeJS, Create, FTB Chunks, or Minecraft APIs.
+
+The model has nine deterministic tests:
+- production stops at 95%;
+- inbound/reserved/occupied train interlocks prevent sleep;
+- a full outpost sleeps only after schedule/relay/transfer conditions are safe;
+- a pre-arrival wake enables loading but does not authorize approach;
+- loaded-chunk and station-ready confirmation are both required before train approach;
+- unknown schedule or missing relay feedback forces a loaded, production-stopped fail-safe state;
+- restart only happens at 75% or below after the train clears;
+- restart is blocked if loaded/station-ready confirmation has disappeared; and
+- unavailable production I/O keeps the system stopped.
+
+The existing Chapter 7 design doc now describes this model and explicitly limits what it proves. The tests validate abstract state transitions only. They do **not** prototype a physical Redstone Link/relay controller, prove an actual chunk loader can be controlled from a separate loaded chunk, verify Create train schedule signals, measure wake latency, or establish MSPT savings. WIP tasks 234/255 remain open for physical circuit build, two-train contention, loaded/unloaded boundary tests and real-server benchmarks.
