@@ -107,6 +107,32 @@ class RuntimeInventoryTests(unittest.TestCase):
         self.assertEqual(runtime["forge_version"], "47.3.0")
         self.assertEqual(runtime["minecraft_version"], "1.20.1")
 
+    def test_unresolved_loader_version_placeholder_blocks_inventory(self) -> None:
+        self.mods.mkdir()
+        unresolved = CREATE_MODS_TOML.replace(
+            'loaderVersion = "[47,)"',
+            'loaderVersion = "__LOADER_RANGE_PLACEHOLDER__"',
+        ).replace("__LOADER_RANGE_PLACEHOLDER__", "$" + "{forge_version_range}")
+        write_jar(self.mods / "create.jar", unresolved)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("unresolved loaderVersion placeholder" in item for item in report["blockers"]))
+
+    def test_unresolved_dependency_range_placeholder_blocks_inventory(self) -> None:
+        self.mods.mkdir()
+        unresolved = CREATE_MODS_TOML.replace(
+            'versionRange = "[1.20.1,1.20.2)"',
+            'versionRange = "__DEPENDENCY_RANGE_PLACEHOLDER__"',
+        ).replace("__DEPENDENCY_RANGE_PLACEHOLDER__", "$" + "{minecraft_version_range}")
+        write_jar(self.mods / "create.jar", unresolved)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("unresolved versionRange placeholder" in item for item in report["blockers"]))
+
     def test_wrong_minecraft_version_blocks_inventory(self) -> None:
         self.mods.mkdir()
         write_jar(self.mods / "create.jar")
