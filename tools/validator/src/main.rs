@@ -549,45 +549,7 @@ fn main() {
         stats.js_files += 1;
         match fs::read_to_string(&path) {
             Ok(content) => {
-                if path.file_name().and_then(|name| name.to_str()) == Some("entity_sweeper.js") {
-                    report_error(
-                        &mut stats,
-                        &path,
-                        "global entity/item sweeper scripts are prohibited by _RULES.md",
-                    );
-                }
-                if path.file_name().and_then(|name| name.to_str()) != Some("00_syntax_reference.js")
-                {
-                    for pattern in [
-                        "LevelEvents.tick",
-                        "PlayerEvents.tick",
-                        "ServerEvents.tick",
-                        "TickEvents",
-                    ] {
-                        if content.contains(pattern) {
-                            report_error(
-                                &mut stats,
-                                &path,
-                                format!("banned per-tick polling pattern '{pattern}' found"),
-                            );
-                        }
-                    }
-                    for pattern in [
-                        "PathNavigation",
-                        "PathfinderMob",
-                        "MoveControl",
-                        "navigation.moveTo",
-                    ] {
-                        if content.contains(pattern) {
-                            report_error(
-                                &mut stats,
-                                &path,
-                                format!("custom pathfinding NPC logic is prohibited ('{pattern}')"),
-                            );
-                        }
-                    }
-                }
-                if path.starts_with(&server_scripts) && content.contains("// TODO: AI_RESUME") {
+                if validate_javascript_file(&path, &content, &server_scripts, &mut stats) {
                     has_server_todo = true;
                 }
             }
