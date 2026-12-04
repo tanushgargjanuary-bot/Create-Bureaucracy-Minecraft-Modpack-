@@ -67,7 +67,7 @@ const CHAPTERS: [(&str, &str, &str); 9] = [
     ),
 ];
 
-fn fnv1a64(value: &str) -> u64 {
+pub(crate) fn fnv1a64(value: &str) -> u64 {
     let mut hash = 0xcbf29ce484222325u64;
     for byte in value.as_bytes() {
         hash ^= u64::from(*byte);
