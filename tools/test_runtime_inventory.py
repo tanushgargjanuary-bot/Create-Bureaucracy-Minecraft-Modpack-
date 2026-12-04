@@ -181,22 +181,24 @@ class RuntimeInventoryTests(unittest.TestCase):
 
     def test_jarjar_archive_count_limit_is_enforced(self) -> None:
         self.mods.mkdir()
-        nested = io.BytesIO()
-        with zipfile.ZipFile(nested, "w") as archive:
-            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
-            archive.writestr("assets/x.txt", "different")
-        nested_bytes = nested.getvalue()
+        nested_archives = {}
+        for name in ("one.jar", "two.jar"):
+            nested = io.BytesIO()
+            with zipfile.ZipFile(nested, "w") as nested_archive:
+                nested_archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+                nested_archive.writestr("assets/marker.txt", name)
+            nested_archives[name] = nested.getvalue()
         jar = self.mods / "too-many.jar"
         with zipfile.ZipFile(jar, "w") as archive:
             archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
             declarations = []
-            for name in ("one.jar", "two.jar"):
+            for name, nested_bytes in nested_archives.items():
                 declarations.append({
                     "identifier":{"group":"g","artifact":name},
                     "version":{"range":"*","artifactVersion":"1"},
                     "path":f"META-INF/jarjar/{name}",
                 })
-                archive.writestr(f"META-INF/jarjar/{name}", nested_bytes + name.encode())
+                archive.writestr(f"META-INF/jarjar/{name}", nested_bytes)
             archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": declarations}))
         with patch("runtime_inventory.MAX_EMBEDDED_ARCHIVES", 1):
             report = collect_report(self.mods, self.log)
