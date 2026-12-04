@@ -559,7 +559,7 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 - Verified implementation head: `e29da4ba5684640a85276d27e78def7098f890b9` (all seven PR workflows passed).
 - GitHub Actions completed successfully on that head: Full Static Audit, Meta-Chain Rust QA, Windows Tooling Tests, Build Bureaucracy Sync EXE, Native Kernel Release Build, Meta-Chain Disposable Generation Review, and Security and Code Review.
 - Release staging was not performed: the repository has no verified, non-empty installed `mods/` inventory. The release packager intentionally fails closed without one.
-- The current checklist has 278 checked / 82 unchecked items (77.2%); checked boxes count source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
+- The current checklist has 279 checked / 81 unchecked items (77.5%); checked boxes count source and documented policy completion separately from runtime acceptance. No Forge, FTB Quests Edit Mode, Schematicannon, multiplayer, or host benchmark result is inferred from CI.
 
 
 ## Review-hardening batch — 2026-12-04
@@ -585,4 +585,4 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 
 ## Runtime dependency closure — 2026-12-04
 
-- [ ] Verify side-aware Forge dependency inventory: required dependencies must exist for the selected physical side, optional missing dependencies must be reported without blocking, malformed dependency declarations must fail closed, and version ranges must be recorded without pretending to run Forge's Maven resolver. Confirm Linux and Windows CI on the final PR head.
+- [x] Implement and CI-validate side-aware Forge dependency inventory: required dependencies must exist for the selected physical side, missing optional dependencies are recorded without blocking, malformed dependency declarations and unresolved loader metadata fail closed, and Maven version ranges are preserved rather than reimplemented. The report writer uses unique atomic temp files; Forge version-token resolution is restricted to the main manifest section. Full Static Audit, Windows Tooling Tests, Semgrep, and all four CodeQL languages pass on PR #2 code head `0c03b551a871a441d075cdc926fb582d1141e045`.
