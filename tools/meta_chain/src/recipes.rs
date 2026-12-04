@@ -439,7 +439,7 @@ fn build_lut_from_manifest(repo_root: &Path) -> ToolResult<String> {
     output.push_str("function getO1Recipe(idA, idB = 0, idC = 0) {\n");
     output.push_str("  if (!Number.isInteger(idA) || idA < 1 || idA > 1023 || ");
     output.push_str("!Number.isInteger(idB) || idB < 0 || idB > 1023 || ");
-    output.push_str("!Number.isInteger(idC) || idC < 0 || idC > 1023) return 0;\\n");
+    output.push_str("!Number.isInteger(idC) || idC < 0 || idC > 1023) return 0;\n");
     output.push_str("  const key = (idA << 20) | (idB << 10) | idC;\n");
     output.push_str("  let slot = (key >>> 0) % LUT_KEYS.length;\n");
     output.push_str("  for (let probes = 0; probes < LUT_KEYS.length; probes++) {\n");
@@ -520,7 +520,7 @@ fn build_lut() -> ToolResult<String> {
     output.push_str("function getO1Recipe(idA, idB, idC = 0) {\n");
     output.push_str("  if (!Number.isInteger(idA) || idA < 1 || idA > 1023 || ");
     output.push_str("!Number.isInteger(idB) || idB < 0 || idB > 1023 || ");
-    output.push_str("!Number.isInteger(idC) || idC < 0 || idC > 1023) return 0;\\n");
+    output.push_str("!Number.isInteger(idC) || idC < 0 || idC > 1023) return 0;\n");
     output.push_str("  const key = (idA << 20) | (idB << 10) | idC;\n");
     output.push_str("  let slot = (key >>> 0) % LUT_KEYS.length;\n");
     output.push_str("  for (let probes = 0; probes < LUT_KEYS.length; probes++) {\n");
@@ -653,6 +653,8 @@ mod tests {
         assert!(generated.contains("idA < 1 || idA > 1023"));
         assert!(generated.contains("idB < 0 || idB > 1023"));
         assert!(generated.contains("idC < 0 || idC > 1023"));
+        assert!(generated.contains("return 0;\\n  const key =") == false);
+        assert!(generated.contains("return 0;\n  const key ="));
     }
 
     #[test]
