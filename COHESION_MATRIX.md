@@ -1,12 +1,12 @@
 # Repository Cohesion Matrix
 
 **Default branch:** `main`  
-**Latest audited implementation baseline:** `9ce25967e9c4238f95c3c6c330dbdc7ffac0613b` (2026-12-04); subsequent commits in this audit pass update status documentation only.  
+**Current main implementation baseline:** `fe20210a251cd0cdfbe2518c3ae48a0af25fef96` (2026-12-04; bounded recursive Jar-in-Jar inventory merged in PR #4).  
 **Previous cohesion branch:** `cohesion/full-repository-audit`, merged in PR #1.  
-**Purpose:** current status and canonical ownership. This matrix separates source implementation from runtime acceptance.  
-**Previous main snapshot:** `ed52356092d790f651e5afdc500d89e6fb8ea05f` (PR #1 merge). Its four post-merge workflows passed. The seven-workflow PR matrix passed on pre-merge head `e29da4ba5684640a85276d27e78def7098f890b9`; these are historical results.  
-**Current main validation:** Full Static Audit run `47322417037` and Security and Code Review run `47322417234` passed on `9ce2596`. Windows Tooling Tests run `47320149240` passed on final PR #2 head `900d6a2` before merge.  
-**PR #2:** `Add fail-closed Forge runtime evidence pipeline` was squash-merged at `d162af5386e91fd33527f0e44f23b4e5c0880eda`. The final PR head `900d6a2` passed all three PR workflows; post-merge Full Static Audit and Security checks also passed on `main`.
+**Purpose:** current cross-system status and canonical ownership. Source implementation, static validation and runtime acceptance are tracked separately.  
+**Latest PR #4 validation:** all eight reported checks passed on head `b695e2ce8ff7c238ee5922e5c86b4ef7744caead`: Full Static Audit, Windows Tooling Tests, CodeQL aggregate/Rust/Python/Actions/JavaScript-TypeScript, and Semgrep. Windows tooling included 47 Python tests. These are static/tooling checks, not Minecraft runtime acceptance.  
+**PR #4:** `Add bounded recursive Forge Jar-in-Jar inventory`, squash-merged to `main` as `fe20210a251cd0cdfbe2518c3ae48a0af25fef96`.  
+**Checklist snapshot:** 275 checked / 80 unchecked / 355 total (77.5%); checklist completion is not runtime or release completion. See [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md) for the next-agent starting point.
 ## Status definitions
 
 - **Implemented + statically verified:** deterministic source-level checks cover it and pass.
