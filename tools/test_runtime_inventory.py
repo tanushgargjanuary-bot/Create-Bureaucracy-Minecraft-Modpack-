@@ -10,6 +10,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 from runtime_inventory import (
+    MAX_ARCHIVE_ENTRY_BYTES,
     InventoryError,
     collect_report,
     inspect_jar,
@@ -78,6 +79,234 @@ class RuntimeInventoryTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.temporary.cleanup()
 
+
+    def _write_jarjar_outer(self, path: Path, nested_bytes: bytes, nested_path: str = "META-INF/jarjar/library.jar") -> None:
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": [{
+                "identifier": {"group": "org.example", "artifact": "embedded-lib"},
+                "version": {"range": "[1.0,2.0)", "artifactVersion": "1.5.0"},
+                "path": nested_path,
+            }]}))
+            archive.writestr(nested_path, nested_bytes)
+
+    def test_nested_jarjar_mod_metadata_is_inventoried(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            embedded_toml = CREATE_MODS_TOML.replace('modId = "create"', 'modId = "embedded_lib"')
+            embedded_toml = embedded_toml.replace('version = "6.0.8"', 'version = "1.5.0"')
+            archive.writestr("META-INF/mods.toml", embedded_toml)
+        self._write_jarjar_outer(self.mods / "outer.jar", nested.getvalue())
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["inventory"]["embedded_jar_count"], 1)
+        self.assertEqual({item["mod_id"] for item in report["inventory"]["mods"]}, {"create"})
+        self.assertEqual(
+            {item["mod_id"] for item in report["inventory"]["embedded_mod_candidates"]},
+            {"embedded_lib"},
+        )
+        self.assertEqual(report["inventory"]["embedded_jars"][0]["jarjar"]["artifact"], "embedded-lib")
+
+    def test_nested_library_without_mods_toml_is_valid(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/services/example.Service", "example.Impl")
+        self._write_jarjar_outer(self.mods / "outer.jar", nested.getvalue())
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["inventory"]["embedded_jars"][0]["mod_ids"], [])
+
+    def test_jarjar_traversal_path_is_rejected(self) -> None:
+        self.mods.mkdir()
+        self._write_jarjar_outer(self.mods / "outer.jar", b"not a jar", "../outside.jar")
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("traversal components" in item for item in report["blockers"]))
+
+    def test_duplicate_zip_entries_for_jarjar_path_are_rejected(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+        path = self.mods / "duplicate.jar"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": [{
+                "identifier": {"group":"g","artifact":"a"},
+                "version": {"range":"*","artifactVersion":"1"},
+                "path":"META-INF/jarjar/lib.jar"}]}))
+            archive.writestr("META-INF/jarjar/lib.jar", nested.getvalue())
+            archive.writestr("META-INF/jarjar/lib.jar", nested.getvalue())
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("resolves to 2 ZIP entries" in item for item in report["blockers"]))
+
+    def test_malformed_jarjar_metadata_is_rejected(self) -> None:
+        self.mods.mkdir()
+        path = self.mods / "malformed.jar"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            archive.writestr("META-INF/jarjar/metadata.json", "{invalid")
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("malformed Jar-in-Jar metadata" in item for item in report["blockers"]))
+
+    def test_oversized_embedded_archive_entry_is_rejected(self) -> None:
+        self.mods.mkdir()
+        self._write_jarjar_outer(self.mods / "oversized.jar", b"x" * (MAX_ARCHIVE_ENTRY_BYTES + 1))
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("exceeds its 67108864-byte limit" in item for item in report["blockers"]))
+
+    def test_repeated_embedded_archive_hash_is_rejected(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+        nested_bytes = nested.getvalue()
+        path = self.mods / "repeat.jar"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            declarations = []
+            for name in ("a.jar", "b.jar"):
+                declarations.append({
+                    "identifier":{"group":"g","artifact":name},
+                    "version":{"range":"*","artifactVersion":"1"},
+                    "path":f"META-INF/jarjar/{name}",
+                })
+                archive.writestr(f"META-INF/jarjar/{name}", nested_bytes)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": declarations}))
+        report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("repeated or cyclic embedded archive hash" in item for item in report["blockers"]))
+
+
+    def test_jarjar_archive_count_limit_is_enforced(self) -> None:
+        self.mods.mkdir()
+        nested_archives = {}
+        for name in ("one.jar", "two.jar"):
+            nested = io.BytesIO()
+            with zipfile.ZipFile(nested, "w") as nested_archive:
+                nested_archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+                nested_archive.writestr("assets/marker.txt", name)
+            nested_archives[name] = nested.getvalue()
+        jar = self.mods / "too-many.jar"
+        with zipfile.ZipFile(jar, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            declarations = []
+            for name, nested_bytes in nested_archives.items():
+                declarations.append({
+                    "identifier":{"group":"g","artifact":name},
+                    "version":{"range":"*","artifactVersion":"1"},
+                    "path":f"META-INF/jarjar/{name}",
+                })
+                archive.writestr(f"META-INF/jarjar/{name}", nested_bytes)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": declarations}))
+        with patch("runtime_inventory.MAX_EMBEDDED_ARCHIVES", 1):
+            report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("embedded archive count exceeds limit 1" in item for item in report["blockers"]))
+
+    def test_jarjar_depth_limit_is_enforced(self) -> None:
+        self.mods.mkdir()
+        grandchild = io.BytesIO()
+        with zipfile.ZipFile(grandchild, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+        child = io.BytesIO()
+        with zipfile.ZipFile(child, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": [{
+                "identifier":{"group":"g","artifact":"grandchild"},
+                "version":{"range":"*","artifactVersion":"1"},
+                "path":"META-INF/jarjar/grandchild.jar"}]}))
+            archive.writestr("META-INF/jarjar/grandchild.jar", grandchild.getvalue())
+        self._write_jarjar_outer(self.mods / "deep.jar", child.getvalue())
+        with patch("runtime_inventory.MAX_JARJAR_DEPTH", 1):
+            report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("nesting exceeds depth limit 1" in item for item in report["blockers"]))
+
+    def test_total_decompressed_byte_budget_is_enforced(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+        self._write_jarjar_outer(self.mods / "expanded.jar", nested.getvalue())
+        with patch("runtime_inventory.MAX_TOTAL_DECOMPRESSED_BYTES", 256):
+            report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("archive expansion exceeds" in item for item in report["blockers"]))
+
+    def test_jarjar_metadata_byte_limit_is_enforced(self) -> None:
+        self.mods.mkdir()
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            archive.writestr("META-INF/mods.toml", CREATE_MODS_TOML)
+        self._write_jarjar_outer(self.mods / "large-metadata.jar", nested.getvalue())
+        with patch("runtime_inventory.MAX_JARJAR_METADATA_BYTES", 32):
+            report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("Jar-in-Jar metadata exceeds its 32-byte limit" in item for item in report["blockers"]))
+
+
+    def test_embedded_archive_cap_does_not_limit_top_level_mod_count(self) -> None:
+        self.mods.mkdir()
+        minimal = """\
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "mod_one"
+version = "1.0"
+"""
+        write_jar(self.mods / "one.jar", minimal)
+        write_jar(self.mods / "two.jar", minimal.replace("mod_one", "mod_two"))
+        with patch("runtime_inventory.MAX_EMBEDDED_ARCHIVES", 1):
+            report = collect_report(self.mods, self.log)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["inventory"]["jar_count"], 2)
+        self.assertEqual(report["inventory"]["embedded_jar_count"], 0)
+
+
+    def test_embedded_mod_candidate_is_not_misreported_as_confirmed_loaded(self) -> None:
+        self.mods.mkdir()
+        parent_toml = CREATE_MODS_TOML + """
+[[dependencies.create]]
+modId = "embedded_lib"
+mandatory = true
+versionRange = "[1.0,2.0)"
+ordering = "NONE"
+side = "BOTH"
+"""
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as archive:
+            embedded_toml = CREATE_MODS_TOML.replace('modId = "create"', 'modId = "embedded_lib"')
+            embedded_toml = embedded_toml.replace('version = "6.0.8"', 'version = "1.5.0"')
+            archive.writestr("META-INF/mods.toml", embedded_toml)
+        outer = self.mods / "outer.jar"
+        with zipfile.ZipFile(outer, "w") as archive:
+            archive.writestr("META-INF/mods.toml", parent_toml)
+            archive.writestr("META-INF/jarjar/metadata.json", json.dumps({"jars": [{
+                "identifier":{"group":"org.example","artifact":"embedded-lib"},
+                "version":{"range":"[1.0,2.0)","artifactVersion":"1.5.0"},
+                "path":"META-INF/jarjar/library.jar"}]}))
+            archive.writestr("META-INF/jarjar/library.jar", nested.getvalue())
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "complete")
+        dependency = next(
+            item for item in report["inventory"]["dependencies"]
+            if item["dependency_mod_id"] == "embedded_lib"
+        )
+        self.assertFalse(dependency["present"])
+        self.assertTrue(dependency["embedded_candidate_present"])
+        self.assertEqual(dependency["presence_assessment"], "candidate_only_unresolved")
+        self.assertEqual(report["inventory"]["missing_mandatory_dependencies"], [])
+
     def test_complete_inventory_records_versions_ranges_and_hashes(self) -> None:
         jar = self.mods / "create-6.0.8.jar"
         write_jar(jar)
@@ -85,6 +314,7 @@ class RuntimeInventoryTests(unittest.TestCase):
         report = collect_report(self.mods, self.log)
 
         self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["schema_version"], 2)
         self.assertEqual(report["runtime"]["minecraft_version"], "1.20.1")
         self.assertEqual(report["runtime"]["forge_version"], "47.3.0")
         self.assertEqual(report["inventory"]["jar_count"], 1)
@@ -104,12 +334,13 @@ class RuntimeInventoryTests(unittest.TestCase):
         self.assertEqual(
             report["inventory"]["dependency_assessment"],
             {
-                "scope": "direct_top_level_mods_toml_only",
-                "jarjar_inspection": "not_implemented",
+                "scope": "top_level_mods_toml_presence_only",
+                "jarjar_inspection": "recursive_bounded",
+                "jarjar_selection": "not_evaluated",
                 "version_range_semantics": "not_evaluated",
             },
         )
-        self.assertIn("Jar-in-Jar archives and transitive dependencies are not inspected", report["evidence_scope"])
+        self.assertIn("Only declared nested archives are inspected", report["evidence_scope"])
 
     def test_missing_mandatory_dependency_blocks_inventory(self) -> None:
         self.mods.mkdir()
