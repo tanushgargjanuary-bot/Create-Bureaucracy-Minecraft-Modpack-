@@ -197,7 +197,7 @@
     id: "941C614078AA7E94"
     shape: "rsquare"
     x: 297.5d
-    y: 0d
+    y: -0.875d
     tasks: [
       {
         id: "C20F19A13F1067DC"
@@ -244,7 +244,7 @@
     id: "9418D54078A75AD9"
     shape: "rsquare"
     x: 300d
-    y: 0d
+    y: 0.875d
     tasks: [
       {
         id: "6077BF543A27A3B3"
