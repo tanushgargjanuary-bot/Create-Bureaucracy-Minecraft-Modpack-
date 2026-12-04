@@ -308,7 +308,7 @@ Read the owner-controlled `tanushgargjanuary-bot/Agent-Universal-Devkit` reposit
 
 ## Dependency evidence boundary
 
-The runtime collector enumerates direct/top-level JARs only. Forge also supports nested Jar-in-Jar archives described by `META-INF/jarjar/metadata.json`; these are not recursively inspected, so the collector does not certify full loader-resolved or transitive dependency closure. It preserves dependency version ranges and explicitly marks them unevaluated. A `complete` report is limited to the direct-JAR inventory and visible direct dependency declarations. Two follow-ups remain open: bounded Jar-in-Jar inspection and range evaluation against Forge's actual resolver or captured loader-resolved data.
+**Superseded by PR #4:** the collector now recursively inspects explicitly declared Jar-in-Jar archives under bounded limits and records embedded mod metadata as unresolved candidates. It still does not certify Forge's selected nested archive set, full transitive dependency closure, or version compatibility. Dependency ranges remain unevaluated. The remaining follow-up is to capture actual Forge resolver selections and validate range behavior against Forge-grounded runtime evidence.
 
 The latest implementation code head is `f4256c93283fe0253a13b063b33c96e6091972d0`. Full Static Audit (`47319475197`), Windows Tooling Tests (`47319475225`), and Security and Code Review (`47319475237`) all passed on that code head. The JSON report carries explicit machine-readable dependency-assessment limits. Documentation/status synchronization is the only remaining PR delta and will receive its own final-head CI run before merge.
 
