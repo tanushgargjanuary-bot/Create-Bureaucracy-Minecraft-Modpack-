@@ -253,7 +253,7 @@ This file contains the project backlog and implementation history. Checked boxes
 - [ ] Benchmark MSPT, 1% low FPS, GC maximum pause, and dedicated VRAM against the documented workload rubric.
 
 ## Chapter 7 — The Metropolis
-- [ ] Prototype multi-train gridlock management and scheduled chunk-loading. Initial train-triggered wake/sleep design is documented in `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md`; circuit prototyping, loaded relay commissioning and two-train contention remain open.
+- [ ] Prototype multi-train gridlock management and scheduled chunk-loading. `tools/meta_chain/src/train_wake_sleep.rs` now includes a test-only exclusive single-track reservation: a second train cannot acquire an occupied block and a non-owner cannot release it. This is not yet a multi-block route graph, deadlock detector, FIFO dispatcher, or Create runtime integration; physical relay/circuit commissioning and two-train Forge contention remain open. See `CHAPTER7_TRAIN_WAKE_SLEEP_DESIGN.md`.
 
 
 ## Questbook UI & Release Packaging
