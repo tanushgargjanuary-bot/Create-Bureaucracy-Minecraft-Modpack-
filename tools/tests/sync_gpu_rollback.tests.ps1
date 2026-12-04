@@ -73,8 +73,35 @@ function New-TestSyncArchive {
     $serverScripts = Join-Path $repoRoot "kubejs\server_scripts"
     New-Item -ItemType Directory -Path $serverScripts -Force | Out-Null
     Write-TestFile -Path (Join-Path $serverScripts "sync_test.js") -Value "// no forbidden gameplay hooks"
+
+    # ZIP member names use forward slashes on every host OS. Create entries
+    # explicitly instead of relying on CreateFromDirectory's platform paths.
     $archive = Join-Path $Root "repository.zip"
-    [System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $archive)
+    $zip = $null
+    try {
+        $zip = [System.IO.Compression.ZipFile]::Open(
+            $archive,
+            [System.IO.Compression.ZipArchiveMode]::Create
+        )
+        $stagePrefix = $stage.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+        foreach ($file in (Get-ChildItem -LiteralPath $stage -File -Recurse)) {
+            $relative = $file.FullName.Substring($stagePrefix.Length)
+            $entryName = $relative.Replace([char]92, [char]47)
+            $entry = $zip.CreateEntry($entryName)
+            $inputStream = $null
+            $outputStream = $null
+            try {
+                $inputStream = [System.IO.File]::OpenRead($file.FullName)
+                $outputStream = $entry.Open()
+                $inputStream.CopyTo($outputStream)
+            } finally {
+                if ($outputStream) { $outputStream.Dispose() }
+                if ($inputStream) { $inputStream.Dispose() }
+            }
+        }
+    } finally {
+        if ($zip) { $zip.Dispose() }
+    }
     return $archive
 }
 
