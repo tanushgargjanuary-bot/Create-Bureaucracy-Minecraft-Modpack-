@@ -450,11 +450,11 @@ displayName = "Duplicate"
 
     def test_manifest_version_is_read_only_from_the_main_section(self) -> None:
         manifest = (
-            b"Manifest-Version: 1.0\\r\\n"
-            b"Implementation-Version: 6.0.8\\r\\n"
-            b"\\r\\n"
-            b"Name: nested-entry.txt\\r\\n"
-            b"Implementation-Version: 99.9\\r\\n"
+            b"Manifest-Version: 1.0\r\n"
+            b"Implementation-Version: 6.0.8\r\n"
+            b"\r\n"
+            b"Name: nested-entry.txt\r\n"
+            b"Implementation-Version: 99.9\r\n"
         )
 
         parsed = parse_manifest(manifest)
@@ -463,10 +463,10 @@ displayName = "Duplicate"
 
     def test_manifest_continuation_is_unfolded(self) -> None:
         parsed = parse_manifest(
-            b"Manifest-Version: 1.0\\r\\n"
-            b"Implementation-Version: 6.0.8-build\\r\\n"
-            b" 42\\r\\n"
-            b"\\r\\n"
+            b"Manifest-Version: 1.0\r\n"
+            b"Implementation-Version: 6.0.8-build\r\n"
+            b" 42\r\n"
+            b"\r\n"
         )
 
         self.assertEqual(parsed["implementation-version"], "6.0.8-build42")
@@ -474,10 +474,10 @@ displayName = "Duplicate"
     def test_duplicate_manifest_main_attribute_is_rejected(self) -> None:
         with self.assertRaises(InventoryError):
             parse_manifest(
-                b"Manifest-Version: 1.0\\r\\n"
-                b"Implementation-Version: 6.0.8\\r\\n"
-                b"implementation-version: 99.0\\r\\n"
-                b"\\r\\n"
+                b"Manifest-Version: 1.0\r\n"
+                b"Implementation-Version: 6.0.8\r\n"
+                b"implementation-version: 99.0\r\n"
+                b"\r\n"
             )
 
     def test_inspect_jar_resolves_forge_manifest_version_placeholder(self) -> None:
