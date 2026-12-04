@@ -22,7 +22,7 @@ from typing import Any
 TARGET_MINECRAFT = "1.20.1"
 MAX_MODS_TOML_BYTES = 1024 * 1024
 MAX_LOG_BYTES = 32 * 1024 * 1024
-MOD_ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+MOD_ID_RE = re.compile(r"^[a-z][a-z0-9_-]{1,63}$")
 UNRESOLVED_VERSION_RE = re.compile(r"\$\{[^}]+\}")
 FORGE_RUNTIME_RE = re.compile(
     r"Forge mod loading,\s*version\s+([^,\s]+),\s*for MC\s+([^,\s]+)",
@@ -144,11 +144,29 @@ def inspect_jar(path: Path) -> dict[str, Any]:
                 }
             )
 
+        raw_version = version.strip()
+        manifest_version = manifest.get("implementation-version")
+        if raw_version == "${file.jarVersion}":
+            resolved = manifest_version or ""
+            version_resolved = bool(resolved) and UNRESOLVED_VERSION_RE.search(resolved) is None
+            resolved_version = resolved if version_resolved else raw_version
+            version_source = (
+                "META-INF/MANIFEST.MF:Implementation-Version"
+                if version_resolved
+                else "unresolved_mods.toml_placeholder"
+            )
+        else:
+            version_resolved = UNRESOLVED_VERSION_RE.search(raw_version) is None
+            resolved_version = raw_version
+            version_source = "mods.toml" if version_resolved else "unresolved_mods.toml_placeholder"
+
         mod_records.append(
             {
                 "mod_id": mod_id,
-                "version": version.strip(),
-                "version_resolved": UNRESOLVED_VERSION_RE.search(version) is None,
+                "version": resolved_version,
+                "mods_toml_version": raw_version,
+                "version_resolved": version_resolved,
+                "version_source": version_source,
                 "display_name": declared.get("displayName"),
                 "description": declared.get("description"),
                 "mod_loader": document.get("modLoader"),
@@ -263,7 +281,7 @@ def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
     duplicates = [
         {"mod_id": mod_id, "jars": sorted(set(files), key=str.casefold)}
         for mod_id, files in sorted(mod_files.items())
-        if len(set(files)) > 1
+        if len(files) > 1
     ]
     for duplicate in duplicates:
         blockers.append(
@@ -304,7 +322,7 @@ def collect_report(mods_dir: Path, latest_log: Path) -> dict[str, Any]:
             "duplicate_mod_ids": duplicates,
         },
         "acceptance": {
-            "runtime_fingerprint": "complete" if not log_error else "pending",
+            "runtime_fingerprint": "collected" if not log_error else "pending",
             "gameplay": "not_assessed",
             "release_import": "not_assessed",
         },
