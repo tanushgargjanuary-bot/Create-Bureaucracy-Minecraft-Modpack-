@@ -551,6 +551,24 @@ mod tests {
     }
 
     #[test]
+    fn javascript_tick_hook_inside_template_interpolation_is_detected() {
+        let template = 0x60 as char;
+        let source = format!(
+            "const report = {template}$\\{{ServerEvents.tick(() => {{}})}}{template}; // TODO: AI_RESUME"
+        );
+        let mut stats = Stats::default();
+        let has_todo = validate_javascript_file(
+            Path::new("kubejs/server_scripts/template_hook.js"),
+            &source,
+            Path::new("kubejs/server_scripts"),
+            &mut stats,
+        );
+
+        assert_eq!(stats.errors, 1);
+        assert!(has_todo);
+    }
+
+    #[test]
     fn entity_sweeper_filename_is_rejected_even_without_tick_hook() {
         let mut stats = Stats::default();
         validate_javascript_file(
