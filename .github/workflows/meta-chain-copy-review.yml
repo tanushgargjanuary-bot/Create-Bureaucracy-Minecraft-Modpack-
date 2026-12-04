@@ -78,8 +78,12 @@ jobs:
                   mkdir -p "$review/changed-images/$(dirname "$file")"
                   cp "$file" "$review/changed-images/$file"
                 fi
+                if [[ "$file" == *.nbt && "$bytes" -le 524288 ]]; then
+                  mkdir -p "$review/changed-structures/$(dirname "$file")"
+                  cp "$file" "$review/changed-structures/$file"
+                fi
                 ;;
-              *.js|*.json|*.md|*.snbt|*.mcmeta|*.toml|*.ps1|*.properties|*.yml|*.yaml|*.txt|*.rs)
+              *.js|*.json|*.md|*.snbt|*.mcmeta|*.toml|*.ps1|*.properties|*.yml|*.yaml|*.txt|*.rs|*.lock)
                 bytes=$(wc -c < "$file" | tr -d ' ')
                 if [[ "$bytes" -le 2097152 ]]; then
                   mkdir -p "$review/changed-text/$(dirname "$file")"
@@ -111,7 +115,7 @@ jobs:
             echo "## Artifact policy"
             echo "- Text diffs and changed text files are included."
             echo "- PNG files up to 512 KiB are included for visual inspection."
-            echo "- Larger PNGs, structural NBT and other binaries are listed in binary-inventory.tsv to avoid a multi-hundred-megabyte duplicate artifact."
+            echo "- PNG and structural NBT files up to 512 KiB are included; larger binaries are listed in binary-inventory.tsv."
             echo "- The original workflow checkout remains disposable; do not apply generated output without review."
             echo
             echo "## Diff summary"
