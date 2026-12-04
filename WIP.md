@@ -311,12 +311,12 @@ Release manifest target version is now 1.0.0-rc1; this is a release-candidate la
 ## v1.0.0-rc2 — Starting Territory, Structural Templates & Modrinth Resolution
 
 - [x] Guard optional Chunky commands with `Platform.isLoaded('chunky')`; reduce pre-generation radius to 1000 blocks (~12,300 chunks), centered at 0,0.
-- [x] Automatically request +4 FTB Chunks claim capacity, +4 force-load capacity, and execute `ftbchunks admin claim_as <player> 32` on first login; per-grant persistent flags prevent repeated additive slot grants if the physical claim fails, and the overall completion flag is set only when all steps report success.
+- [x] Automatically request +4 FTB Chunks claim capacity and +4 force-load capacity on first login, then claim the starting factory as four radius-0 chunks at X/Z anchors `(8,8)`, `(24,8)`, `(8,24)`, `(24,24)`; per-grant and per-chunk persistent flags allow missing steps to retry. Legacy radius-32 claims are preserved and users are warned to inspect them manually; no existing claim is auto-deleted.
 - [x] Clarify all nine generated NBT assets as 16x16 / 32x32 Structural Layout Templates, not finished Create contraptions. Document post-print 95% stop / 75% resume Stockpile Switch configuration and Display Link pairing.
 - [x] Add SHA-1 and SHA-512 hashing, batched Modrinth SHA-512 resolution, Modrinth index file entries, and local overrides/mods fallback for JARs not found on Modrinth.
 - [x] Add `--mods-dir <path>`; default to `./mods` when present, with an optional repository-local `mods/` fallback.
 - [x] Bump release metadata to `1.0.0-rc2`; update README and sync notes.
-- [ ] Verify the exact FTB Chunks admin command syntax and confirm that `claim_as <player> 32` creates the intended 2x2 chunk footprint on the installed mod build.
+- [ ] Fresh-world runtime-test the four `ftbchunks admin claim_as <team/player-name> 0 <x> <z>` calls against the exact installed FTB Chunks/FTB Teams JARs; verify precisely chunks `(0,0)`, `(1,0)`, `(0,1)`, `(1,1)`, capacity grants, retry behavior, and the returning-player legacy-claim warning. Source-level radius-32 geometry has been corrected; game acceptance remains open.
 - [ ] Verify Chunky pre-generation completion, disk usage, and MSPT on a representative low-end host; 1000-block radius is a bounded target, not a guaranteed quick run.
 - [ ] Run the generated templates through Create's Schematicannon in Forge 1.20.1; configure/test Smart Halt thresholds, redstone clutch wiring, and Display Link/Board pairing after printing.
 - [ ] Supply verified CurseForge projectID/fileID pairs before treating `dist/curseforge/manifest.json` as upload-ready; Modrinth hashes cannot supply CurseForge identifiers.
