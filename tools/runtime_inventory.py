@@ -22,7 +22,7 @@ from typing import Any
 TARGET_MINECRAFT = "1.20.1"
 MAX_MODS_TOML_BYTES = 1024 * 1024
 MAX_LOG_BYTES = 32 * 1024 * 1024
-MOD_ID_RE = re.compile(r"^[a-z][a-z0-9_-]{1,63}$")
+MOD_ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 UNRESOLVED_VERSION_RE = re.compile(r"\$\{[^}]+\}")
 FORGE_RUNTIME_RE = re.compile(
     r"Forge mod loading,\s*version\s+([^,\s]+),\s*for MC\s+([^,\s]+)",
