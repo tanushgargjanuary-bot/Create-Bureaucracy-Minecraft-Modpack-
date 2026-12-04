@@ -204,3 +204,22 @@ The current Full Static Audit run must complete green before the offline-validat
 | ID | Severity | Finding | Correction / remaining acceptance |
 |---|---|---|---|
 | C-045 | Medium | Chapter 7 wake/sleep had a written state table but no deterministic regression coverage for 95%/75% thresholds, the loaded relay interlock, wake-before-approach, or fail-safe behavior. | Add a test-only Rust reference state model with nine unit tests. It blocks sleep for reserved/inbound/occupied trains, requires target chunks and station readiness before approach, fails safe on unknown schedule/relay feedback, and blocks restart unless storage is ≤75%, the train has cleared and loaded/station-ready confirmation remains valid. Physical Redstone/FTB Chunks prototype, wake latency, two-train contention and MSPT benchmarks remain open. |
+
+
+## Backlog batch 76–100 — structural NBT and generated-tree audit
+
+| ID | Severity | Finding | Correction / remaining acceptance |
+|---|---|---|---|
+| C-046 | High | The previous schematic audit searched decompressed NBT bytes for the `size` marker and checked dimensions only. It did not validate palette indexes, duplicate/out-of-bounds positions, or unexpected entity payloads. | Replace the byte scan with a bounded structural NBT parser: max decompressed size 16 MiB, depth 64, max collection 1,000,000, DataVersion 3465, footprint ≤32×64×32, non-empty namespaced palette, optional Properties compounds, valid state indexes, unique in-bounds coordinates, empty entity list and typed block-entity compounds. Six unit fixtures cover valid and malformed inputs. |
+| C-047 | Medium | The regular repository checkout does not track generated PNG/NBT outputs, so Full Static Audit can report zero schematic files even when the generator can create them. | Update `meta-chain-copy-review.yml` to run read-only `--audit` after `--generate` on the same disposable checkout. Its latest run parsed all nine generated templates and passed the full generated-tree audit; it never copies generated output back to the PR. |
+| C-048 | Low | One offline-validator tick-hook test fixture used a literal backslash+n instead of an actual newline, so it did not test a whitespace-separated call. | Correct the fixture to contain a real newline. Offline-validator tests and Full Static Audit now pass. |
+
+### Generated NBT audit evidence
+
+The latest disposable generation review validated all nine generated structure files. Sizes range from 16×6×16 through 32×10×32; block counts range from 269 through 1,087. All palette references and block positions are valid and unique, and all nine have zero entity and block-entity payloads. This confirms structurally parseable marker templates only. Schematicannon placement, Create machine layouts, block-entity settings, filters, redstone, fluids and stress still require Forge commissioning.
+
+The compact generated artifact also contains 25 custom 16×16 RGBA icons, 14 balanced minified SNBT preview files (710 unique ID occurrences), and a syntactically valid generated recipe LUT. No block-model files changed. The artifact remains review-only; no generated PNG/NBT/LUT file was committed by the workflow.
+
+### CI evidence
+
+On implementation/workflow head `a54219daea07428b27e652170520aee1e8a0d744`, Full Static Audit, Meta-Chain Rust QA, disposable generation plus generated-tree audit, Windows PowerShell 5.1 tooling tests, Smart Sync EXE build, Linux/Windows x64 native-kernel release builds, Semgrep and CodeQL (Rust, JavaScript/TypeScript and Actions) passed. Forge runtime acceptance remains separate.
