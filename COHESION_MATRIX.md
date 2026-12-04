@@ -2,7 +2,8 @@
 
 **Current branch:** `cohesion/full-repository-audit`  
 **Baseline:** `main` at `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
-**Purpose:** current status and canonical ownership. This matrix separates source implementation from runtime acceptance.\n**Last implementation verification:** `582b86cc45a1de9e17ab713a03188ba362e7f27a` (2026-12-04); the follow-up WIP status commit is documentation-only.
+**Purpose:** current status and canonical ownership. This matrix separates source implementation from runtime acceptance.
+**Last implementation verification:** `582b86cc45a1de9e17ab713a03188ba362e7f27a` (2026-12-04); the follow-up WIP status commit is documentation-only.
 
 ## Status definitions
 
