@@ -12,7 +12,7 @@ const RELEASE_DIRS: [&str; 4] = ["config", "kubejs", "resourcepacks", "schematic
 const PACK_VERSION: &str = "1.0.0-rc2";
 
 #[derive(Clone)]
-struct LocalMod {
+pub(crate) struct LocalMod {
     filename: String,
     sha1: String,
     sha512: String,
@@ -99,7 +99,7 @@ fn hash_file(path: &Path) -> ToolResult<LocalMod> {
     })
 }
 
-fn require_installed_mods(mods_dir: Option<&Path>) -> ToolResult<Vec<LocalMod>> {
+pub(crate) fn require_installed_mods(mods_dir: Option<&Path>) -> ToolResult<Vec<LocalMod>> {
     let directory = mods_dir.ok_or_else(|| {
         std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
@@ -296,8 +296,7 @@ fn stage_modrinth_mods_with_index(
     Ok(index_files)
 }
 
-pub fn run(repo_root: &Path, mods_dir: Option<&Path>) -> ToolResult<PathBuf> {
-    let mods = require_installed_mods(mods_dir)?;
+pub(crate) fn run_with_mods(repo_root: &Path, mods: Vec<LocalMod>) -> ToolResult<PathBuf> {
     println!(
         "[Release] Found {} local mod JAR(s) for Modrinth resolution.",
         mods.len()
