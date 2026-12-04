@@ -1,9 +1,11 @@
-# Repository Cohesion Matrix
+| Runtime environment evidence | `tools/runtime_inventory.py`, `tools/test_runtime_inventory.py`, `RUNTIME_EVIDENCE_PIPELINE.md` | Local launcher instance; JSON evidence report | Partially implemented on follow-up branch: read-only collector fingerprints Forge/Minecraft startup version and installed JAR IDs/versions/SHA-256/dependency ranges; it does not modify or launch Minecraft. Synthetic regression tests and CI integration are awaiting a CI run. | Pass CI, capture a real target-instance inventory, reconcile exact mod versions with config assumptions, then run separate gameplay acceptance |
+| Current status | This matrix + top of `WIP.md` | README overview | `WIP.md` records 277/359 checked (77.2%); the runtime inventory follow-up is still pending CI validation. No Forge gameplay acceptance is inferred from the passing main-branch workflows. | Update whenever a cross-cutting implementation/status changes |
 
-**Current branch:** `cohesion/full-repository-audit`  
-**Baseline:** `main` at `6e7cdff002853c47f2cd8238f6dd4c6173bb2daa`  
-**Purpose:** current status and canonical ownership. This matrix separates source implementation from runtime acceptance.
-**Last fully validated implementation head:** `e29da4ba5684640a85276d27e78def7098f890b9` (2026-12-04); all seven PR workflows passed.
+**Default branch:** `main`  
+**Status snapshot baseline:** main merge commit `ed52356092d790f651e5afdc500d89e6fb8ea05f` (2026-12-04).  
+**Previous cohesion branch:** `cohesion/full-repository-audit`, merged in PR #1.  
+**Purpose:** current status and canonical ownership. This matrix separates source implementation from runtime acceptance.  
+**Main-branch post-merge validation:** Full Static Audit run `47306058648`, Meta-Chain Rust QA run `47306058792`, sync EXE build run `47306058606`, and Security/Code Review run `47306060190` all succeeded on the snapshot baseline. The seven-workflow PR matrix passed on pre-merge head `e29da4ba5684640a85276d27e78def7098f890b9`; do not conflate these commits.
 
 ## Status definitions
 
