@@ -532,12 +532,12 @@ mod tests {
         );
 
         assert_eq!(stats.errors, 0);
-        assert!(has_todo == false);
+        assert!(!has_todo);
     }
 
     #[test]
     fn javascript_tick_hook_is_caught_after_whitespace_normalization() {
-        let source = "ServerEvents \\n    . tick(() => {}); // TODO: AI_RESUME";
+        let source = "ServerEvents \n    . tick(() => {}); // TODO: AI_RESUME";
         let mut stats = Stats::default();
         let has_todo = validate_javascript_file(
             Path::new("kubejs/server_scripts/renamed_gameplay.js"),
