@@ -96,6 +96,22 @@ Record:
 
 Run repeated idle periods and repeated inbound cycles. Report both average savings and worst-case wake/tick behavior. Do not claim zero overhead: the dispatch, relay zone, chunk-loader implementation and train network still consume resources.
 
-## 7. Acceptance boundary
+## 7. Test-only reference state machine
+
+The Meta-Chain test target now includes `tools/meta_chain/src/train_wake_sleep.rs`, a pure Rust reference model of the state table above. It is compiled only for tests and is not linked into KubeJS, Create, FTB Chunks or the production Forge runtime.
+
+Eight deterministic cases cover:
+- the 95% stop and 75% restart boundaries;
+- a reserved/inbound train or occupied transfer boundary preventing sleep;
+- sleeping only when schedule, relay feedback, station state and transfer interlocks are safe;
+- a pre-arrival wake enabling the loader but not authorizing approach;
+- loaded-chunk and station-ready confirmation before approach;
+- unknown timetable or missing relay feedback forcing a loaded, production-stopped state;
+- restart only after the train clears and storage is at or below 75%; and
+- unavailable production I/O preventing restart.
+
+This model validates the intended state transitions, not actual Redstone behavior, FTB Chunks loading latency, Create train scheduling, or server MSPT. The physical two-zone prototype remains mandatory.
+
+## 8. Acceptance boundary
 
 A schematic or static signal diagram is not proof of a working circuit. Keep the WIP acceptance item open until the two-zone layout, scheduled wake, loaded-confirmation interlock, train transfer, 95%/75% hysteresis, two-train contention and measured MSPT results pass in the installed Forge 1.20.1 pack.
