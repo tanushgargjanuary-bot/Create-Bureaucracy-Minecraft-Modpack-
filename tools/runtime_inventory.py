@@ -552,7 +552,7 @@ def collect_report(
 
     blockers = sorted(set(blockers))
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "captured_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "target": {
             "minecraft_version": TARGET_MINECRAFT,
