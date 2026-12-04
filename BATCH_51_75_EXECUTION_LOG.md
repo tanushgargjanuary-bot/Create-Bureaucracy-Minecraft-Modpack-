@@ -58,3 +58,34 @@ An unloaded target chunk cannot receive a signal through a receiver that is insi
 - Live LUT integration with a KubeJS/Create consumer remains deferred until a supported consumer contract is proven.
 - GPU/MSPT/1% low FPS/GC/VRAM profiling, expanded-mod compatibility, train wake timing, gridlock behavior, and all Minecraft quest/recipe/structure tests still require the exact target host and installed Forge 1.20.1 pack.
 - No runtime test is marked complete based only on static CI.
+
+
+## 6. Follow-up hardening and generator review
+
+The implementation was exercised against real CI outputs and the disposable artifact; this section records issues found during that verification loop.
+
+### Validator production-path integration
+The first Full Static Audit run passed Rust formatting, Meta-Chain checks, offline-validator tests, and the repository scan, but Clippy reported the new JavaScript masker and validator as dead code. The test fixtures had been added, while the production loop still retained the old inline pattern matcher. The production `main()` loop is now changed to call `validate_javascript_file`, making comment/string/template masking effective in the actual repository scan rather than only in unit tests. A fresh Full Static Audit on the latest head is running to confirm Clippy and the whole validator pipeline.
+
+### LUT emitter regression found by generated artifact review
+Manual syntax checking of the generated `generated_recipe_lut.js` revealed that the Rust emitter wrote a literal backslash-n escape at the end of the argument bounds-check line. This invalidated the generated JavaScript even though the Rust code compiled. The emitter was corrected to write an actual newline, and a unit assertion now checks the correct generated line break and rejects the malformed literal. The disposable-generation workflow now runs `node --check kubejs/server_scripts/generated_recipe_lut.js` immediately after generation.
+
+### Disposable artifact size and contents
+- Previous review artifact was roughly 380 MB because Cargo `target/` files were included in the diff inventory.
+- Added a root `.gitignore` for recursive Rust `target/`, Meta-Chain build intermediates, local `dist/`, per-user sync state and rollback snapshots.
+- The compact artifact fell to about 66 KB with no `target/` paths. The reviewed ZIP contained the generated 25-icon PNG set, Chapter 6 SNBT/localization diff, generated LUT, minified SNBT previews, and binary inventory.
+- Enlarged icon inspection showed 25 consistent 16×16 RGBA pixel-art icons. Crates, pallets, coins and badges are distinguishable; several permits/edicts share a generic document motif. This is partial visual review, not a full art-direction sign-off.
+- The capture workflow was further extended to include small structural NBT files (≤512 KiB) and Cargo `.lock` files in the compact ZIP. A fresh artifact with that updated inclusion policy is still required for structural-NBT review.
+- Manual review of the prior diff also showed the Item Vault and dependent terminal quest coordinates had been adjusted by the generator to separate dependency lines. The two positions were synchronized into checked-in Chapter 6 SNBT: Item Vault quest Y = -0.875, terminal quest Y = +0.875.
+
+## 7. Current verification snapshot
+
+- Meta-Chain Rust QA: passed formatting and unit tests on the implementation commit before the last validator production-caller refactor; the latest head has a fresh QA run in progress.
+- Windows Tooling Tests: passed all six mocked GPU-guard scenarios and five sync-snapshot/Nvidium filename rollback scenarios under Windows PowerShell 5.1.
+- Sync executable build: passed Windows PowerShell parsing, PSScriptAnalyzer and self-contained launcher build.
+- Native kernel release builds: Windows x64 PE and Linux x64 ELF architectures/exports passed on recent CI heads. This does not establish JNI or other architectures.
+- Semgrep: passed on recent heads. CodeQL JavaScript/Actions passed on recent heads; CodeQL Rust analysis remains subject to the current workflow result.
+- Disposable Meta-Chain generation: passed generator execution and the generated-LUT Node syntax check on the LUT fix head. The 66 KB compact artifact is downloadable; manual visual/structural review is partial as described above.
+- Full Static Audit: an earlier run failed Clippy because its production entry point did not call the new helper functions. The caller was corrected; a fresh full audit on commit `67fd8678` is in progress. Do not treat the audit as green until its final conclusion succeeds.
+
+The above test evidence is separate from all outstanding Forge runtime/host acceptance in §4.
