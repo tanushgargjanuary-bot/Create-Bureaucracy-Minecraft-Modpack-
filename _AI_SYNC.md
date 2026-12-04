@@ -164,3 +164,10 @@ Read `tanushgargjanuary-bot/Agent-Universal-Devkit` using its read-only cross-re
 Runtime evidence scope is now explicitly limited to direct/top-level `mods/*.jar` files. Nested Forge Jar-in-Jar metadata (`META-INF/jarjar/metadata.json`) and the fully resolved transitive dependency graph are not inspected. Maven/Forge version ranges are preserved but not evaluated. Two WIP tasks track bounded Jar-in-Jar traversal and resolver-backed dependency-range verification. A complete inventory is not gameplay acceptance or full loader dependency closure.
 
 Latest implementation code head: `f4256c93283fe0253a13b063b33c96e6091972d0`. Full Static Audit (`47319475197`), Windows Tooling Tests (`47319475225`), and Security and Code Review (`47319475237`) passed. The JSON output explicitly marks top-level dependency scope, unimplemented Jar-in-Jar inspection, and unevaluated version-range semantics. Final documentation synchronization must be revalidated before merge.
+
+
+## 2026-12-04 — Runtime evidence pipeline merged
+
+PR #2 was squash-merged into `main` at `d162af5386e91fd33527f0e44f23b4e5c0880eda`. The final PR head `900d6a2842069bae044f25ca3ff0afb6b2cb7ba2` passed Full Static Audit (`47320149131`), Windows Tooling Tests (`47320149240`), and Security/Code Review (`47320149177`). On the merge commit, Full Static Audit (`47320837685`) and Security/Code Review (`47320837748`) also passed.
+
+The evidence collector reports direct/top-level JAR scope, Jar-in-Jar inspection as not implemented, and dependency version-range semantics as not evaluated. Two backlog tasks remain for bounded nested-JAR inspection and resolver-backed version checking. Do not treat the tool as a full dependency graph resolver or as Forge gameplay acceptance.
