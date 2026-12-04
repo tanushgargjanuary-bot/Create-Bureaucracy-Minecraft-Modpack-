@@ -1,0 +1,239 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from runtime_inventory import collect_report, inspect_jar, parse_forge_runtime
+
+
+FORGE_LOG = (
+    "[main/INFO] [net.minecraftforge.fml.loading.FMLLoader/CORE]: "
+    "Forge mod loading, version 47.3.0, for MC 1.20.1, MCP 20230612.114412\n"
+)
+
+CREATE_MODS_TOML = """\
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "create"
+version = "6.0.8"
+displayName = "Create"
+
+[[dependencies.create]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.create]]
+modId = "forge"
+mandatory = true
+versionRange = "[47.3.0,)"
+ordering = "NONE"
+side = "BOTH"
+"""
+
+
+def write_jar(
+    path: Path,
+    mods_toml: str | None = CREATE_MODS_TOML,
+    manifest: str = "Manifest-Version: 1.0\nImplementation-Version: 6.0.8\n\n",
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        if mods_toml is not None:
+            archive.writestr("META-INF/mods.toml", mods_toml)
+        if manifest:
+            archive.writestr("META-INF/MANIFEST.MF", manifest)
+        archive.writestr("assets/test/marker.txt", "fixture")
+
+
+class RuntimeInventoryTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.mods = self.root / "mods"
+        self.logs = self.root / "logs"
+        self.logs.mkdir()
+        self.log = self.logs / "latest.log"
+        self.log.write_text(FORGE_LOG, encoding="utf-8")
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def test_complete_inventory_records_versions_ranges_and_hashes(self) -> None:
+        jar = self.mods / "create-6.0.8.jar"
+        write_jar(jar)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["runtime"]["minecraft_version"], "1.20.1")
+        self.assertEqual(report["runtime"]["forge_version"], "47.3.0")
+        self.assertEqual(report["inventory"]["jar_count"], 1)
+        self.assertEqual(report["inventory"]["classified_mod_count"], 1)
+        mod = report["inventory"]["mods"][0]
+        self.assertEqual(mod["mod_id"], "create")
+        self.assertEqual(mod["version"], "6.0.8")
+        self.assertEqual(len(mod["jar_sha256"]), 64)
+        self.assertEqual(
+            mod["dependencies"][0]["version_range"],
+            "[1.20.1,1.20.2)",
+        )
+        self.assertEqual(report["acceptance"]["gameplay"], "not_assessed")
+
+    def test_runtime_parser_uses_last_forge_startup_fingerprint(self) -> None:
+        earlier = "Forge mod loading, version 47.2.0, for MC 1.20.1, MCP old\n"
+        runtime = parse_forge_runtime(earlier + FORGE_LOG)
+        self.assertEqual(runtime["forge_version"], "47.3.0")
+        self.assertEqual(runtime["minecraft_version"], "1.20.1")
+
+    def test_wrong_minecraft_version_blocks_inventory(self) -> None:
+        self.mods.mkdir()
+        write_jar(self.mods / "create.jar")
+        self.log.write_text(
+            "Forge mod loading, version 47.3.0, for MC 1.20.4, MCP test\n",
+            encoding="utf-8",
+        )
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("project target is 1.20.1" in item for item in report["blockers"]))
+
+    def test_missing_forge_log_blocks_inventory(self) -> None:
+        self.mods.mkdir()
+        write_jar(self.mods / "create.jar")
+        self.log.write_text("Minecraft started\n", encoding="utf-8")
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("no recognizable Forge" in item for item in report["blockers"]))
+
+    def test_missing_or_empty_mods_directory_blocks_inventory(self) -> None:
+        missing = collect_report(self.root / "missing", self.log)
+        self.assertEqual(missing["status"], "blocked")
+        self.assertTrue(any("mods directory is missing" in item for item in missing["blockers"]))
+
+        self.mods.mkdir()
+        empty = collect_report(self.mods, self.log)
+        self.assertEqual(empty["status"], "blocked")
+        self.assertTrue(any("contains no .jar files" in item for item in empty["blockers"]))
+
+    def test_unresolved_mod_version_placeholder_blocks_inventory(self) -> None:
+        self.mods.mkdir()
+        unresolved = CREATE_MODS_TOML.replace(
+            'version = "6.0.8"',
+            'version = "__FILE_JAR_VERSION_PLACEHOLDER__"',
+        ).replace("__FILE_JAR_VERSION_PLACEHOLDER__", "$" + "{file.jarVersion}")
+        write_jar(self.mods / "create.jar", unresolved)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertFalse(report["inventory"]["mods"][0]["version_resolved"])
+        self.assertTrue(any("unresolved mods.toml placeholder" in item for item in report["blockers"]))
+
+    def test_duplicate_mod_ids_across_jars_block_inventory(self) -> None:
+        self.mods.mkdir()
+        write_jar(self.mods / "create-a.jar")
+        write_jar(self.mods / "create-b.jar")
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertEqual(
+            report["inventory"]["duplicate_mod_ids"],
+            [{"mod_id": "create", "jars": ["create-a.jar", "create-b.jar"]}],
+        )
+
+    def test_duplicate_mod_ids_inside_one_jar_are_detected(self) -> None:
+        self.mods.mkdir()
+        duplicate = CREATE_MODS_TOML + """
+[[mods]]
+modId = "create"
+version = "6.0.8"
+displayName = "Duplicate"
+"""
+        write_jar(self.mods / "bundle.jar", duplicate)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertEqual(
+            report["inventory"]["duplicate_mod_ids"],
+            [{"mod_id": "create", "jars": ["bundle.jar"]}],
+        )
+
+    def test_unclassified_jar_blocks_inventory_instead_of_being_ignored(self) -> None:
+        self.mods.mkdir()
+        write_jar(self.mods / "library.jar", mods_toml=None)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertEqual(report["inventory"]["unclassified_jars"][0]["jar"], "library.jar")
+
+    def test_malformed_mods_toml_is_reported(self) -> None:
+        self.mods.mkdir()
+        write_jar(self.mods / "broken.jar", "[mods\nmodId =")
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("cannot read Forge JAR metadata" in item for item in report["blockers"]))
+
+    def test_oversized_mods_toml_is_rejected(self) -> None:
+        self.mods.mkdir()
+        oversized = "x" * (1024 * 1024 + 1)
+        write_jar(self.mods / "large.jar", oversized)
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("exceeds 1048576 bytes" in item for item in report["blockers"]))
+
+    def test_symlinked_jar_is_not_followed(self) -> None:
+        self.mods.mkdir()
+        actual = self.root / "outside.jar"
+        write_jar(actual)
+        link = self.mods / "linked.jar"
+        try:
+            link.symlink_to(actual)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink creation is not supported on this runner")
+
+        report = collect_report(self.mods, self.log)
+
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any("symbolic-link JAR refused" in item for item in report["blockers"]))
+
+    def test_inspect_jar_preserves_manifest_version_without_guessing(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            jar = Path(directory) / "create.jar"
+            mods_toml = CREATE_MODS_TOML.replace(
+                'version = "6.0.8"',
+                'version = "__FILE_JAR_VERSION_PLACEHOLDER__"',
+            ).replace("__FILE_JAR_VERSION_PLACEHOLDER__", "$" + "{file.jarVersion}")
+            write_jar(
+                jar,
+                mods_toml,
+                manifest="Manifest-Version: 1.0\nImplementation-Version: 6.0.8-build42\n\n",
+            )
+
+            inspected = inspect_jar(jar)
+
+        mod = inspected["mods"][0]
+        self.assertEqual(mod["version"], "$" + "{file.jarVersion}")
+        self.assertEqual(mod["manifest_implementation_version"], "6.0.8-build42")
+        self.assertFalse(mod["version_resolved"])
+
+
+if __name__ == "__main__":
+    unittest.main()
