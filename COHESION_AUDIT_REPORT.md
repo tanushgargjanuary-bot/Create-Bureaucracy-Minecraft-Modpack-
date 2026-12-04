@@ -197,3 +197,10 @@ The previous Full Static Audit failure was investigated rather than ignored: the
 The Windows tooling suite now records 18 mocked/isolated scenarios: six GPU-guard cases, five Nvidium snapshot/filename rollback cases, and seven sync discovery/deployment lifecycle cases. Windows PowerShell 5.1 CI has passed these tests on recent PR heads. The interactive picker, real GitHub credentials, and player-machine EXE flow are not included in that result.
 
 The current Full Static Audit run must complete green before the offline-validator fixture WIP entry is closed. The FTB Chunks command correction is a source-level fix; it is not runtime sign-off.
+
+
+## Chapter 7 train wake/sleep verification boundary
+
+| ID | Severity | Finding | Correction / remaining acceptance |
+|---|---|---|---|
+| C-045 | Medium | Chapter 7 wake/sleep had a written state table but no deterministic regression coverage for 95%/75% thresholds, the loaded relay interlock, wake-before-approach, or fail-safe behavior. | Add a test-only Rust reference state model with nine unit tests. It blocks sleep for reserved/inbound/occupied trains, requires target chunks and station readiness before approach, fails safe on unknown schedule/relay feedback, and blocks restart unless storage is ≤75%, the train has cleared and loaded/station-ready confirmation remains valid. Physical Redstone/FTB Chunks prototype, wake latency, two-train contention and MSPT benchmarks remain open. |
