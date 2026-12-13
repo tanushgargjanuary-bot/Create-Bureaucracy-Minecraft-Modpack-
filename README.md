@@ -6,6 +6,20 @@
 >
 > **Resume procedure:** Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for a repository-wide audit. Preserve the source-of-truth hierarchy: platform/API reference → `_RULES.md` → `MASTER_SPEC_V1.md` → canonical data → implementation/generated outputs → cohesion matrix/WIP → README → historical log. Never invent APIs or silently mark runtime work complete.
 
+## Current production and distribution status — 2026-12-13
+
+**This Git repository is not yet a self-contained playable modpack download.** It contains the project's scripts, configs, canonical quest source, generated FTB Quests data, recipe manifest, structural schematic templates, and build/release tooling. The current tracked tree contains **no `mods/` directory and no mod JARs**, and it has no verified complete mod-version lockfile or CurseForge project/file ID manifest. The release packager intentionally refuses to create a distributable release without a real, non-empty installed mod JAR directory.
+
+The quest content is not an empty placeholder: `config/bureaucracy/Quests.md` contains **227 canonical quest definitions**, and generated FTB Quests chapter SNBT is present under `config/ftbquests/quests/`. However, the exact FTB Quests version, clean-world loading, quest-book opening, chapter visibility, rewards, dependencies and progression have **not** been verified in a live Forge instance. A source file existing in Git is not proof it appears in-game.
+
+Visual assets are also not release-complete. The tracked resource pack currently contains its `pack.mcmeta`, the KubeJS asset tree contains localization but no committed item texture PNGs, and FancyMenu has a text layout file that still needs validation against the installed FancyMenu version. A generator exists for custom item icons, but generated icons must be produced, included in the package and inspected in the target client. Do not assume a polished custom title screen, item art or non-vanilla presentation is already shipped.
+
+**Do not label the pack playable or production-ready** until the release contains a verified mod manifest and exact versions, all required dependencies, generated/committed assets, complete launcher manifests, and successful clean client/server import and gameplay acceptance. See [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md) for the current blockers and [`RUNTIME_EVIDENCE_PIPELINE.md`](RUNTIME_EVIDENCE_PIPELINE.md) for the inventory process.
+
+## Civic Edicts
+
+The pack implements **60-minute timed QoL Edicts** in `kubejs/server_scripts/civic_edicts.js`. Overtime, Logistics, Audit and Sovereign Edicts apply their configured timed haste, speed and/or night-vision effects. Vanilla Saturation is an instant effect; the script's 72,000-tick duration argument does not make Saturation last for 60 minutes. Item consumption and all effect behavior still require in-game verification.
+
 ## 1. Core Philosophy: The Economic Barrier
 Players can physically mine and build for decoration, but manual labor is not intended to bypass progression. KubeJS gates selected progression-critical vanilla recipes, while the complete recipe/bypass audit across installed mods and datapacks remains open. The design requires raw materials to enter Create machinery or Villager Workers production chains; not every chapter's processing chain is implemented or runtime-verified yet.
 
