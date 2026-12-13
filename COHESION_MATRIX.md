@@ -1,12 +1,12 @@
 # Repository Cohesion Matrix
 
 **Default branch:** `main`  
-**Current main implementation baseline:** `fe20210a251cd0cdfbe2518c3ae48a0af25fef96` (2026-12-04; bounded recursive Jar-in-Jar inventory merged in PR #4).  
+**Latest upstream main checked:** `25c452cec216a59c33f1526ffbed8f4f681b8dda` (2026-12-13; includes PR #5 repository standards and Dependabot PRs #6–#9).  
 **Previous cohesion branch:** `cohesion/full-repository-audit`, merged in PR #1.  
 **Purpose:** current cross-system status and canonical ownership. Source implementation, static validation and runtime acceptance are tracked separately.  
-**Latest PR #4 validation:** all eight reported checks passed on head `b695e2ce8ff7c238ee5922e5c86b4ef7744caead`: Full Static Audit, Windows Tooling Tests, CodeQL aggregate/Rust/Python/Actions/JavaScript-TypeScript, and Semgrep. Windows tooling included 47 Python tests. These are static/tooling checks, not Minecraft runtime acceptance.  
-**PR #4:** `Add bounded recursive Forge Jar-in-Jar inventory`, squash-merged to `main` as `fe20210a251cd0cdfbe2518c3ae48a0af25fef96`.  
-**Checklist snapshot:** 275 checked / 80 unchecked / 355 total (77.5%); checklist completion is not runtime or release completion. See [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md) for the next-agent starting point.
+**Latest observed main CI:** Full Static Audit run `48853807274` failed at Meta-Chain audit because README Civic Edict duration text was missing; Security and Code Review run `48853807130` had two blocking Semgrep findings; all four CodeQL language scans passed; Build Bureaucracy Sync EXE run `48853807396` passed. The earlier PR #4 checks remain historical evidence only. Static/tooling checks do not prove Minecraft runtime acceptance.  
+**Recent merged PRs:** #5 repository standards; #6–#9 GitHub Actions dependency updates; PR #4 remains the Jar-in-Jar inventory implementation.  
+**Checklist snapshot:** 275 checked / 80 unchecked / 355 total (77.5%); checklist completion is not runtime or release completion. No tracked `mods/` directory or JARs exist at the audit snapshot; no verified mod lockfile / CurseForge IDs are available. See [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md) for the next-agent starting point.
 ## Status definitions
 
 - **Implemented + statically verified:** deterministic source-level checks cover it and pass.
@@ -41,7 +41,7 @@
 | Procedural custom item textures | `tools/meta_chain/src/assets.rs` | `kubejs/assets/kubejs/textures/item/*.png` | Meta-Chain generator integration tests cover registered-item PNG creation, 16x16 output and preservation of authored textures | Run generator in the local pack build, verify KubeJS item loading and inspect each icon in the target Forge client |
 | Release packaging | `tools/meta_chain/src/release.rs`, `RELEASE_PACKAGE_FILENAME_SAFETY.md` | `dist/curseforge`, `dist/modrinth`, generic package; Modrinth basenames reject path/drive/ADS/Windows-invalid/reserved names and duplicate names | Meta-Chain QA #116 tests passed; fail-closed missing/empty mods checks remain. Eight release.rs offline tests cover remote/local filename safety, traversal, case-insensitive collisions, local fallback, atomic replacement rollback and Unix symlink refusal; two main.rs tests prove release preflight rejects missing inventory before touching repository outputs and accepts a non-empty JAR directory. | Supply verified mod inventory; run release staging and import-test packages; CurseForge IDs remain unavailable |
 | Runtime environment evidence | `tools/runtime_inventory.py`, `tools/test_runtime_inventory.py`, `tools/run_python_tests.ps1`, `RUNTIME_EVIDENCE_PIPELINE.md` | Local launcher instance; JSON evidence report | Implemented + statically verified; schema v2. Captures Forge/Minecraft fingerprint, top-level JAR SHA-256 and metadata, plus recursively bounded inspection of explicitly declared Jar-in-Jar archives. Embedded mod metadata is isolated in `embedded_mod_candidates`; it is not confirmed loaded. PR #4 head `b695e2c` passed Full Static Audit, Windows Tooling Tests (47 Python tests), CodeQL aggregate/Rust/Python/Actions/JavaScript-TypeScript, and Semgrep. | Capture real client/server inventories; capture Forge's actual JarSelector selections and evaluate dependency ranges using Forge-grounded evidence; then run separate gameplay acceptance. Jar-in-Jar selection and version-range semantics remain `not_evaluated`. |
-| Current status | This matrix + top of `WIP.md` | README overview | WIP snapshot: 275 checked / 80 unchecked (355 total; 77.5%). PR #4 merged at `fe20210`; its eight reported checks passed. Bounded Jar-in-Jar inspection is implemented; actual Forge selection, dependency range evaluation, gameplay acceptance and release import remain open. No Forge gameplay acceptance is inferred from static CI. | Update whenever a cross-cutting implementation/status changes |
+| Current status | This matrix + top of `WIP.md` | README overview | WIP snapshot: 275 checked / 80 unchecked (355 total; 77.5%). Main checked at `25c452c` includes PR #5 and Dependabot PRs #6–#9. Latest Full Static Audit failed on missing README Edict duration text; Semgrep reported two blocking findings; CodeQL scans passed. No `mods/` directory/JARs or complete verified mod lockfile; quest SNBT exists but has no live Forge acceptance. | Refresh after CI and release evidence changes |
 | Historical development log | `_AI_SYNC.md` | Contributor context | Historical record | Add dated notes; do not use old pending statements as current truth |
 
 ## Chapter and progression status
@@ -76,7 +76,7 @@
 | Optional host tuning | `tools/infrastructure/optional_extreme_tuning/` | Experimental/optional | Test only on target host; never make mandatory gameplay dependencies |
 | Windows sync engine | `tools/sync_pack.ps1`, `tools/sync_launcher/Program.cs` | PowerShell 5.1 parser + launcher build passed in #49 on the CI-validated commit; runtime validation pending | Test actual PowerShell 5.1 execution, launcher discovery, rollback and GPU integration |
 | FancyMenu | `title_screen_layout.txt` | Implemented, runtime validation pending | Validate exact FancyMenu v3 syntax and layout in client |
-| Mod lockfile | No verified installed-mod inventory | Blocked by missing evidence/environment | Populate only from actual JARs and verified project identifiers |
+| Mod lockfile / distributable mod set | No tracked `mods/` directory or JARs; no verified complete lockfile / CurseForge project/file IDs | Blocked by missing evidence/environment; repository is not a self-contained playable pack | Capture the actual intended mod set, resolve exact versions and dependencies, verify launcher identifiers and import-test both exports |
 
 ## Additional v1.0.0 implementation-prompt delta
 
