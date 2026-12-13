@@ -1,6 +1,6 @@
 # WIP — Implementation and Validation Backlog
 
-**Handoff snapshot (2026-12-13; upstream main checked at `25c452cec216a59c33f1526ffbed8f4f681b8dda`):** 275 checked / 80 unchecked / 355 total checklist items (77.5%). This is source/checklist progress only, not runtime acceptance or release readiness. PR #5 added `AGENTS.md` and repository standards; Dependabot PRs #6–#9 merged on 2026-12-11.
+**Handoff snapshot (2026-12-13; upstream main checked at `25c452cec216a59c33f1526ffbed8f4f681b8dda`):** 280 checked / 82 unchecked / 362 total checklist items (77.3%). This is source/checklist progress only, not runtime acceptance or release readiness. PR #5 added `AGENTS.md` and repository standards; Dependabot PRs #6–#9 merged on 2026-12-11.
 
 **Latest observed CI on main:** Full Static Audit run `48853807274` failed because the README omitted the implemented 60-minute Civic Edicts description. Security and Code Review run `48853807130` had two blocking Semgrep findings: both were missing cooldowns in `.github/dependabot.yml` (pip and GitHub Actions). All four CodeQL language scans passed; Build Bureaucracy Sync EXE run `48853807396` passed. The handoff-refresh branch fixes the README documentation and adds `cooldown.default-days: 7` to both Dependabot ecosystems. Verify PR CI before marking these fixes validated.
 
@@ -569,7 +569,7 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 ## Current repository audit — 2026-12-04
 
 - Audited implementation baseline on `main`: `9ce25967e9c4238f95c3c6c330dbdc7ffac0613b`; subsequent commits in this audit pass are status-documentation-only. No open pull requests were present at audit time.
-- Current checklist count: 275 checked / 80 unchecked (355 total; 77.5%), counted from this file's top-level and nested checklist lines. Checked items remain source/documentation completion only, not runtime acceptance.
+- Current checklist count: 280 checked / 82 unchecked (362 total; 77.3%), counted from this file's top-level and nested checklist lines. Checked items remain source/documentation completion only, not runtime acceptance.
 - Full Static Audit run `47322417037` and Security and Code Review run `47322417234` passed on the current main commit.
 - Highest-priority remaining work: (1) capture actual client/server mod inventories and Forge-selected Jar-in-Jar archives; (2) validate dependency range semantics using Forge-grounded evidence; (3) run clean Forge recipe reload and FTB Quests Edit Mode acceptance; (4) commission Smart Halt and schematic structures in-game; (5) execute chapter progression, worker, train, multiplayer and host-performance acceptance.
 - Hard blockers: actual launcher/JAR inventory and a Forge 1.20.1 / 47.3.0 runtime are not present in this repository context. Do not fabricate inventory, API signatures, runtime results, or release identifiers.
