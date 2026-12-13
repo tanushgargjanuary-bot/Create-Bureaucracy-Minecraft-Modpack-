@@ -1,26 +1,37 @@
 # Agent Handoff — Create: Bureaucracy
 
-**Last handoff update:** 2026-12-04  
+**Last handoff update:** 2026-12-13  
 **Default branch:** `main`  
 **Project target:** Minecraft 1.20.1 / Forge 47.3.0  
-**State:** paused by project owner; repository prepared for a new agent. This is a handoff snapshot, not a claim of runtime or release completion.
+**State:** production completion requested; repository prepared for Arena/agent execution. This is a handoff snapshot, not a claim of runtime or release completion.
 
 ## Start here
 
 Read these files in this order:
 
-1. `README.md` — human-facing project overview and supported workflows.
-2. `_RULES.md` — normative gameplay, safety, performance and architecture constraints.
-3. `00_syntax_reference.js` (under the KubeJS scripts) — immutable API/syntax reference; do not invent APIs.
-4. `MASTER_SPEC_V1.md` — implementation specification, subordinate to `_RULES.md`.
-5. `COHESION_MATRIX.md` — current cross-system ownership and status.
-6. `WIP.md` — implementation backlog and runtime acceptance checklist.
-7. `RUNTIME_EVIDENCE_PIPELINE.md` — installed mod inventory capture, schema and limitations.
-8. `COHESION_PROCESS_PROMPT.md` — required repository-wide audit/correction method.
-9. `COHESION_AUDIT_REPORT.md` — latest audit findings.
-10. `_AI_SYNC.md` — chronological history only; older entries are not current status.
+1. `AGENTS.md` — branch, testing and secret-handling rules.
+2. `README.md` — human-facing project overview and supported workflows.
+3. `_RULES.md` — normative gameplay, safety, performance and architecture constraints.
+4. `00_syntax_reference.js` (under the KubeJS scripts) — immutable API/syntax reference; do not invent APIs.
+5. `MASTER_SPEC_V1.md` — implementation specification, subordinate to `_RULES.md`.
+6. `COHESION_MATRIX.md` — current cross-system ownership and status.
+7. `WIP.md` — implementation backlog and runtime acceptance checklist.
+8. `RUNTIME_EVIDENCE_PIPELINE.md` — installed mod inventory capture, schema and limitations.
+9. `COHESION_PROCESS_PROMPT.md` — required repository-wide audit/correction method.
+10. `COHESION_AUDIT_REPORT.md` — latest audit findings.
+11. `_AI_SYNC.md` — chronological history only; older entries are not current status.
 
 If two files disagree, follow the source-of-truth hierarchy in `COHESION_PROCESS_PROMPT.md`. Do not treat a checked WIP item, generated artifact, passing static CI, or README feature description as proof of in-game behavior.
+
+## Latest repository snapshot — 2026-12-13
+
+- Upstream `main` was rechecked at `25c452cec216a59c33f1526ffbed8f4f681b8dda` before this documentation refresh.
+- PR #5 merged `AGENTS.md`, Dependabot and pre-commit standards. PRs #6–#9 merged GitHub Actions dependency updates on 2026-12-11.
+- Latest observed main push CI is **not green**: Full Static Audit run `48853807274` failed at Meta-Chain audit because README Civic Edict duration documentation was missing; Security and Code Review run `48853807130` had two blocking Semgrep findings; all four CodeQL language scans passed; Build Bureaucracy Sync EXE run `48853807396` passed. The Semgrep SARIF artifact is attached to run `48853807130`; inspect its two findings before claiming security validation is clean.
+- The repository tree contained 143 tracked paths at the audit point, no `mods/` directory, no `.jar` files and no verified complete mod lockfile / CurseForge ID manifest.
+- The canonical quest source contains 227 definitions and generated FTB Quests SNBT exists, but no clean Forge client/server, FTB Quests Edit Mode, rewards or progression acceptance is evidenced.
+- The tracked visual assets are incomplete: no committed item texture PNGs; the resource pack currently has only `pack.mcmeta`; KubeJS assets contain localization; FancyMenu has a text layout requiring runtime validation. The icon generator must be run and its output included/visually inspected.
+- WIP remains 275 checked / 80 unchecked / 355 total (77.5%). This is not a playable or release-completion percentage.
 
 ## Current repository snapshot
 
@@ -31,6 +42,7 @@ If two files disagree, follow the source-of-truth hierarchy in `COHESION_PROCESS
 - All eight reported checks on that PR head completed successfully: Full Static Audit, Windows Tooling Tests, CodeQL aggregate, CodeQL Rust, Python, Actions, JavaScript/TypeScript, and Semgrep.
 - Windows tooling workflow included 47 Python tests for the runtime inventory collector.
 - These checks validate source/tooling only. They do not validate a live Minecraft instance.
+- This repository is currently source/configuration plus tooling, not a self-contained pack: no tracked mod JARs, no complete verified mod lockfile, and no live client acceptance.
 - Documentation/status commits were applied after the PR merge. No push workflow run was associated with the latest documentation-only commit when checked; rerun the repository audit/CI before the next code change or release decision.
 - WIP checklist count at this handoff: **275 checked / 80 unchecked / 355 total (77.5%)**. This is checklist completion, not project completion or runtime acceptance.
 
