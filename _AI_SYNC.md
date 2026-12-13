@@ -1,4 +1,12 @@
-## Current snapshot — 2026-12-04
+## Current snapshot — 2026-12-13
+
+Upstream `main` was rechecked at `25c452cec216a59c33f1526ffbed8f4f681b8dda`. PR #5 added `AGENTS.md` and repo standards; Dependabot PRs #6–#9 updated Actions dependencies. Latest observed CI: Full Static Audit `48853807274` failed because README lacked the required Civic Edict duration description; Security and Code Review `48853807130` reported two blocking Semgrep findings; all four CodeQL language scans passed; Build Bureaucracy Sync EXE `48853807396` passed.
+
+This is not yet a playable distribution. The tracked tree contains no `mods/` directory or JARs, no complete verified mod-version lockfile, and no CurseForge project/file ID manifest. The release packager fails closed without a real non-empty installed mod inventory. The canonical quest source has 227 definitions and generated FTB Quests SNBT exists, but no clean Forge/FTB Quests runtime acceptance has been performed. Visual delivery is incomplete: no committed item texture PNGs, resource pack contains only `pack.mcmeta`, KubeJS assets contain localization, and FancyMenu's text layout still needs target-client validation. WIP: 275/355 checked (77.5%), a checklist-only metric.
+
+Use `AGENT_HANDOFF.md`, `README.md`, `WIP.md` and `COHESION_MATRIX.md` for current status. The dated sections below are historical snapshots, not current truth.
+
+**Historical snapshot (superseded):** ## Current snapshot — 2026-12-04
 
 Main now includes PR #4 (`fe20210a251cd0cdfbe2518c3ae48a0af25fef96`): bounded recursive Forge Jar-in-Jar inventory, schema v2, and adversarial synthetic tests. All eight reported PR checks passed on `b695e2ce8ff7c238ee5922e5c86b4ef7744caead`, including 47 Python tests. Embedded mod metadata is recorded as unresolved candidates, not confirmed loaded mods. Forge JarSelector selection, Maven dependency range semantics, actual installed mod inventory, gameplay acceptance, and release import remain open. WIP snapshot: 275/355 checked (77.5%), a checklist metric only. Use `AGENT_HANDOFF.md` for current next-agent instructions; use `COHESION_MATRIX.md` and `WIP.md` for current status.
 
