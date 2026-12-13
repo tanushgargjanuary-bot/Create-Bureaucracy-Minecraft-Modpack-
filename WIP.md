@@ -6,7 +6,7 @@
 
 **Playable-pack blocker:** the tracked tree contains no `mods/` directory or JARs, no verified complete mod-version lockfile and no CurseForge project/file ID manifest. The release packager refuses to build without a real non-empty installed-mod directory. The repository does contain 227 canonical quest definitions and generated FTB Quests SNBT, but no live Forge/FTB Quests acceptance has been performed. Custom visual assets are incomplete: no item texture PNGs are committed, and the resource pack currently contains only `pack.mcmeta`; generated icons and FancyMenu layout still need packaging/client verification. See [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md) for the detailed next-agent checklist.
 
-Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for cross-system ownership/status and [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for full-repository audits. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance.
+Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for cross-system ownership/status and [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for full-repository audits. The end-to-end Arena execution brief is [`ARENA_PRODUCTION_PROMPT.md`](ARENA_PRODUCTION_PROMPT.md). Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance.
 
 
 ## Chapter 1 — Outpost
