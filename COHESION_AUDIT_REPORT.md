@@ -13,7 +13,7 @@
 - **Visuals:** no committed item texture PNGs; the tracked resource pack currently contains only `pack.mcmeta`; KubeJS assets contain localization; FancyMenu has a text layout file whose syntax/rendering remains runtime-pending. A custom icon generator exists, but its output must be generated, packaged and visually inspected.
 - **Packaging:** release staging requires a real non-empty installed mod JAR directory and refuses to fabricate a complete mod list. CurseForge identifiers remain unverified. The repository alone is not a self-contained playable modpack.
 
-The checklist snapshot remains 275 checked / 80 unchecked / 355 total (77.5%). This is not gameplay, runtime or release completion. Continue from [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md); do not use historical CI results as evidence for the current main head.
+The checklist snapshot remains 280 checked / 82 unchecked / 362 total (77.3%). This is not gameplay, runtime or release completion. Continue from [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md); do not use historical CI results as evidence for the current main head.
 
 ---
 
@@ -348,6 +348,6 @@ The bounded recursive Jar-in-Jar inventory was merged to `main` in PR #4 (`fe202
 
 The collector now uses schema v2 and recursively inspects explicitly declared Jar-in-Jar archives in memory under bounded resource and path-safety limits. Top-level mods and embedded mod candidates are separate. Candidate metadata is not proof of Forge selection or a loaded mod. Forge JarSelector selection and dependency version-range semantics remain `not_evaluated`; no partial Maven resolver was introduced.
 
-The repository handoff is documented in [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md). The WIP checklist snapshot is 275 checked / 80 unchecked / 355 total (77.5%); this is not a runtime or release-completion percentage. Actual installed mod inventories, Forge gameplay acceptance, FTB Quests Edit Mode, Schematicannon commissioning, host benchmarks, and release import remain open.
+The repository handoff is documented in [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md). The WIP checklist snapshot is 280 checked / 82 unchecked / 362 total (77.3%); this is not a runtime or release-completion percentage. Actual installed mod inventories, Forge gameplay acceptance, FTB Quests Edit Mode, Schematicannon commissioning, host benchmarks, and release import remain open.
 
 Documentation handoff commits after PR #4 are documentation-only. No push workflow run was associated with the latest documentation commit when checked; rerun the repository audit/CI before the next code change or release decision.
