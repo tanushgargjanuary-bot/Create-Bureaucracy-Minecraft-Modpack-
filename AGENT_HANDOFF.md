@@ -31,7 +31,7 @@ If two files disagree, follow the source-of-truth hierarchy in `COHESION_PROCESS
 - The repository tree contained 143 tracked paths at the audit point, no `mods/` directory, no `.jar` files and no verified complete mod lockfile / CurseForge ID manifest.
 - The canonical quest source contains 227 definitions and generated FTB Quests SNBT exists, but no clean Forge client/server, FTB Quests Edit Mode, rewards or progression acceptance is evidenced.
 - The tracked visual assets are incomplete: no committed item texture PNGs; the resource pack currently has only `pack.mcmeta`; KubeJS assets contain localization; FancyMenu has a text layout requiring runtime validation. The icon generator must be run and its output included/visually inspected.
-- WIP remains 275 checked / 80 unchecked / 355 total (77.5%). This is not a playable or release-completion percentage.
+- WIP remains 280 checked / 82 unchecked / 362 total (77.3%). This is not a playable or release-completion percentage.
 
 ## Current repository snapshot
 
@@ -44,7 +44,7 @@ If two files disagree, follow the source-of-truth hierarchy in `COHESION_PROCESS
 - These checks validate source/tooling only. They do not validate a live Minecraft instance.
 - This repository is currently source/configuration plus tooling, not a self-contained pack: no tracked mod JARs, no complete verified mod lockfile, and no live client acceptance.
 - Documentation/status commits were applied after the PR merge. No push workflow run was associated with the latest documentation-only commit when checked; rerun the repository audit/CI before the next code change or release decision.
-- WIP checklist count at this handoff: **275 checked / 80 unchecked / 355 total (77.5%)**. This is checklist completion, not project completion or runtime acceptance.
+- WIP checklist count at this handoff: **280 checked / 82 unchecked / 362 total (77.3%)**. This is checklist completion, not project completion or runtime acceptance.
 
 ## What the runtime inventory now does
 
