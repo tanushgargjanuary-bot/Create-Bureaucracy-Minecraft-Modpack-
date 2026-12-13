@@ -19,7 +19,8 @@ Read these files in this order:
 8. `RUNTIME_EVIDENCE_PIPELINE.md` — installed mod inventory capture, schema and limitations.
 9. `COHESION_PROCESS_PROMPT.md` — required repository-wide audit/correction method.
 10. `COHESION_AUDIT_REPORT.md` — latest audit findings.
-11. `_AI_SYNC.md` — chronological history only; older entries are not current status.
+11. `ARENA_PRODUCTION_PROMPT.md` — full production-completion brief for Arena.ai or another execution agent.
+12. `_AI_SYNC.md` — chronological history only; older entries are not current status.
 
 If two files disagree, follow the source-of-truth hierarchy in `COHESION_PROCESS_PROMPT.md`. Do not treat a checked WIP item, generated artifact, passing static CI, or README feature description as proof of in-game behavior.
 
