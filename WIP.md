@@ -1,8 +1,13 @@
 # WIP — Implementation and Validation Backlog
 
-**Handoff snapshot (2026-12-04):** 275 checked / 80 unchecked / 355 total checklist items (77.5%). This is source/checklist progress only, not runtime acceptance or release readiness. The bounded recursive Jar-in-Jar inventory is merged into `main` (PR #4; merge commit `fe20210a251cd0cdfbe2518c3ae48a0af25fef96`). Its CI passed, including 47 Python tests, but Forge's actual JarSelector selections and Maven dependency version-range semantics remain unevaluated. See [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md) for the paused-work snapshot and next-agent plan.
+**Handoff snapshot (2026-12-13; upstream main checked at `25c452cec216a59c33f1526ffbed8f4f681b8dda`):** 280 checked / 82 unchecked / 362 total checklist items (77.3%). This is source/checklist progress only, not runtime acceptance or release readiness. PR #5 added `AGENTS.md` and repository standards; Dependabot PRs #6–#9 merged on 2026-12-11.
 
-Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for current cross-system ownership/status and [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for future full-repository passes. This checklist retains chronological implementation sections; old entries are not proof of current runtime acceptance. Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance.
+**Latest observed CI on main:** Full Static Audit run `48853807274` failed because the README omitted the implemented 60-minute Civic Edicts description. Security and Code Review run `48853807130` had two blocking Semgrep findings: both were missing cooldowns in `.github/dependabot.yml` (pip and GitHub Actions). All four CodeQL language scans passed; Build Bureaucracy Sync EXE run `48853807396` passed. The handoff-refresh branch fixes the README documentation and adds `cooldown.default-days: 7` to both Dependabot ecosystems. Verify PR CI before marking these fixes validated.
+
+**Playable-pack blocker:** the tracked tree contains no `mods/` directory or JARs, no verified complete mod-version lockfile and no CurseForge project/file ID manifest. The release packager refuses to build without a real non-empty installed-mod directory. The repository does contain 227 canonical quest definitions and generated FTB Quests SNBT, but no live Forge/FTB Quests acceptance has been performed. Custom visual assets are incomplete: no item texture PNGs are committed, and the resource pack currently contains only `pack.mcmeta`; generated icons and FancyMenu layout still need packaging/client verification. See [`AGENT_HANDOFF.md`](AGENT_HANDOFF.md) for the detailed next-agent checklist.
+
+Use [`COHESION_MATRIX.md`](COHESION_MATRIX.md) for cross-system ownership/status and [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for full-repository audits. The end-to-end Arena execution brief is [`ARENA_PRODUCTION_PROMPT.md`](ARENA_PRODUCTION_PROMPT.md). Checked boxes mean source/configuration work is present; they do not imply Forge runtime acceptance.
+
 
 ## Chapter 1 — Outpost
 
@@ -564,7 +569,7 @@ Runtime-only gates remain open: verify exact installed mod JAR versions, Forge/K
 ## Current repository audit — 2026-12-04
 
 - Audited implementation baseline on `main`: `9ce25967e9c4238f95c3c6c330dbdc7ffac0613b`; subsequent commits in this audit pass are status-documentation-only. No open pull requests were present at audit time.
-- Current checklist count: 275 checked / 80 unchecked (355 total; 77.5%), counted from this file's top-level and nested checklist lines. Checked items remain source/documentation completion only, not runtime acceptance.
+- Current checklist count: 280 checked / 82 unchecked (362 total; 77.3%), counted from this file's top-level and nested checklist lines. Checked items remain source/documentation completion only, not runtime acceptance.
 - Full Static Audit run `47322417037` and Security and Code Review run `47322417234` passed on the current main commit.
 - Highest-priority remaining work: (1) capture actual client/server mod inventories and Forge-selected Jar-in-Jar archives; (2) validate dependency range semantics using Forge-grounded evidence; (3) run clean Forge recipe reload and FTB Quests Edit Mode acceptance; (4) commission Smart Halt and schematic structures in-game; (5) execute chapter progression, worker, train, multiplayer and host-performance acceptance.
 - Hard blockers: actual launcher/JAR inventory and a Forge 1.20.1 / 47.3.0 runtime are not present in this repository context. Do not fabricate inventory, API signatures, runtime results, or release identifiers.
