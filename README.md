@@ -4,7 +4,7 @@
 >
 > **Status discipline:** Source implementation, static validation, runtime acceptance, and release readiness are separate states. A passing CI run or generated artifact does not prove behavior in Minecraft. `COHESION_MATRIX.md` and the current summary at the top of `WIP.md` are the status authorities; `_AI_SYNC.md` is historical.
 >
-> **Resume procedure:** Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for a repository-wide audit. Preserve the source-of-truth hierarchy: platform/API reference → `_RULES.md` → `MASTER_SPEC_V1.md` → canonical data → implementation/generated outputs → cohesion matrix/WIP → README → historical log. Never invent APIs or silently mark runtime work complete.
+> **Resume procedure:** Use [`COHESION_PROCESS_PROMPT.md`](COHESION_PROCESS_PROMPT.md) for a repository-wide audit. To delegate full production completion to Arena.ai, provide [`ARENA_PRODUCTION_PROMPT.md`](ARENA_PRODUCTION_PROMPT.md) together with repository access and a real Forge runtime environment. Preserve the source-of-truth hierarchy: platform/API reference → `_RULES.md` → `MASTER_SPEC_V1.md` → canonical data → implementation/generated outputs → cohesion matrix/WIP → README → historical log. Never invent APIs or silently mark runtime work complete.
 
 ## Current production and distribution status — 2026-12-13
 
