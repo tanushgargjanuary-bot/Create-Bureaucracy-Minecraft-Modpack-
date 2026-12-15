@@ -1,3 +1,9 @@
+> **What this is:** Development workspace, scripts, quest sources, and config manifests for the Create: Bureaucracy Minecraft modpack.
+> **Who it's for:** Modpack contributors and automation maintainers (not yet packaged as a standalone playable download).
+> **Status:** In development (not yet playable end-to-end) — 2026-12-15
+
+---
+
 # Create: Bureaucracy (Minecraft Modpack)
 
 > **Agent entry point:** Start with [AGENT_HANDOFF.md](AGENT_HANDOFF.md), then read [`_RULES.md`](_RULES.md), [`COHESION_MATRIX.md`](COHESION_MATRIX.md), and [`WIP.md`](WIP.md). The handoff records the current repository snapshot, verified checks, unresolved runtime work, and recommended next steps.
