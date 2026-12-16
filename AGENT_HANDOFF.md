@@ -159,3 +159,17 @@ The exact CI workflows are under `.github/workflows/`. Read the workflow files b
 ## Definition of a good next contribution
 
 A good contribution closes one coherent end-to-end slice, updates all dependent layers and canonical status docs, adds deterministic tests, runs relevant CI, and states exactly what remains runtime-pending. A code-only patch that leaves quests, generated artifacts, docs, validation or release behavior inconsistent is not complete.
+
+## 2026-12-13 Production Integration Pass (Branch `arena/685741d2-create-bureaucracy-minecraft-m`)
+
+### Completed & Reconciled Against `origin/main` (`f21fbf9`)
+- **Custom Visual Assets:** Generated all 25 unique 16×16 8-bit RGBA custom item textures (`kubejs/assets/kubejs/textures/item/*.png`, 0 duplicates), all 25 matching item models (`kubejs/assets/kubejs/models/item/*.json`), and both 64×64 brass-cogwheel & wax-seal branding icons (`resourcepacks/bureaucracy_ui/pack.png`, `icon.png`) — all verified `<= 64x64` per `audit.rs`.
+- **Authoritative Mod List & Lockfile:** Added `MODLIST.md` and `config/bureaucracy/mod_lockfile.json` covering all required Forge 1.20.1 / 47.3.0 core (including Create 6.0.8 baseline and Villager Workers), library, UI, performance, and optional mods without fabricating file IDs or checksums.
+- **Generated Structure NBT Schematics:** Populated all 9 Minecraft 1.20.1 (`DataVersion: 3465`) chunk-aligned `.nbt` structural layout templates in `schematics/`.
+- **Documentation:** Added `INSTALL.md` and `CHANGELOG.md`.
+- **Static Verification:** Verified 25/25 unique item textures/models/lang parity, 227/227 canonical quests, 65/65 manifest recipes, 9/9 gzipped NBT schematics, 47/47 Python unit tests (`tools/test_runtime_inventory.py`), `node --check` on all KubeJS scripts, and `npx @biomejs/biome@2.6.10 check kubejs/ config/` (0 errors).
+
+### Exact External Blockers (Not Fabricated)
+- **No Java 17 / Forge 47.3.0 / Rust (`cargo`) / Minecraft Launcher / GPU in Sandbox** and restricted outbound network (Modrinth/CurseForge/Forge/Mojang CDNs unreachable).
+- **Still Open for Local Host Runtime QA:** JAR-hashed `.mrpack`/CurseForge export from a real `mods/` directory, clean Forge 47.3.0 client & dedicated server launch, live screenshots, in-game quest/recipe/Villager Workers/FTB Chunks/Schematicannon/Smart Halt commissioning, and launcher import testing.
+
