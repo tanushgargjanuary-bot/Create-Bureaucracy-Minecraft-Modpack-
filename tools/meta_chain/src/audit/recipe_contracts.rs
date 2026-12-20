@@ -711,7 +711,10 @@ mod tests {
 
     #[test]
     fn chapter_one_and_three_recipe_contracts_match_repository() {
-        assert_eq!(check_chapter_one_processing_contract(repo_root()).unwrap(), 45);
+        assert_eq!(
+            check_chapter_one_processing_contract(repo_root()).unwrap(),
+            45
+        );
         assert!(check_chapter_three_minting_contract(repo_root()).is_ok());
     }
 
@@ -735,11 +738,6 @@ mod tests {
             &["create:iron_sheet"],
         )
         .is_err());
-        assert!(check_recipe_catalyst(
-            &[bad_recipe],
-            "r_bad",
-            "kubejs:brass_permit"
-        )
-        .is_err());
+        assert!(check_recipe_catalyst(&[bad_recipe], "r_bad", "kubejs:brass_permit").is_err());
     }
 }

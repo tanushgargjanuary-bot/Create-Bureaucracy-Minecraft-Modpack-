@@ -51,8 +51,7 @@ pub fn run(repo_root: &Path) -> ToolResult<()> {
     let chapter_four_to_six_tasks =
         quest_contracts::check_chapter_four_to_six_key_task_contract(repo_root, &markdown)?;
     recipe_contracts::check_chapter_three_minting_contract(repo_root)?;
-    let late_chapter_recipes =
-        recipe_contracts::check_late_chapter_processing_contract(repo_root)?;
+    let late_chapter_recipes = recipe_contracts::check_late_chapter_processing_contract(repo_root)?;
     quests::check_quest_artifact_coherence(repo_root, &markdown)?;
     items::check_custom_item_localization(repo_root, &registry)?;
     quests::check_permanent_quest_slug_ids(repo_root, &markdown)?;

@@ -96,10 +96,7 @@ mod tests {
     fn registered_items_handles_unterminated_quote_without_panicking() {
         let source = "event.create('brass_permit'); event.create('unterminated";
         let items = registered_items(source);
-        assert_eq!(
-            items,
-            BTreeSet::from(["kubejs:brass_permit".to_owned()])
-        );
+        assert_eq!(items, BTreeSet::from(["kubejs:brass_permit".to_owned()]));
     }
 
     #[test]
@@ -146,10 +143,9 @@ mod tests {
 
     #[test]
     fn repository_custom_items_have_localization_and_tooltips() {
-        let startup = fs::read_to_string(
-            repo_root().join("kubejs/startup_scripts/01_custom_items.js"),
-        )
-        .unwrap();
+        let startup =
+            fs::read_to_string(repo_root().join("kubejs/startup_scripts/01_custom_items.js"))
+                .unwrap();
         let registry = registered_items(&startup);
         assert!(!registry.is_empty());
         assert!(check_custom_item_localization(repo_root(), &registry).is_ok());

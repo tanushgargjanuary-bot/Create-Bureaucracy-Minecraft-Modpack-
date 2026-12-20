@@ -397,11 +397,7 @@ mod tests {
         assert!(check_quest_ids(&root).is_err());
         fs::remove_file(chapters.join("short.snbt")).unwrap();
 
-        fs::write(
-            chapters.join("dup.snbt"),
-            "  id: \"0123456789ABCDEF\"\n",
-        )
-        .unwrap();
+        fs::write(chapters.join("dup.snbt"), "  id: \"0123456789ABCDEF\"\n").unwrap();
         assert!(check_quest_ids(&root).is_err());
 
         let _ = fs::remove_dir_all(root);

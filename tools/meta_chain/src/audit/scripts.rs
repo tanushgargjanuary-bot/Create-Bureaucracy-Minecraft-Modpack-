@@ -271,15 +271,33 @@ mod tests {
 
         let bad_cases = [
             ("missing_marker.js", "const x = 1;\n"),
-            ("unregistered.js", "'kubejs:missing_item'\n// TODO: AI_RESUME\n"),
-            ("recipe_leak.js", "event.recipes.create.mixing([], [])\n// TODO: AI_RESUME\n"),
+            (
+                "unregistered.js",
+                "'kubejs:missing_item'\n// TODO: AI_RESUME\n",
+            ),
+            (
+                "recipe_leak.js",
+                "event.recipes.create.mixing([], [])\n// TODO: AI_RESUME\n",
+            ),
             ("minecolonies.js", "// MineColonies\n// TODO: AI_RESUME\n"),
-            ("client_login.js", "ClientEvents.loggedIn(() => {})\n// TODO: AI_RESUME\n"),
+            (
+                "client_login.js",
+                "ClientEvents.loggedIn(() => {})\n// TODO: AI_RESUME\n",
+            ),
             ("age_sweep.js", "Age:600s\n// TODO: AI_RESUME\n"),
-            ("bulk_nbt.js", "Item.of('kubejs:city_coin').withNBT({})\n// TODO: AI_RESUME\n"),
-            ("tick_poll.js", "ServerEvents.tick(() => {})\n// TODO: AI_RESUME\n"),
+            (
+                "bulk_nbt.js",
+                "Item.of('kubejs:city_coin').withNBT({})\n// TODO: AI_RESUME\n",
+            ),
+            (
+                "tick_poll.js",
+                "ServerEvents.tick(() => {})\n// TODO: AI_RESUME\n",
+            ),
             ("npc_nav.js", "PathNavigation.move()\n// TODO: AI_RESUME\n"),
-            ("keep_ing.js", "recipes.create.mixing().keepIngredient('x')\n// TODO: AI_RESUME\n"),
+            (
+                "keep_ing.js",
+                "recipes.create.mixing().keepIngredient('x')\n// TODO: AI_RESUME\n",
+            ),
         ];
         for (name, body) in bad_cases {
             let path = scripts.join(name);
